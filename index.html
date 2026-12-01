@@ -268,20 +268,39 @@ body { overscroll-behavior-y:auto; }
 .dialog-bar { height:auto; min-height:82px; padding-top:env(safe-area-inset-top,0px); padding-inline:max(4vw,env(safe-area-inset-left,0px)) max(4vw,env(safe-area-inset-right,0px)); }
 .project-dialog[open],.lightbox[open] { display:flex; flex-direction:column; }
 .project-scroll { flex:1; height:auto; min-height:0; -webkit-overflow-scrolling:touch; padding-bottom:env(safe-area-inset-bottom,0px); }
-.lightbox { --lightbox-gutter:clamp(16px,4vw,72px); }
-.lightbox__actions {
-  display:flex;
-  justify-content:flex-end;
-  flex:none;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-right:max(var(--lightbox-gutter),env(safe-area-inset-right,0px));
+.lightbox {
+  --lightbox-gutter:clamp(16px,4vw,72px);
+  --lightbox-vertical-gutter:max(16px,env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px));
 }
-.lightbox__actions .close-button { min-height:52px; }
+.lightbox__actions {
+  position:absolute;
+  z-index:1;
+  top:env(safe-area-inset-top,0px);
+  right:max(var(--lightbox-gutter),env(safe-area-inset-right,0px));
+}
+.lightbox__close {
+  min-height:44px;
+  padding:0;
+  gap:14px;
+  line-height:1;
+  text-shadow:0 1px 3px #000;
+}
+.lightbox__close .lightbox__close-text { font:inherit; }
+.lightbox__close-icon {
+  flex:none;
+  width:14px;
+  height:14px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  filter:drop-shadow(0 1px 2px #000);
+}
 .lightbox__image-wrap {
   flex:1;
   min-height:0;
-  padding:0 max(var(--lightbox-gutter),env(safe-area-inset-right,0px))
-    max(16px,env(safe-area-inset-bottom,0px)) max(var(--lightbox-gutter),env(safe-area-inset-left,0px));
+  padding-block:var(--lightbox-vertical-gutter);
+  padding-inline:max(var(--lightbox-gutter),env(safe-area-inset-left,0px)) max(var(--lightbox-gutter),env(safe-area-inset-right,0px));
 }
 .close-button { white-space:nowrap; }
 html[data-input="touch"] :focus,html[data-input="pointer"] :focus { outline:none; }
@@ -543,7 +562,10 @@ html.ios-chrome .contact { overflow:hidden; }
   <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectTitle"><div class="dialog-bar"><span id="projectLabel">Architecture / 01</span><button class="close-button" data-close="projectDialog" aria-label="Close project">Back to works <span aria-hidden="true">×</span></button></div><div class="project-scroll" id="projectScroll"><div class="project-content"><div class="project-intro"><div class="project-intro__text"><p class="eyebrow" id="projectMeta"></p><h2 id="projectTitle"></h2><div class="project-description" id="projectDescription"></div></div></div><div class="project-images" id="projectImages"></div></div></div></dialog>
   <dialog class="lightbox" id="lightbox" aria-label="Enlarged photograph">
     <div class="lightbox__actions">
-      <button type="button" class="close-button" data-close="lightbox" aria-label="Close enlarged photograph">Close <span aria-hidden="true">×</span></button>
+      <button type="button" class="close-button lightbox__close" data-close="lightbox" aria-label="Close enlarged photograph">
+        <span class="lightbox__close-text">Close</span>
+        <svg class="lightbox__close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg>
+      </button>
     </div>
     <div class="lightbox__image-wrap"><img id="lightboxImage" alt=""></div>
   </dialog>
