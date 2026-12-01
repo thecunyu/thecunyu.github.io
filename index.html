@@ -354,16 +354,17 @@ main { touch-action:pan-y pinch-zoom; }
 
   
 /* 开场循环与真实 SVG 遮帘。 */
-/* 每条路径在拐角前后各有 25px，28px 的可见线段始终跨过拐角。 */
+/* 线条沿闭合路径向前走。56px 等于一个虚线周期，首尾图形恰好重合。 */
 .loader__corners {
-  stroke-dasharray:28 50;
-  stroke-dashoffset:-3;
+  stroke-dasharray:28 28;
+  stroke-dashoffset:-50;
   stroke-linejoin:round;
-  animation:loaderCorners 680ms cubic-bezier(.45,0,.55,1) 100ms infinite alternate both;
+  animation:loaderFlow 1.4s cubic-bezier(.42,0,.58,1) 80ms infinite both;
 }
-@keyframes loaderCorners {
-  0%,14% { stroke-dashoffset:-3; }
-  86%,100% { stroke-dashoffset:-19; }
+@keyframes loaderFlow {
+  0%,8% { stroke-dashoffset:-50; }
+  68%,76% { stroke-dashoffset:-90; }
+  100% { stroke-dashoffset:-106; }
 }
 .loader[data-phase="complete"] .loader__corners { animation:none; }
 .opening { display:block; z-index:199; contain:paint; }
@@ -438,12 +439,7 @@ html.ios-chrome .contact { overflow:hidden; }
   <div class="loader" id="loader" aria-label="Loading website" role="status">
     <div class="loader__inner">
       <svg class="loader__mark" viewBox="0 0 64 64" aria-hidden="true">
-        <g class="loader__corners">
-          <path d="M4 29V4H29"/>
-          <path d="M4 29V4H29" transform="rotate(90 32 32)"/>
-          <path d="M4 29V4H29" transform="rotate(180 32 32)"/>
-          <path d="M4 29V4H29" transform="rotate(270 32 32)"/>
-        </g>
+        <path class="loader__corners" pathLength="224" d="M4 4H60V60H4Z"/>
       </svg>
       <span class="loader__percent sr-only" id="loadPercent">00</span>
     </div>
@@ -3881,24 +3877,24 @@ THREE.OBJLoader = ( function () {
       requestAnimationFrame(tick);
     });
   }
-  async function settleLoaderCorners(corners){
-    const animation=corners.getAnimations()[0];
+  async function settleLoaderFlow(stroke){
+    const animation=stroke.getAnimations()[0];
     if(!animation)return;
-    const effect=animation.effect;
-    const endpoints=effect.getKeyframes().map(frame=>parseFloat(frame.strokeDashoffset));
-    let offset=getComputedStyle(corners).strokeDashoffset;
-    if(!endpoints.includes(parseFloat(offset))){
-      // 加载结束时若仍在伸缩，让本次过渡走到下一个端点。
-      const {currentIteration}=effect.getComputedTiming();
-      effect.updateTiming({iterations:currentIteration+1});
+    const effect=animation.effect,frames=effect.getKeyframes();
+    const offset=parseFloat(getComputedStyle(stroke).strokeDashoffset);
+    let stop=frames.find(frame=>parseFloat(frame.strokeDashoffset)===offset);
+    if(!stop){
+      // 加载就绪后继续沿当前方向，到达下一个 L 形才停。
+      const {currentIteration,progress}=effect.getComputedTiming();
+      stop=frames.find(frame=>frame.computedOffset>progress)||frames[frames.length-1];
+      effect.updateTiming({iterations:currentIteration+stop.computedOffset});
       await animation.finished.catch(()=>{});
-      offset=getComputedStyle(corners).strokeDashoffset;
     }
-    corners.style.strokeDashoffset=offset;
+    stroke.style.strokeDashoffset=stop.strokeDashoffset;
   }
   async function releaseLoader(){
     const loader=$('loader'),opening=$('opening'),path=$('openingPath');
-    if(!state.reduced)await settleLoaderCorners(loader.querySelector('.loader__corners'));
+    if(!state.reduced)await settleLoaderFlow(loader.querySelector('.loader__corners'));
     loader.dataset.phase='complete';
     if(!state.reduced)await new Promise(resolve=>setTimeout(resolve,160));
     // SVGElement.hidden 不是跨浏览器可靠的布尔属性，必须真正移除 attribute。
