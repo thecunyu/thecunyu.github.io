@@ -5,7 +5,15 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta id="siteViewport" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta id="siteTheme" name="theme-color" content="#090d16">
+  <script>
+    if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600) {
+      document.documentElement.classList.add('phone-story');
+      document.getElementById('siteViewport').content = 'width=device-width, initial-scale=1, viewport-fit=contain';
+      document.getElementById('siteTheme').content = '#000000';
+    }
+  </script>
 
   <!-- ==================== 日常修改配置区 ====================
        图片和音乐文件放在与本文件相邻的「图片」文件夹内。
@@ -98,7 +106,6 @@ layout: null
   <!-- ==================== 配置区结束 ==================== -->
 
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#090d16">
   <title>Cunyu Yuan</title>
   <meta name="description" content="Cunyu Yuan — research on urban environments and mental health. An archive of publications, architectural work and photographs.">
   <meta property="og:title" content="Cunyu Yuan">
@@ -244,7 +251,7 @@ body { overscroll-behavior-y:auto; }
 .city-scene { top:calc(-1 * env(safe-area-inset-top,0px)); bottom:auto; height:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)); background:var(--city-background,#252f3b); }
 /* Match the phone viewport's fallback color to the shaded page while retaining the WebGL sky. */
 @media (pointer:coarse) {
-  html,.city-scene { background:#090d16; }
+  html:not(.phone-story),html:not(.phone-story) .city-scene { background:#090d16; }
 }
 .city-scene>canvas { will-change:auto; }
 .site-logo { top:max(28px,env(safe-area-inset-top,0px)); left:max(32px,env(safe-area-inset-left,0px)); }
@@ -456,8 +463,89 @@ html.native-scroll main { overflow:clip; }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
 </style>
+<style>
+.site-frame,.site-scroll { display:contents; }
+#phoneGalleryEntry,.phone-arrows,.phone-gallery-decor { display:none; }
+
+html.phone-story,html.phone-story body { height:100%; overflow:hidden; background:#000; }
+.phone-story .site-frame {
+  display:block; position:fixed; inset:var(--phone-top,0px) 0 auto;
+  height:var(--phone-height,100svh); overflow:hidden; contain:paint; isolation:isolate; background:#000;
+}
+.phone-story .site-scroll {
+  display:block; position:absolute; inset:0; z-index:1; overflow:auto;
+  overscroll-behavior:none; scrollbar-width:none; scroll-behavior:auto;
+}
+.phone-story.is-phone-stop .site-scroll { overflow:hidden; touch-action:none; }
+.phone-story .site-scroll:focus { outline:none; }
+.phone-story :is(.loader,.opening,.menu-blur,.site-logo,.menu-toggle,.city-scene) { position:absolute; }
+.phone-story .city-scene { inset:0; height:100%; }
+.phone-story .menu-toggle,.phone-story .site-logo { top:22px; }
+.phone-story .arch-heading { top:33px; opacity:1; }
+.phone-story #archSmallTitle { opacity:1; }
+.phone-story .hero,.phone-story #phoneGalleryEntry { height:var(--phone-height,100svh); }
+.phone-story dialog { top:var(--phone-top,0px); height:var(--phone-height,100svh); }
+.phone-story :is(#photography,#contact) { display:none; }
+.phone-story.is-phone-gallery :is(#cityChapter,#architecture) { display:none; }
+.phone-story.is-phone-gallery :is(#phoneGalleryEntry,#photography,#contact) { display:block; }
+.phone-story #phoneGalleryEntry { position:relative; overflow:hidden; background:#000; }
+.phone-story .arch-chapter { height:var(--phone-height,100svh); }
+.phone-story .arch-stage { position:relative; top:0; height:100%; }
+.phone-story .arch-status { display:none; }
+.phone-story .arch-slideshow[hidden],.phone-story #typeTransition[hidden],.phone-story #photoCover[hidden] { display:none; }
+.phone-story #typeTransition { background:transparent; }
+.phone-story #typeArt { display:none; }
+.phone-story #archBand { transform:scale(1.07); }
+.phone-story :is(.type-transition__caption,.cover-phrase) { bottom:9%; }
+.phone-story .phone-arch-word { position:absolute; inset:0 auto auto 0; display:block; z-index:20; transform-origin:0 0; pointer-events:none; will-change:transform,opacity; }
+.phone-story .phone-arch-word[hidden] { display:none; }
+.phone-story #photoCover { position:absolute; inset:0; width:100%; height:100%; clip-path:none; }
+.phone-story #photoCover img { width:100%; height:100%; object-fit:cover; object-position:50% 35%; transform:scale(1.2); transform-origin:center; }
+.phone-story #photoCover.is-flying { z-index:70; }
+.phone-story #photoCover.is-flying img { object-fit:fill; transform-origin:0 0; }
+
+.phone-story .photography,.phone-story .contact { margin:0; height:auto; }
+.phone-story .contact { min-height:var(--phone-height,100svh); }
+.phone-story .photo-stage { position:relative; top:0; height:auto; overflow:clip; }
+.phone-story .photo-gallery { position:relative; inset:auto; height:auto; transform:none; overflow:visible; contain:none; will-change:auto; }
+.phone-story .photo-columns { position:relative; inset:auto; display:block; width:min(76%,520px); height:auto; margin:0 auto; padding:calc((var(--phone-height) - var(--phone-photo-height)) / 2) 0; }
+.phone-story .photo-column { position:relative; display:flex; width:100%; height:auto; gap:min(10vw,52px); }
+.phone-story .photo-item { position:relative; visibility:visible; }
+.phone-story .photo-item__frame { height:var(--phone-photo-height); }
+.phone-story .photo-gallery .photo-item img { opacity:1; }
+.phone-story #photoDimmer { display:none; }
+.phone-story .phone-gallery-decor {
+  display:block; position:sticky; top:0; z-index:5; pointer-events:none;
+  height:var(--phone-height); margin-bottom:calc(-1 * var(--phone-height)); overflow:clip;
+}
+.phone-story .phone-gallery-decor .photo-title { mix-blend-mode:normal; }
+.phone-story .phone-gallery-decor .photo-title>span { top:-.38em; }
+.phone-story .phone-gallery-decor .photo-title>span:last-child { top:auto; bottom:-.38em; }
+.phone-story .phone-gallery-decor { mix-blend-mode:exclusion; }
+.phone-story .phone-photo-blur { position:absolute; inset:0; z-index:69; overflow:hidden; background:#000; pointer-events:none; }
+.phone-story .phone-photo-blur img { position:absolute; object-fit:cover; object-position:50% 35%; filter:blur(18px) brightness(.65); }
+
+.phone-story .phone-arrows:not([hidden]) {
+  display:flex; flex-direction:column; position:absolute; right:22px; bottom:max(12px,calc(13% - 24px)); z-index:95;
+}
+.phone-story.has-modal .phone-arrows { visibility:hidden; }
+.phone-arrows button {
+  width:48px; height:48px; padding:0; display:grid; place-items:center; touch-action:manipulation;
+  color:#f3f4f5; -webkit-tap-highlight-color:transparent;
+}
+.phone-arrows svg {
+  width:36px; height:36px; overflow:visible; stroke:currentColor; fill:none; stroke-width:1.5;
+  filter:drop-shadow(0 1px 2px #0008); transition:transform .18s ease;
+}
+.phone-arrows circle { stroke-width:1; stroke-opacity:.72; }
+.phone-arrows button[aria-disabled="false"] svg { animation:phone-arrow-breathe 4s ease-in-out infinite; }
+.phone-arrows button:active svg { transform:scale(1.18); }
+@keyframes phone-arrow-breathe { 0%,100% { opacity:.82; } 50% { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .phone-arrows svg { animation:none!important; transition:none; } }
+</style>
 </head>
 <body class="is-loading">
+  <div class="site-frame" id="siteFrame">
   <a class="skip-link" href="#research">Skip to research</a>
   <div class="loader" id="loader" aria-label="Loading website" role="status">
     <div class="loader__inner">
@@ -475,6 +563,7 @@ html.native-scroll main { overflow:clip; }
   <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div></div>
   <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menuDialog"><span class="menu-toggle__text">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
 
+  <div class="site-scroll" id="siteScroll">
   <main id="main">
     <section class="city-chapter" id="cityChapter" aria-label="Research and academic work">
       <section class="hero" id="home" aria-label="Cunyu Yuan">
@@ -539,6 +628,7 @@ html.native-scroll main { overflow:clip; }
       </div>
     </section>
 
+    <section id="phoneGalleryEntry" aria-label="Photography introduction"></section>
     <section class="photography" id="photography" aria-label="Photography">
       <div class="photo-stage" id="photoStage">
         <div class="photo-gallery" id="photoGallery"><div class="photo-columns" id="photoColumns"></div>
@@ -561,6 +651,12 @@ html.native-scroll main { overflow:clip; }
       </div>
     </section>
   </main>
+  </div>
+  <nav id="phoneArrows" class="phone-arrows" aria-label="Project and chapter navigation" hidden>
+    <button type="button" id="phonePrevious" aria-label="Previous" aria-disabled="false"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><path d="M18 26V10m-5 5 5-5 5 5"/></svg></button>
+    <button type="button" id="phoneNext" aria-label="Next" aria-disabled="false"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><path d="M18 10v16m-5-5 5 5 5-5"/></svg></button>
+  </nav>
+  </div>
 
   <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu">Close <span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home"><span>00</span>Home</a><a href="#research"><span>01</span>Research</a><a href="#publications"><span>02</span>Publications</a><a href="#experience"><span>03</span>Experience</a><a href="#architecture"><span>04</span>Architecture</a><a href="#photography"><span>05</span>Photography</a><a href="#contact"><span>06</span>Contact</a></nav></div></dialog>
   <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectTitle"><div class="dialog-bar"><span id="projectLabel">Architecture / 01</span><button class="close-button" data-close="projectDialog" aria-label="Close project">Back to works <span aria-hidden="true">×</span></button></div><div class="project-scroll" id="projectScroll"><div class="project-content"><div class="project-intro"><div class="project-intro__text"><p class="eyebrow" id="projectMeta"></p><h2 id="projectTitle"></h2><div class="project-description" id="projectDescription"></div></div></div><div class="project-images" id="projectImages"></div></div></div></dialog>
@@ -2537,6 +2633,10 @@ THREE.OBJLoader = ( function () {
 (async () => {
   'use strict';
   const $=id=>document.getElementById(id);
+  const root=document.documentElement,siteFrame=$('siteFrame'),siteScroll=$('siteScroll');
+  const phone=root.classList.contains('phone-story')?{side:'front',step:0,locked:false,busy:false}:null;
+  const scrollHost=phone?siteScroll:window;
+  const readScroll=()=>phone?siteScroll.scrollTop:window.scrollY;
   const DATA=JSON.parse($('siteData').textContent);
   const CONFIG=window.SITE_CONFIG;
   DATA.publications=CONFIG.publications;
@@ -2620,7 +2720,7 @@ THREE.OBJLoader = ( function () {
   const easeOut=t=>1-Math.pow(1-clamp(t),5);
   const easeInOut=t=>t<.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2;
   const MOTION={out:'cubic-bezier(.16,1,.3,1)',sweep:'cubic-bezier(.76,0,.24,1)',pop:'cubic-bezier(.2,1.2,.3,1)',exit:'cubic-bezier(.7,0,.2,1)'};
-  const state={reduced:reduceQuery.matches,width:0,height:0,sy:scrollY,currentScroll:scrollY,targetScroll:scrollY,writtenScroll:scrollY,scrollDone:null,raf:0,lastTime:0,dirty:true,ready:false,modal:null,modalScroll:null,lockedY:0,city:null,layout:{},archIndex:0,archMotion:null,maxScroll:0,landing:null,nativeScroll:!fineQuery.matches,touchPrimary:matchMedia("(pointer:coarse)").matches,nativeDirection:1};
+  const state={reduced:reduceQuery.matches,width:0,height:0,sy:readScroll(),currentScroll:readScroll(),targetScroll:readScroll(),writtenScroll:readScroll(),scrollDone:null,raf:0,lastTime:0,dirty:true,ready:false,modal:null,modalScroll:null,lockedY:0,city:null,layout:{},archIndex:0,archMotion:null,maxScroll:0,landing:null,nativeScroll:!!phone||!fineQuery.matches,touchPrimary:matchMedia("(pointer:coarse)").matches,nativeDirection:1};
   let wheelDamping=false;
   const WHEEL_DAMPING=6;
   const hero=$('home'),arch=$('architecture'),archStage=$('archStage');
@@ -2672,7 +2772,7 @@ THREE.OBJLoader = ( function () {
     for(let n=el;n&&n!==document.body;n=n.parentElement){
       if(n.style.transform&&n.style.transform!=='none'){saved.push([n,n.style.transform]);n.style.transform='none';}
     }
-    const y=el.getBoundingClientRect().top+scrollY;
+    const y=el.getBoundingClientRect().top+readScroll()-(phone?siteScroll.getBoundingClientRect().top:0);
     saved.forEach(([node,transform])=>{node.style.transform=transform;});
     return y;
   };
@@ -2680,8 +2780,9 @@ THREE.OBJLoader = ( function () {
   function scheduleMeasure(){if(!measureRaf)measureRaf=requestAnimationFrame(()=>{measureRaf=0;measure();});}
   function writeScroll(y){
     state.currentScroll=clamp(y,0,maxScroll());
-    window.scrollTo(0,state.currentScroll);
-    state.writtenScroll=scrollY;state.sy=scrollY;state.dirty=true;
+    if(phone)siteScroll.scrollTop=state.currentScroll;
+    else window.scrollTo(0,state.currentScroll);
+    state.writtenScroll=readScroll();state.sy=readScroll();state.dirty=true;
   }
   function syncNativeScrollLimit(){
     const {contactRawTop,contactHeight}=state.layout;
@@ -2692,9 +2793,10 @@ THREE.OBJLoader = ( function () {
   }
   function measure(){
     if(state.modal)return;
+    if(phone){measurePhone();return;}
     const old=state.layout,anchor=state.measureAnchor,anchorY=anchor?.getBoundingClientRect().top;
     const w=innerWidth,h=archStage.clientHeight||innerHeight,sizeChanged=w!==state.width||h!==state.height;
-    const preserveChapter=!sizeChanged&&old.archTop&&scrollY>=old.archTop-h;
+    const preserveChapter=!sizeChanged&&old.archTop&&readScroll()>=old.archTop-h;
     state.width=w;state.height=h;buildPhotoColumns();
     // getBoundingClientRect 包含正在播放的缩放，测量时必须还原到布局坐标。
     const galleryRect=dom.photoGallery.getBoundingClientRect(),galleryScale=galleryRect.width/(dom.photoGallery.offsetWidth||w)||1;
@@ -2740,10 +2842,10 @@ THREE.OBJLoader = ( function () {
     if(state.nativeScroll)syncNativeScrollLimit();
     else state.maxScroll=Math.max(0,contactRawTop+dom.contact.offsetHeight+loss-innerHeight);
     let correction=anchor?anchor.getBoundingClientRect().top-anchorY:preserveChapter?archTop-old.archTop:0;
-    if(!state.nativeScroll&&Number.isFinite(correction)&&Math.abs(correction)>.05&&!state.scrollAnimation){state.targetScroll+=correction;writeScroll(scrollY+correction);}
+    if(!state.nativeScroll&&Number.isFinite(correction)&&Math.abs(correction)>.05&&!state.scrollAnimation){state.targetScroll+=correction;writeScroll(readScroll()+correction);}
     if(state.scrollAnimation)state.targetScroll=clamp(state.scrollAnimation.to,0,maxScroll());
-    else if(!wheelDamping)state.targetScroll=clamp(scrollY,0,maxScroll());
-    state.sy=clamp(scrollY,0,maxScroll());
+    else if(!wheelDamping)state.targetScroll=clamp(readScroll(),0,maxScroll());
+    state.sy=clamp(readScroll(),0,maxScroll());
     measureType();setupNativePhotoFlow();setupPhotoTimeline();
     if(state.nativePhotoFlow&&state.sy<l.photoTop-h*1.2)renderPhotoTiles(0,false);
     if(state.city)resizeCity();state.dirty=true;wake();
@@ -2768,7 +2870,7 @@ THREE.OBJLoader = ( function () {
         const p=clamp((now-animation.start)/animation.duration);
         writeScroll(lerp(animation.from,animation.to,p*p*(3-2*p)));
         if(p<1)keep=true;
-        else{state.scrollAnimation=null;state.targetScroll=scrollY;document.documentElement.classList.remove('is-navigating');animation.done?.();}
+        else{state.scrollAnimation=null;state.targetScroll=readScroll();document.documentElement.classList.remove('is-navigating');animation.done?.();}
       }else if(wheelDamping&&!state.nativeScroll){
         const diff=state.targetScroll-state.currentScroll;
         if(Math.abs(diff)<.35||state.reduced){writeScroll(state.targetScroll);wheelDamping=false;}
@@ -2786,7 +2888,7 @@ THREE.OBJLoader = ( function () {
   function cancelScroll(){
 
     wheelDamping=false;state.scrollAnimation=null;state.landing=null;
-    state.targetScroll=state.currentScroll=clamp(scrollY,0,maxScroll());
+    state.targetScroll=state.currentScroll=clamp(readScroll(),0,maxScroll());
     document.documentElement.classList.remove('is-navigating');
   }
   function scrollToY(to,duration=650,done,kind='navigation'){
@@ -2795,11 +2897,12 @@ THREE.OBJLoader = ( function () {
     if(state.reduced||duration===0){
       writeScroll(to);done?.();
       requestAnimationFrame(()=>{if(!state.scrollAnimation)document.documentElement.classList.remove('is-navigating');});
-    }else state.scrollAnimation={from:scrollY,to,start:null,duration,done,kind};
+    }else state.scrollAnimation={from:readScroll(),to,start:null,duration,done,kind};
     wake();
   }
 
   function navigateTo(hash){
+    if(phone){navigatePhone(hash);return;}
     let el;try{el=document.querySelector(hash);}catch{return;}if(!el)return;
     measure();let target=documentTop(el);
     if(el.id==='architecture')target=state.layout.archGallery;
@@ -2876,7 +2979,7 @@ THREE.OBJLoader = ( function () {
       if(crossing===state.layout.archGallery||crossing===state.layout.archLast)state.cardGesture=gesture;
     }
     state.targetScroll=next;
-    if(!wheelDamping)state.currentScroll=clamp(scrollY,0,maxScroll());
+    if(!wheelDamping)state.currentScroll=clamp(readScroll(),0,maxScroll());
     wheelDamping=true;wake();return true;
   }
   function modalWheel(delta){
@@ -2889,7 +2992,7 @@ THREE.OBJLoader = ( function () {
     s.target=clamp(s.target+delta,0,max);wake();return true;
   }
   addEventListener('wheel',event=>{
-    if(event.ctrlKey||event.metaKey||!state.ready)return;
+    if(phone||event.ctrlKey||event.metaKey||!state.ready)return;
     const raw=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
     const delta=raw*(event.deltaMode===1?16:event.deltaMode===2?state.height:1);
     // 系统明确报告已经松手时立即释放；惯性尾部不再给首屏施加拉力。
@@ -2946,6 +3049,7 @@ THREE.OBJLoader = ( function () {
   }
   let listeningForCardMoves=false;
   function updateCardTouchListener(y=state.sy){
+    if(phone)return;
     const active=state.nativeScroll&&(input.touch?input.touch.deck:inArchCards(y));
     if(active===listeningForCardMoves)return;
     listeningForCardMoves=active;
@@ -2966,10 +3070,10 @@ THREE.OBJLoader = ( function () {
   }
   addEventListener('touchstart',event=>{
     if(!state.ready)return;
-    state.modalScroll=null;setNativeScroll(true);cancelScroll();
+    state.modalScroll=null;if(!phone)setNativeScroll(true);cancelScroll();
     if(event.touches.length!==1){input.touch=null;return;}
-    const t=event.touches[0],y=scrollY;
-    const deck=!state.modal&&inArchCards(y)&&!!event.target.closest?.('#archStage');
+    const t=event.touches[0],y=readScroll();
+    const deck=!phone&&!state.modal&&inArchCards(y)&&!!event.target.closest?.('#archStage');
     input.touch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,deck,index:deck?archCardIndex(y):0,claimed:false,committed:false};
     updateCardTouchListener(y);
   },{passive:true});
@@ -2993,14 +3097,14 @@ THREE.OBJLoader = ( function () {
   addEventListener('touchmove',event=>{
     const t=input.touch;if(!t||event.touches.length!==1)return;
     const point=event.touches[0],delta=t.y-point.clientY;t.y=point.clientY;t.x=point.clientX;
-    if(state.modal)return;
+    if(state.modal||phone&&(phone.locked||phone.side==='gallery'))return;
     if(t.deck){commitTouchCard(t);return;}
-    if(scrollY<=0&&delta<0)pullEdge(delta);else edge.pull=0;
+    if(readScroll()<=0&&delta<0)pullEdge(delta);else edge.pull=0;
   },{passive:true});
   function finishTouch(cancelled=false){
     const t=input.touch;input.touch=null;releaseEdge();
     if(!cancelled&&t?.deck)commitTouchCard(t);
-    updateCardTouchListener(scrollY);
+    updateCardTouchListener(readScroll());
     state.dirty=true;wake();
   }
   addEventListener('touchend',event=>{if(!event.touches.length)finishTouch();},{passive:true});
@@ -3089,12 +3193,13 @@ THREE.OBJLoader = ( function () {
 
   function openDialog(id,trigger){
     const dialog=$(id);
-    if(state.modal)return;
+    if(state.modal||phone?.busy)return;
     state.pendingProject=null;state.mediaEpoch=(state.mediaEpoch||0)+1;
-    cancelScroll();state.currentScroll=scrollY;state.targetScroll=scrollY;state.scrollDone=null;state.modalScroll=null;state.modal=id;state.lockedY=scrollY;state.sy=scrollY;
+    cancelScroll();state.currentScroll=readScroll();state.targetScroll=readScroll();state.scrollDone=null;state.modalScroll=null;state.modal=id;state.lockedY=readScroll();state.sy=readScroll();
     lockedDialogs.set(id,trigger||document.activeElement);
     freezePhotoTimeline();
-    document.body.style.position='fixed';document.body.style.top=-state.lockedY+'px';document.body.style.width='100%';
+    if(!phone){document.body.style.position='fixed';document.body.style.top=-state.lockedY+'px';document.body.style.width='100%';}
+    else siteScroll.style.overflow='hidden';
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
     document.querySelectorAll('.aurora').forEach(el=>el.classList.add('is-paused'));
@@ -3122,13 +3227,20 @@ THREE.OBJLoader = ( function () {
     const y=state.lockedY;
     dom.photography.classList.remove('is-photo-locked');
     state.restoring=true;document.documentElement.classList.add('is-navigating');
-    document.body.style.position='';document.body.style.top='';document.body.style.width='';
+    if(!phone){document.body.style.position='';document.body.style.top='';document.body.style.width='';}
+    else siteScroll.style.overflow='';
     dialog.classList.remove('is-open');dialog.dataset.phase='closed';
     state.modal=null;state.modalScroll=null;document.documentElement.classList.remove('has-modal');state.targetScroll=y;writeScroll(y);
     const trigger=lockedDialogs.get(id);lockedDialogs.delete(id);
     if(trigger&&document.contains(trigger))trigger.focus({preventScroll:true});
     measure();
-    requestAnimationFrame(()=>{if(!state.modal&&!state.scrollAnimation){writeScroll(y);state.targetScroll=y;}state.restoring=false;document.documentElement.classList.remove('is-navigating');syncHeroGlitch();});
+    requestAnimationFrame(()=>{
+      if(!state.modal&&!state.scrollAnimation){
+        const target=phone?.locked ? (phone.side==='front'?maxScroll():0) : y;
+        writeScroll(target);state.targetScroll=target;
+      }
+      state.restoring=false;document.documentElement.classList.remove('is-navigating');syncHeroGlitch();
+    });
   }
   async function closeDialog(id){
     const dialog=$(id);if(!dialog.open||dialog.dataset.phase==='closing')return;
@@ -3226,7 +3338,7 @@ THREE.OBJLoader = ( function () {
     $('projectImages').replaceChildren(images);openDialog('projectDialog',trigger);
   }
   slides.forEach((slide,index)=>slide.button.addEventListener('click',()=>{
-    if(index===state.archIndex&&state.sy>=state.layout.archGallery-30)openProject(index,slide.button);
+    if(phone ? phone.locked&&!phone.busy&&phone.side==='front'&&phone.step===index+1 : index===state.archIndex&&state.sy>=state.layout.archGallery-30)openProject(index,slide.button);
   }));
   function photoFlight(trigger,reverse){
     const img=$('lightboxImage');img.style.visibility='visible';img.getAnimations().forEach(a=>a.cancel());
@@ -3440,6 +3552,7 @@ THREE.OBJLoader = ( function () {
 
 
   function renderScroll(){
+    if(phone){renderPhoneScroll();return;}
     if(!state.layout.archTop)return;
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
     const heroP=clamp(sy/h),blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
@@ -3508,6 +3621,279 @@ THREE.OBJLoader = ( function () {
     style(dom.photoCover,'opacity',String(coverOpacity));
     style(dom.photoDimmer,'opacity',String(leaving*.16));
     style(dom.photoGallery,'pointer-events',handoff&&(!state.nativePhotoFlow||nativeAlpha<.5)?'auto':'none');
+  }
+
+  const photographyStop=slides.length+1;
+  const phoneStopTitles=['Research and experience','Architecture introduction',...DATA.projects.map(project=>project.title),'Photography introduction','Photography gallery'];
+  function setupPhoneStory(){
+    phone.arrows=$('phoneArrows');phone.galleryEntry=$('phoneGalleryEntry');
+    phone.previous=$('phonePrevious');phone.next=$('phoneNext');
+    phone.slideshow=$('archSlideshow');phone.cityChapter=$('cityChapter');
+    const decor=document.createElement('div');decor.className='phone-gallery-decor';decor.setAttribute('aria-hidden','true');
+    decor.append(dom.photoTitle,...dom.photoGallery.querySelectorAll('.photo-meta'));
+    dom.photoStage.prepend(decor);
+    const column=document.createElement('div');column.className='photo-column';
+    const start=Math.max(0,heroPhotoIndex);
+    for(let i=0;i<DATA.photos.length;i++){
+      const index=(i+start)%DATA.photos.length,record=createPhotoTile(index);
+      record.button.tabIndex=0;record.img.loading=i<2?'eager':'lazy';record.img.src=DATA.photos[index].src;
+      column.append(record.item);
+      if(i===0)phone.firstPhoto=record;
+    }
+    $('photoColumns').replaceChildren(column);
+    const {box}=DATA.typeGeometry;
+    const svg=typeArt.namespaceURI,word=document.createElementNS(svg,'svg');
+    word.classList.add('phone-arch-word');word.setAttribute('aria-hidden','true');
+    word.setAttribute('viewBox',`${box.x} ${box.y} ${box.width} ${box.height}`);
+    word.style.width=box.width+'px';word.style.height=box.height+'px';
+    const solid=$('typeSolid').firstElementChild.cloneNode(true);
+    const defs=document.createElementNS(svg,'defs'),clip=document.createElementNS(svg,'clipPath');
+    clip.id='phoneArchitectureCutout';clip.append(solid.cloneNode(true));defs.append(clip);
+    const photo=document.createElementNS(svg,'image');
+    photo.setAttribute('href',$('archBand').getAttribute('src'));
+    photo.setAttribute('x',box.x);photo.setAttribute('y',box.y);
+    photo.setAttribute('width',box.width);photo.setAttribute('height',box.height);
+    photo.setAttribute('preserveAspectRatio','xMidYMid slice');
+    photo.setAttribute('clip-path','url(#phoneArchitectureCutout)');
+    word.append(defs,photo,solid);phone.wordSolid=solid;
+    word.setAttribute('hidden','');archStage.append(word);phone.word=word;
+    phone.previous.addEventListener('click',()=>stepPhoneStory(-1));
+    phone.next.addEventListener('click',()=>stepPhoneStory(1));
+    setPhoneSide('front');paintPhoneStep(0);
+  }
+
+  function refreshPhoneViewport(schedule=true){
+    const view=window.visualViewport,unzoomed=!view||Math.abs(view.scale-1)<.01;
+    if(!unzoomed&&phone.viewHeight)return;
+    const height=Math.max(1,Math.round(unzoomed&&view?view.height:innerHeight));
+    const top=Math.max(0,Math.round(unzoomed&&view?view.offsetTop:0));
+    if(phone.viewHeight===height&&phone.viewTop===top&&phone.windowWidth===innerWidth)return;
+    phone.viewHeight=height;phone.viewTop=top;phone.windowWidth=innerWidth;
+    style(root,'--phone-height',height+'px');style(root,'--phone-top',top+'px');
+    if(schedule)scheduleMeasure();
+  }
+
+  function measurePhone(){
+    refreshPhoneViewport(false);
+    const w=siteScroll.clientWidth,h=siteScroll.clientHeight;
+    const anchor=state.measureAnchor,anchorTop=anchor?.getBoundingClientRect().top;
+    state.width=w;state.height=h;
+    style(root,'--phone-photo-height',Math.min(w*.92,h*.72)+'px');
+    if(phone.side==='front'){
+      const wrap=$('experienceWrap'),research=$('research');
+      style(wrap,'padding-bottom','0px');style(wrap,'height',(dom.experience.offsetHeight+h*1.15)+'px');
+      style(arch,'margin-top',-h+'px');
+      const slideH=Math.min(h*.65,w*.79/.63),slideW=slideH*.63;
+      state.layout={archTop:documentTop(arch),heroBottom:hero.offsetHeight,
+        researchBottom:documentTop(research)+research.offsetHeight,contactRawTop:Infinity,contactHeight:h,
+        slideW,slideH,slideX:(w-slideW)/2,slideY:(h-slideH)/2};
+      renderSlides.forEach(slide=>{
+        style(slide.wrap,'left',state.layout.slideX+'px');style(slide.wrap,'top',state.layout.slideY+'px');
+        style(slide.wrap,'width',slideW+'px');style(slide.wrap,'height',slideH+'px');
+        style(slide.copy,'top',(state.layout.slideY+slideH-30)+'px');
+      });
+      if(!phone.busy)paintPhoneStep(phone.step);
+    }else{
+      const contactTop=documentTop(dom.contact);
+      state.layout={archTop:0,heroBottom:h,contactRawTop:contactTop,contactTop,contactHeight:dom.contact.offsetHeight};
+    }
+    state.maxScroll=Math.max(0,siteScroll.scrollHeight-h);
+    if(phone.locked&&!phone.busy){
+      const stop=phone.side==='front'?maxScroll():0;
+      if(Math.abs(readScroll()-stop)>.5)writeScroll(stop);
+    }else if(anchor&&anchorTop!==undefined&&anchor.getClientRects().length){
+      const delta=anchor.getBoundingClientRect().top-anchorTop;
+      if(Math.abs(delta)>.5)writeScroll(readScroll()+delta);
+    }
+    state.sy=clamp(readScroll(),0,maxScroll());
+    if(!state.scrollAnimation)state.currentScroll=state.targetScroll=state.sy;
+    if(state.city)resizeCity();state.dirty=true;wake();
+  }
+
+  function setPhoneSide(side,attachCover=true){
+    phone.side=side;root.classList.toggle('is-phone-gallery',side==='gallery');
+    if(attachCover)(side==='front'?archStage:phone.galleryEntry).append(dom.photoCover);
+  }
+
+  function setPhoneLocked(locked){
+    const front=phone.side==='front';
+    phone.locked=locked;root.classList.toggle('is-phone-stop',locked);
+    phone.cityChapter.inert=locked&&front;
+    dom.photography.inert=dom.contact.inert=locked&&!front;
+    phone.arrows.hidden=!locked;
+    updatePhoneArrows();
+  }
+
+  function updatePhoneArrows(){
+    const step=phone.step;
+    attribute(phone.previous,'aria-label','Previous: '+phoneStopTitles[step]);
+    attribute(phone.next,'aria-label','Next: '+phoneStopTitles[step+2]);
+    attribute(phone.previous,'aria-disabled',String(phone.busy));
+    attribute(phone.next,'aria-disabled',String(phone.busy));
+  }
+
+  function syncPhoneStop(){
+    if(!state.ready||phone.busy||state.scrollAnimation)return;
+    const stop=phone.side==='front'?state.sy>=maxScroll()-1:state.sy<=1;
+    if(stop===phone.locked)return;
+    if(stop)paintPhoneStep(phone.side==='front'?0:photographyStop);
+    setPhoneLocked(stop);
+  }
+
+  function renderPhoneScroll(){
+    if(!state.height)return;
+    syncPhoneStop();syncHeroGlitch();
+    const {sy,height:h,layout:l}=state;
+    if(phone.side==='front'){
+      const heroP=clamp(sy/h),cover=smooth(l.archTop-h,l.archTop,sy);
+      style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,heroP)));
+      style(dom.heroIntro,'transform',state.reduced?'none':`translate3d(0,${Math.min(sy,h)*.28}px,0)`);
+      style(dom.heroMeta,'opacity',String(1-smooth(0,h*.43,sy)));
+      style(dom.cityScene,'visibility',phone.locked?'hidden':'visible');
+      style(dom.cityScene,'--city-blur',(state.reduced?2:smooth(h*.12,l.researchBottom-h*.55,sy)*3.2).toFixed(2)+'px');
+      style(dom.cityShade,'opacity',String(Math.max(smooth(.25*h,1.15*h,sy)*.9,cover)));
+      style(dom.experience,'opacity',String(1-cover*.7));
+      style(dom.logo,'opacity',phone.step===photographyStop?'0':'1');
+    }else{
+      style(dom.cityScene,'visibility','hidden');
+      const contact=smooth(l.contactTop-h,l.contactTop-h*.15,sy);
+      style(dom.logo,'opacity',String(contact));
+      if(contact>0)style(dom.contactScene,'--contact-blur',lerp(3.2,.9,smooth(l.contactTop-h,Math.max(l.contactTop+h*.25,maxScroll()),sy)).toFixed(2)+'px');
+    }
+  }
+
+  function paintPhoneStep(step,animateCards=false){
+    const previous=phone.step;
+    phone.step=step;updatePhoneArrows();
+    if(phone.side==='gallery'){dom.photoCover.hidden=false;return [];}
+    const index=step-1,onCard=index>=0&&index<slides.length;
+    typeTransition.hidden=step!==0;dom.photoCover.hidden=step!==photographyStop;
+    phone.slideshow.hidden=!onCard;phone.slideshow.inert=!onCard||phone.busy;
+    if(!onCard)return [];
+    const {width:w,height:h,layout:l}=state,motion=[];
+    syncActiveCopy(index);state.archIndex=index;
+    renderSlides.forEach(slide=>{
+      const delta=slide.logical-index,visible=Math.abs(delta)<=1,current=!slide.duplicate&&delta===0;
+      const [x,y,angle]=cardPosition(delta,w,h,l.slideW,l.slideH);
+      const from=slide.wrap.style.transform, to=`translate3d(${x}px,${y}px,0) rotateZ(${angle}deg)`;
+      style(slide.wrap,'transform',to);
+      const exiting=animateCards&&Math.abs(slide.logical-(previous-1))<=1;
+      style(slide.el,'visibility',visible||exiting?'visible':'hidden');
+      style(slide.el,'opacity',visible||exiting?'1':'0');
+      style(slide.copy,'opacity',current?'1':'0');
+      style(slide.side,'opacity',current?'1':'0');
+      slide.el.classList.toggle('is-current',current);slide.button.tabIndex=current?0:-1;
+      attribute(slide.el,'aria-hidden',String(!current));
+      if(animateCards&&from&&from!==to&&(visible||exiting))motion.push(animateElement(slide.wrap,[{transform:from},{transform:to}],{duration:580}));
+    });
+    if(animateCards)showSlideText(index,Math.sign(step-previous));
+    warmProject(index);
+    return motion;
+  }
+
+  async function animatePhoneArchitecture(backwards){
+    const heading=$('archSmallTitle'),box=DATA.typeGeometry.box;
+    const bounds=archStage.getBoundingClientRect(),dock=heading.getBoundingClientRect();
+    const {width:w,height:h}=state,base=w*.88/box.width;
+    const target=parseFloat(getComputedStyle(heading).fontSize)/100;
+    const centered=scale=>`translate3d(${(w-box.width*scale)/2}px,${(h-box.height*scale)/2}px,0) scale(${scale})`;
+    const small=`translate3d(${dock.left-bounds.left}px,${dock.top-bounds.top+(dock.height-box.height*target)/2}px,0) scale(${target})`;
+    const keyframes=[{transform:centered(base*3.4),opacity:0,offset:0},
+      {transform:centered(base*2.1),opacity:1,offset:.21},{transform:centered(base),opacity:1,offset:.53},
+      {transform:small,opacity:1,offset:1}];
+    phone.word.removeAttribute('hidden');heading.style.opacity='0';
+    const order=frames=>backwards?frames.reverse().map(frame=>({...frame,offset:1-frame.offset})):frames;
+    try{
+      await Promise.all([
+        animateElement(phone.word,order(keyframes),{duration:900,easing:'cubic-bezier(.27,.61,.24,1)'}),
+        animateElement(phone.wordSolid,order([{opacity:0,offset:0},{opacity:.16,offset:.36},{opacity:1,offset:.7},{opacity:1,offset:1}]),{duration:900}),
+        animateElement(typeTransition,order([{opacity:1,offset:0},{opacity:.35,offset:.38},{opacity:0,offset:1}]),{duration:900,easing:MOTION.sweep})
+      ]);
+    }finally{phone.word.setAttribute('hidden','');heading.style.opacity='';}
+  }
+
+  async function openPhoneGallery(){
+    const cover=dom.photoCover,img=dom.photoCoverImage;
+    cover.hidden=false;cover.classList.add('is-flying');siteFrame.append(cover);
+    setPhoneSide('gallery',false);setPhoneLocked(true);measurePhone();
+    writeScroll(phone.galleryEntry.offsetHeight);
+    const tile=phone.firstPhoto?.frame;
+    const size=DATA.imageSizes?.[heroSource],ratio=size?size[0]/size[1]:img.naturalWidth/img.naturalHeight;
+    let veil;
+    try{
+      if(state.reduced||!tile||!Number.isFinite(ratio)||ratio<=0)return;
+      const {width:w,height:h}=state,frame=siteFrame.getBoundingClientRect(),target=tile.getBoundingClientRect();
+      const x=target.left-frame.left,y=target.top-frame.top,cw=target.width,ch=target.height;
+      const coverWidth=Math.max(w,h*ratio);
+      img.style.width=coverWidth+'px';img.style.height=coverWidth/ratio+'px';
+      const crop=(left,top,width,height,zoom)=>{
+        const fitWidth=Math.max(width,height*ratio),fitHeight=fitWidth/ratio;
+        const dx=left+(width-fitWidth*zoom)/2,dy=top+(height-fitHeight)*.35*zoom+height*(1-zoom)/2;
+        return `translate3d(${dx}px,${dy}px,0) scale(${fitWidth/coverWidth*zoom})`;
+      };
+      veil=document.createElement('div');veil.className='phone-photo-blur';veil.setAttribute('aria-hidden','true');
+      const blurred=phone.firstPhoto.img.cloneNode();
+      Object.assign(blurred.style,{left:x+'px',top:y+'px',width:cw+'px',height:ch+'px'});
+      const text=dom.photoTitle.cloneNode(true);text.style.mixBlendMode='normal';
+      text.querySelectorAll('span').forEach(span=>{span.style.filter='blur(18px)';});
+      veil.append(blurred,text);siteFrame.append(veil);
+      const motion={duration:850,easing:'cubic-bezier(.27,.61,.24,1)'};
+      const clip=`inset(${y}px ${w-x-cw}px ${h-y-ch}px ${x}px)`;
+      await Promise.all([
+        animateElement(cover,[{clipPath:'inset(0px)'},{clipPath:clip}],motion),
+        animateElement(img,[{transform:crop(0,0,w,h,1.2)},{transform:crop(x,y,cw,ch,1.015)}],motion),
+        animateElement(dom.photoPhrase,[{opacity:1},{opacity:0}],{duration:430,fill:'forwards'}),
+        animateElement(veil,[{opacity:1},{opacity:0}],motion)
+      ]);
+    }finally{
+      veil?.remove();cover.classList.remove('is-flying');img.style.width='';img.style.height='';
+      dom.photoPhrase.getAnimations().forEach(animation=>animation.cancel());
+      phone.galleryEntry.append(cover);setPhoneLocked(false);
+    }
+  }
+
+  async function stepPhoneStory(direction){
+    if(!phone.locked||phone.busy||state.modal)return;
+    if(!state.reduced){
+      const pressed=(direction>0?phone.next:phone.previous).querySelector('svg');
+      pressed.animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:230,easing:MOTION.out});
+    }
+    phone.busy=true;updatePhoneArrows();state.pendingProject=null;
+    const from=phone.step,to=from+direction;
+    try{
+      if(to<0){setPhoneLocked(false);scrollToY(maxScroll()-state.height*.92,520);return;}
+      if(to>photographyStop){await openPhoneGallery();return;}
+      if(phone.side==='gallery'){
+        setPhoneSide('front');measurePhone();writeScroll(maxScroll());setPhoneLocked(true);
+      }
+      const cardMoves=paintPhoneStep(to,from>0&&from<photographyStop&&to>0&&to<photographyStop);
+      if(state.reduced)return;
+      if(to===0||from===0){
+        typeTransition.hidden=false;phone.slideshow.hidden=false;
+        await animatePhoneArchitecture(to===0);
+      }else if(to===photographyStop||from===photographyStop){
+        dom.photoCover.hidden=false;phone.slideshow.hidden=false;
+        const frames=[{transform:'translate3d(0,100%,0)'},{transform:'translate3d(0,0,0)'}];
+        await animateElement(dom.photoCover,to===photographyStop?frames:frames.reverse(),{duration:680,easing:MOTION.sweep});
+      }else await Promise.all(cardMoves);
+    }finally{
+      phone.busy=false;paintPhoneStep(phone.step);state.dirty=true;wake();
+    }
+  }
+
+  function navigatePhone(hash){
+    if(phone.busy)return;
+    let el;try{el=document.querySelector(hash);}catch{return;}if(!el)return;
+    const cover=hash==='#architecture'||hash==='#photography';
+    const side=hash==='#photography'||hash==='#contact'?'gallery':'front';
+    const changed=phone.side!==side;
+    cancelScroll();setPhoneLocked(false);setPhoneSide(side);
+    paintPhoneStep(side==='front'?0:photographyStop);measurePhone();
+    if(cover){writeScroll(side==='front'?maxScroll():0);setPhoneLocked(true);wake();return;}
+    let target=documentTop(el);
+    if(el.id==='experience')target=documentTop($('experienceWrap'))-.1*state.height;
+    else if(el.closest('.academic'))target-=.13*state.height;
+    scrollToY(target,changed?0:650,()=>{el.setAttribute('tabindex','-1');el.focus({preventScroll:true});});
   }
 
   function measureType(){
@@ -3696,7 +4082,7 @@ THREE.OBJLoader = ( function () {
     if(state.archCounterText!==counterText){state.archCounterText=counterText;$('archCounter').textContent=counterText;}
   }
   addEventListener('keydown',event=>{
-    if(state.modal||event.altKey||event.ctrlKey||event.metaKey||!state.ready)return;
+    if(phone||state.modal||event.altKey||event.ctrlKey||event.metaKey||!state.ready)return;
     if(event.target.closest('input,textarea,select,[contenteditable="true"]'))return;
     const space=event.key===' '&&!event.target.closest('button,a');
     const forward=['ArrowDown','ArrowRight','PageDown'].includes(event.key)||space&&!event.shiftKey;
@@ -3871,7 +4257,7 @@ THREE.OBJLoader = ( function () {
     heroGlitch.pending.forEach(clearTimeout);heroGlitch.pending.clear();
     [...heroGlitch.active].forEach(restoreGlyph);
   }
-  function canGlitch(){return state.ready&&!state.reduced&&!state.modal&&!document.hidden&&state.sy<state.height*.25;}
+  function canGlitch(){return (!phone||phone.side==='front')&&state.ready&&!state.reduced&&!state.modal&&!document.hidden&&state.sy<state.height*.25;}
   function syncHeroGlitch(){
     if(!canGlitch()){stopHeroGlitch();return;}
     if(heroGlitch.hovering||!heroGlitch.glyphs.length||heroGlitch.timer||heroGlitch.pending.size)return;
@@ -4005,7 +4391,9 @@ THREE.OBJLoader = ( function () {
     // 入场前先清空标题：加载完成时 CUNYU YUAN 只能随打字乱码动画逐字出现，
     // 否则帘子揭开的一瞬间会先闪现完整标题、再回到乱码重播。
     if(!state.reduced)$('heroLetters').textContent='';
-    initBoundarySlides();prepareSlideLetters();buildPhotoColumns();refreshPublications();initAccordions();initMusic();updateBeijingTime();
+    initBoundarySlides();prepareSlideLetters();
+    if(phone)setupPhoneStory();else buildPhotoColumns();
+    refreshPublications();initAccordions();initMusic();updateBeijingTime();
     setInterval(updateBeijingTime,15000);
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
       if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
@@ -4029,23 +4417,29 @@ THREE.OBJLoader = ( function () {
     await Promise.all([fonts,images,city,delay]);
     clearInterval(progressTimer);$('loadPercent').textContent='100';measure();await releaseLoader();window.__siteReady=true;
   }
-  addEventListener('scroll',()=>{
+  scrollHost.addEventListener('scroll',()=>{
     if(state.modal||state.restoring)return;
-    const next=clamp(scrollY,0,maxScroll());
+    const next=clamp(readScroll(),0,maxScroll());
     if(Math.abs(next-state.sy)>.5)state.nativeDirection=Math.sign(next-state.sy);
     state.sy=next;
-    if(state.nativeScroll||Math.abs(scrollY-state.writtenScroll)>1){state.currentScroll=state.sy;state.landing=null;}
+    if(state.nativeScroll||Math.abs(readScroll()-state.writtenScroll)>1){state.currentScroll=state.sy;state.landing=null;}
     if(!state.scrollAnimation&&!wheelDamping)state.targetScroll=state.sy;
     state.dirty=true;wake();
   },{passive:true});
 
   // Browser chrome changes visualViewport during a swipe. Keep animation lengths
   // stable (lvh); only remeasure actual layout changes, never reset native inertia.
-  addEventListener('resize',()=>{if(innerWidth!==state.width||archStage.clientHeight!==state.height)scheduleMeasure();},{passive:true});
-  window.visualViewport?.addEventListener('resize',()=>{
-    if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
-    syncNativeScrollLimit();state.sy=clamp(scrollY,0,maxScroll());state.dirty=true;wake();
+  addEventListener('resize',()=>{
+    if(phone){refreshPhoneViewport();return;}
+    if(innerWidth!==state.width||archStage.clientHeight!==state.height)scheduleMeasure();
   },{passive:true});
+  window.visualViewport?.addEventListener('resize',()=>{
+    if(phone){refreshPhoneViewport();return;}
+    if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
+    syncNativeScrollLimit();state.sy=clamp(readScroll(),0,maxScroll());state.dirty=true;wake();
+  },{passive:true});
+
+  if(phone)window.visualViewport?.addEventListener('scroll',refreshPhoneViewport,{passive:true});
 
   addEventListener('keydown',event=>{
     if(['Tab','Escape'].includes(event.key))return;
@@ -4066,7 +4460,7 @@ THREE.OBJLoader = ( function () {
     if(document.hidden){finishTouch(true);cancelScroll();edge.pull=0;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;}else{state.lastTime=0;state.dirty=true;updateBeijingTime();wake();}
   });
   fineQuery.addEventListener('change',()=>{document.documentElement.classList.toggle('touch-layout',!fineQuery.matches);});
-  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=scrollY;state.currentScroll=scrollY;measure();});
+  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=readScroll();state.currentScroll=readScroll();measure();});
   document.querySelector('.site-logo').addEventListener('click',event=>{
     event.currentTarget.querySelector('img').animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:230,easing:MOTION.out});
   });
