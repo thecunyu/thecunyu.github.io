@@ -5,13 +5,7 @@ layout: null
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta id="siteViewport" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <script>
-    if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600) {
-      document.documentElement.classList.add('mobile-story');
-      document.getElementById('siteViewport').content = 'width=device-width, initial-scale=1, viewport-fit=contain';
-    }
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <!-- ==================== 日常修改配置区 ====================
        图片和音乐文件放在与本文件相邻的「图片」文件夹内。
@@ -104,8 +98,7 @@ layout: null
   <!-- ==================== 配置区结束 ==================== -->
 
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#000000" media="(pointer:coarse)">
-  <meta name="theme-color" content="#090d16" media="(pointer:fine)">
+  <meta name="theme-color" content="#090d16">
   <title>Cunyu Yuan</title>
   <meta name="description" content="Cunyu Yuan — research on urban environments and mental health. An archive of publications, architectural work and photographs.">
   <meta property="og:title" content="Cunyu Yuan">
@@ -251,9 +244,8 @@ body { overscroll-behavior-y:auto; }
 .city-scene { top:calc(-1 * env(safe-area-inset-top,0px)); bottom:auto; height:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)); background:var(--city-background,#252f3b); }
 /* Match the phone viewport's fallback color to the shaded page while retaining the WebGL sky. */
 @media (pointer:coarse) {
-  html:not(.mobile-story),html:not(.mobile-story) .city-scene { background:#090d16; }
+  html,.city-scene { background:#090d16; }
 }
-html.mobile-story { background:#000; }
 .city-scene>canvas { will-change:auto; }
 .site-logo { top:max(28px,env(safe-area-inset-top,0px)); left:max(32px,env(safe-area-inset-left,0px)); }
 .site-logo img { transition:transform .18s ease; }
@@ -463,28 +455,6 @@ main { touch-action:pan-y pinch-zoom; }
 html.native-scroll main { overflow:clip; }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
-
-/* The document keeps its native scroll. Snap areas only exist at scene stops. */
-html.mobile-story.native-scroll.is-ready-story { scroll-snap-type:y proximity; }
-html.mobile-story:is(.is-navigating,.is-story-dragging,.has-modal) { scroll-snap-type:none!important; }
-.story-stop { position:absolute; left:0; width:100%; height:2px; pointer-events:none; scroll-snap-align:start; scroll-snap-stop:always; }
-.story-arrows { display:none; }
-.mobile-story .story-arrows:not([hidden]) {
-  display:flex; flex-direction:column; position:fixed; right:max(22px,env(safe-area-inset-right));
-  top:var(--story-arrows-top,calc(87svh - 72px)); z-index:89;
-}
-.mobile-story.has-modal .story-arrows { visibility:hidden; }
-.story-arrows button { width:48px; height:48px; display:grid; place-items:center; padding:0; touch-action:manipulation; color:#f3f4f5; }
-.story-arrows svg { width:36px; height:36px; stroke:currentColor; fill:none; stroke-width:1.5; transform-origin:center; filter:drop-shadow(0 1px 2px #0008); animation:story-arrow-breathe 4s ease-in-out infinite; transition:transform .18s ease; }
-.story-arrows circle { stroke-width:1; stroke-opacity:.72; }
-.story-arrows button:active svg { transform:scale(1.18); }
-@keyframes story-arrow-breathe { 0%,100% { opacity:.82; } 50% { opacity:1; } }
-@media (prefers-reduced-motion:reduce) { .story-arrows svg { animation:none; transition:none; } }
-
-.mobile-story .type-aperture-canvas { position:absolute; inset:0; width:100%; height:100%; z-index:2; }
-.mobile-story #photoCover.has-transform-crop { background:transparent; will-change:opacity; }
-.mobile-story .photo-cover-window { position:absolute; inset:0; overflow:hidden; background:#000; transform-origin:0 0; will-change:transform; }
-.mobile-story .photo-cover-content { position:absolute; inset:0; transform-origin:0 0; }
 </style>
 </head>
 <body class="is-loading">
@@ -504,10 +474,6 @@ html.mobile-story:is(.is-navigating,.is-story-dragging,.has-modal) { scroll-snap
   <a class="site-logo" href="#home" aria-label="Cunyu Yuan — Home"><img src="图片/logo-white.png" width="42" height="42" alt="Cunyu Yuan logo"></a>
   <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div></div>
   <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menuDialog"><span class="menu-toggle__text">Menu</span><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
-  <nav id="storyArrows" class="story-arrows" aria-label="Scene navigation" hidden>
-    <button type="button" id="storyPrevious" aria-label="Previous scene"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><path d="M18 26V10m-5 5 5-5 5 5"/></svg></button>
-    <button type="button" id="storyNext" aria-label="Next scene"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16"/><path d="M18 10v16m-5-5 5 5 5-5"/></svg></button>
-  </nav>
 
   <main id="main">
     <section class="city-chapter" id="cityChapter" aria-label="Research and academic work">
@@ -2571,7 +2537,6 @@ THREE.OBJLoader = ( function () {
 (async () => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const root=document.documentElement,mobileStory=root.classList.contains('mobile-story');
   const DATA=JSON.parse($('siteData').textContent);
   const CONFIG=window.SITE_CONFIG;
   DATA.publications=CONFIG.publications;
@@ -2672,8 +2637,6 @@ THREE.OBJLoader = ( function () {
   dom.photoTitle=document.querySelector('.photo-title');
   dom.photoTitleTop=dom.photoTitle.firstElementChild;dom.photoTitleBottom=dom.photoTitle.lastElementChild;
   const photoFilterLayers=[$('photoColumns'),...dom.photoGallery.querySelectorAll('.photo-meta')];
-  const storyArrows=$('storyArrows');
-  let mobileStops=[],activeStoryStop=-1,coverWindow,coverContent;
   const styleCache=new WeakMap();
   function style(el,key,value){let cache=styleCache.get(el);if(!cache){cache={};styleCache.set(el,cache);}if(cache[key]!==value){cache[key]=value;el.style.setProperty(key,value);}}
   function attribute(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);} 
@@ -2758,7 +2721,7 @@ THREE.OBJLoader = ( function () {
     dom.photography.style.height=photoHold+photoReveal+photoLength+h+contactOverlap+'px';
     dom.contact.style.marginTop=-contactOverlap+'px';
     dom.contact.style.marginBottom=loss+'px';
-    const archRawTop=documentTop(arch),archTop=Math.ceil(archRawTop),photoRawTop=documentTop(dom.photography),contactRawTop=documentTop(dom.contact);
+    const archTop=Math.ceil(documentTop(arch)),photoRawTop=documentTop(dom.photography),contactRawTop=documentTop(dom.contact);
     const photoTop=Math.ceil(photoRawTop+loss),contactTop=Math.ceil(contactRawTop+loss),mobile=w<=600,compact=w<=1100;
     const slideH=compact?Math.min(h*.65,w*(mobile?.79:.66)/.63):h*.8,slideW=compact?slideH*.63:w*.27;
     const size=DATA.imageSizes?.[heroSource],coverRatio=size?size[0]/size[1]:(dom.photoCoverImage.naturalWidth||w)/(dom.photoCoverImage.naturalHeight||h);
@@ -2771,7 +2734,6 @@ THREE.OBJLoader = ( function () {
     // photoStart：封面缩到最小矩形、画廊将开始滚动；photoEnd：画廊播完、contact 将登场。
     // 两处都作为惯性停靠点，让滚轮/触控板的一划只会停在边界，越过边界需要新的一次发力。
     l.stops=[archTop,l.archGallery,l.archLast,photoTop,l.photoStart,l.photoEnd];
-    if(mobileStory)measureStoryStops(archRawTop);
 
     renderSlides.forEach(slide=>{slide.wrap.style.left=l.slideX+'px';slide.wrap.style.top=l.slideY+'px';slide.wrap.style.width=slideW+'px';slide.wrap.style.height=slideH+'px';slide.copy.style.top=mobile?l.slideY+slideH-30+'px':'';});
     dom.photoCoverImage.style.width=coverWidth+'px';dom.photoCoverImage.style.height=coverWidth/coverRatio+'px';
@@ -2787,56 +2749,6 @@ THREE.OBJLoader = ( function () {
     if(state.city)resizeCity();state.dirty=true;wake();
   }
 
-  function measureStoryStops(archRawTop){
-    const l=state.layout;
-    const stops=[
-      {owner:arch,top:archRawTop,y:l.archTop,title:'Architecture introduction'},
-      ...slides.map((_,i)=>({owner:arch,top:archRawTop,y:l.archGallery+i*l.archStep,title:DATA.projects[i].title})),
-      {owner:dom.photography,top:l.photoRawTop,y:l.photoTop,title:'Photography introduction'},
-      {owner:dom.photography,top:l.photoRawTop,y:l.photoStart,title:'Photography gallery'}
-    ];
-    stops.forEach((stop,index)=>{
-      const node=mobileStops[index]?.node||document.createElement('div');
-      if(!node.isConnected){node.className='story-stop';node.setAttribute('aria-hidden','true');stop.owner.append(node);}
-      style(node,'top',(stop.y-stop.top)+'px');stop.node=node;
-    });
-    mobileStops=stops;
-    placeStoryArrows();
-  }
-
-  function placeStoryArrows(){
-    const viewport=window.visualViewport;
-    const height=viewport?.height||innerHeight,top=viewport?.offsetTop||0;
-    style(root,'--story-arrows-top',Math.max(0,top+height*.87-72).toFixed(2)+'px');
-  }
-
-  function renderStoryArrows(){
-    const at=state.ready&&state.nativeScroll&&Math.abs((window.visualViewport?.scale||1)-1)<.01
-      ?mobileStops.findIndex(stop=>Math.abs(stop.y-state.sy)<Math.min(state.height*.06,36)):-1;
-    if(at===activeStoryStop)return;
-    activeStoryStop=at;storyArrows.hidden=at<0;
-    if(at<0)return;
-    attribute($('storyPrevious'),'aria-label','Previous: '+(mobileStops[at-1]?.title||'Experience'));
-    attribute($('storyNext'),'aria-label','Next: '+(mobileStops[at+1]?.title||'Continue in the gallery'));
-  }
-
-  function moveStoryByArrow(direction){
-    if(state.modal||state.scrollAnimation||activeStoryStop<0)return;
-    const at=activeStoryStop,wanted=at+direction;
-    const nearby=mobileStops[wanted]?.y??(direction<0?state.layout.archTop-state.height*.7:state.layout.photoStart+state.height*.7);
-    const cards=at>0&&at<=slides.length&&wanted>0&&wanted<=slides.length;
-    scrollToY(nearby,cards?420:760);
-  }
-
-  function setupMobileStory(){
-    coverWindow=document.createElement('div');coverContent=document.createElement('div');
-    coverWindow.className='photo-cover-window';coverContent.className='photo-cover-content';
-    coverContent.append(dom.photoCoverImage,dom.photoPhrase);coverWindow.append(coverContent);
-    dom.photoCover.append(coverWindow);dom.photoCover.classList.add('has-transform-crop');
-    $('storyPrevious').addEventListener('click',()=>moveStoryByArrow(-1));
-    $('storyNext').addEventListener('click',()=>moveStoryByArrow(1));
-  }
-
   function frame(now){
     state.raf=0;
     const dt=state.lastTime?Math.min((now-state.lastTime)/1000,.05):1/60;state.lastTime=now;
@@ -2850,8 +2762,6 @@ THREE.OBJLoader = ( function () {
       if(!keep)state.modalScroll=null;
     }
     if(!state.modal){
-      const drag=input.touch;
-      if(drag?.story&&drag.axis&&Math.abs(scrollY-drag.position)>.5)writeScroll(drag.position);
       const animation=state.scrollAnimation;
       if(animation){
         if(animation.start===null)animation.start=now;
@@ -3034,73 +2944,13 @@ THREE.OBJLoader = ( function () {
     const {archGallery,archLast}=state.layout;
     return y>=archGallery-1&&y<=archLast+1;
   }
-  function inStoryTouchZone(y){
-    const {archTop,photoStart}=state.layout;
-    return y>=archTop-state.height*.9&&y<=photoStart+state.height*.95;
-  }
-  function beginStoryTouch(t,y){
-    t.from=t.position=y;t.lower=0;t.upper=maxScroll();t.velocity=0;t.time=performance.now();
-    for(const stop of mobileStops){
-      if(stop.y<y-2)t.lower=stop.y;
-      if(stop.y>y+2){t.upper=stop.y;break;}
-    }
-  }
-  function handleStoryTouchMove(event){
-    const t=input.touch;
-    if(!t?.story||event.touches.length!==1)return;
-    const point=event.touches[0],dx=t.startX-point.clientX,dy=t.startY-point.clientY;
-    if(!t.axis){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<4)return;
-      const vertical=Math.abs(dy)>=Math.abs(dx);
-      const {archTop,photoStart}=state.layout;
-      const leaving=vertical&&((t.from<=archTop+1&&dy<0)||(t.from>=photoStart-1&&dy>0));
-      if(!event.cancelable||leaving||(!vertical&&!inArchCards(t.from))){
-        t.story=false;updateCardTouchListener();return;
-      }
-      t.axis=vertical?'y':'x';t.coordinate=vertical?t.startY:t.startX;
-      root.classList.add('is-story-dragging');
-    }
-    if(!event.cancelable)return;
-    event.preventDefault();
-    const coordinate=t.axis==='y'?point.clientY:point.clientX;
-    const position=clamp(t.position+t.coordinate-coordinate,t.lower,t.upper);
-    t.coordinate=coordinate;
-    const now=performance.now(),dt=Math.max(8,now-t.time);
-    t.velocity=dt>110?0:lerp(t.velocity,(position-t.position)/dt,.62);
-    t.position=position;t.time=now;
-    state.suppressCardClickUntil=now+360;
-    wake();
-  }
-  function finishStoryTouch(t,cancelled){
-    if(!t?.story||!t.axis)return;
-    if(Math.abs(scrollY-t.position)>.5)writeScroll(t.position);
-    root.classList.remove('is-story-dragging');
-    if(cancelled)return;
-    const velocity=performance.now()-t.time<115?t.velocity:0;
-    let target=clamp(t.position+clamp(velocity*150,-state.height,state.height),t.lower,t.upper);
-    const {archGallery,archStep}=state.layout,cardIndex=archCardIndex(t.from);
-    const onCard=Math.abs(t.from-(archGallery+cardIndex*archStep))<=2;
-    const moved=target-t.from,nextCard=cardIndex+Math.sign(moved);
-    if(onCard&&nextCard>=0&&nextCard<slides.length){
-      const index=Math.abs(moved)>=26?nextCard:cardIndex;
-      target=clamp(archGallery+index*archStep,t.lower,t.upper);
-    }else if(inArchCards(t.from)&&inArchCards(target)){
-      target=clamp(archGallery+archCardIndex(target)*archStep,t.lower,t.upper);
-    }else{
-      const nearby=mobileStops.find(stop=>stop.y>=t.lower&&stop.y<=t.upper&&Math.abs(stop.y-target)<state.height*.13);
-      if(nearby)target=nearby.y;
-    }
-    if(Math.abs(target-scrollY)>1)scrollToY(target,clamp(180+Math.abs(target-scrollY)*.55,210,490));
-  }
   let listeningForCardMoves=false;
   function updateCardTouchListener(y=state.sy){
-    const t=input.touch;
-    const active=state.nativeScroll&&(mobileStory?(t?t.story:inStoryTouchZone(y)):(t?t.deck:inArchCards(y)));
+    const active=state.nativeScroll&&(input.touch?input.touch.deck:inArchCards(y));
     if(active===listeningForCardMoves)return;
     listeningForCardMoves=active;
-    const surface=mobileStory?$('main'):archStage,listener=mobileStory?handleStoryTouchMove:handleCardTouchMove;
-    if(active)surface.addEventListener('touchmove',listener,{passive:false});
-    else surface.removeEventListener('touchmove',listener);
+    if(active)archStage.addEventListener('touchmove',handleCardTouchMove,{passive:false});
+    else archStage.removeEventListener('touchmove',handleCardTouchMove);
   }
   function commitTouchCard(t){
     if(t.committed||!t.claimed)return;
@@ -3117,12 +2967,10 @@ THREE.OBJLoader = ( function () {
   addEventListener('touchstart',event=>{
     if(!state.ready)return;
     state.modalScroll=null;setNativeScroll(true);cancelScroll();
-    if(event.touches.length!==1){finishStoryTouch(input.touch,true);input.touch=null;return;}
+    if(event.touches.length!==1){input.touch=null;return;}
     const t=event.touches[0],y=scrollY;
-    const deck=!mobileStory&&!state.modal&&inArchCards(y)&&!!event.target.closest?.('#archStage');
-    const story=mobileStory&&!state.modal&&inStoryTouchZone(y)&&!!event.target.closest?.('main')&&Math.abs((window.visualViewport?.scale||1)-1)<.01;
-    input.touch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,deck,story,index:deck?archCardIndex(y):0,claimed:false,committed:false};
-    if(story)beginStoryTouch(input.touch,y);
+    const deck=!state.modal&&inArchCards(y)&&!!event.target.closest?.('#archStage');
+    input.touch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,deck,index:deck?archCardIndex(y):0,claimed:false,committed:false};
     updateCardTouchListener(y);
   },{passive:true});
   // Keep entry momentum and outward vertical swipes native from their first move.
@@ -3144,7 +2992,6 @@ THREE.OBJLoader = ( function () {
   }
   addEventListener('touchmove',event=>{
     const t=input.touch;if(!t||event.touches.length!==1)return;
-    if(t.story)return;
     const point=event.touches[0],delta=t.y-point.clientY;t.y=point.clientY;t.x=point.clientX;
     if(state.modal)return;
     if(t.deck){commitTouchCard(t);return;}
@@ -3152,7 +2999,6 @@ THREE.OBJLoader = ( function () {
   },{passive:true});
   function finishTouch(cancelled=false){
     const t=input.touch;input.touch=null;releaseEdge();
-    finishStoryTouch(t,cancelled);
     if(!cancelled&&t?.deck)commitTouchCard(t);
     updateCardTouchListener(scrollY);
     state.dirty=true;wake();
@@ -3595,7 +3441,6 @@ THREE.OBJLoader = ( function () {
 
   function renderScroll(){
     if(!state.layout.archTop)return;
-    if(mobileStory)renderStoryArrows();
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
     const heroP=clamp(sy/h),blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
     style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,heroP)));
@@ -3653,13 +3498,8 @@ THREE.OBJLoader = ( function () {
     if(coverOpacity>0){
     const m=l.photoFocus,focusY=photoY(m,m.focusAt,motion);
     const x=lerp(0,m.x,dock),y=lerp(0,focusY,dock),cw=lerp(w,m.width,dock),ch=lerp(h,m.height,dock);
-    // Scale a fixed clipping window and undo that scale on its content. The photo
-    // keeps its proportions, and Safari can composite the crop using transforms.
-    if(coverWindow){
-      const sx=cw/w,sy=ch/h;
-      style(coverWindow,'transform',`translate3d(${x}px,${y}px,0) scale(${sx},${sy})`);
-      style(coverContent,'transform',`scale(${1/sx},${1/sy}) translate3d(${-x}px,${-y}px,0)`);
-    }else style(dom.photoCover,'clip-path',`inset(${y.toFixed(3)}px ${(w-x-cw).toFixed(3)}px ${(h-y-ch).toFixed(3)}px ${x.toFixed(3)}px)`);
+    // 固定布局尺寸，只改裁剪及变换。源图按实际比例绘制，矩形归位时与下方照片逐像素重合。
+    style(dom.photoCover,'clip-path',`inset(${y.toFixed(3)}px ${(w-x-cw).toFixed(3)}px ${(h-y-ch).toFixed(3)}px ${x.toFixed(3)}px)`);
     const ratio=l.coverRatio,fitW=Math.max(cw,ch*ratio),fitH=fitW/ratio;
     const zoom=state.reduced?1.015:lerp(1.2,1.015,dock),scale=fitW/l.coverWidth*zoom;
     const tx=x+(cw-fitW*zoom)*.5,ty=y+(ch-fitH)*.35*zoom+ch*(1-zoom)*.5+(state.reduced?0:(1-entrance)*h*-.13*(1-dock));
@@ -3711,37 +3551,6 @@ THREE.OBJLoader = ( function () {
     const bottom=Math.max((height-startY)/base,(height-dockY)/dockScale,anchorY)+2;
     attribute(touchType.aperture,'d',`M${left} ${top}H${right}V${bottom}H${left}Z ${touchType.path}`);
   }
-
-  function drawAperture(opacity,scale,x,y){
-    if(!mobileStory)return false;
-    if(!touchType.canvasTried){
-      touchType.canvasTried=true;
-      if(typeof Path2D==='function'&&Path2D.prototype.addPath&&typeof DOMMatrix==='function'){
-        const canvas=document.createElement('canvas');
-        const context=canvas.getContext('2d');
-        if(context){
-          const lettering=new Path2D(touchType.path);
-          canvas.className='type-aperture-canvas';canvas.setAttribute('aria-hidden','true');
-          typeTransition.insertBefore(canvas,typeArt);
-          touchType.canvas=canvas;touchType.context=context;touchType.lettering=lettering;
-        }
-      }
-    }
-    const {canvas,context,lettering}=touchType;
-    if(!context)return false;
-    style(canvas,'visibility',opacity>0?'visible':'hidden');
-    if(opacity<=0)return true;
-    const w=state.width,h=state.height,dpr=Math.min(devicePixelRatio||1,2);
-    const bufferWidth=Math.round(w*dpr),bufferHeight=Math.round(h*dpr);
-    if(canvas.width!==bufferWidth||canvas.height!==bufferHeight){canvas.width=bufferWidth;canvas.height=bufferHeight;}
-    context.setTransform(bufferWidth/w,0,0,bufferHeight/h,0,0);
-    context.clearRect(0,0,w,h);context.fillStyle='#000';context.globalAlpha=opacity;
-    const curtain=new Path2D();curtain.rect(0,0,w,h);
-    curtain.addPath(lettering,new DOMMatrix([scale,0,0,scale,x,y]));
-    context.fill(curtain,'evenodd');
-    return true;
-  }
-
   function renderTypeTransition(intro,arrival,h){
     const g=state.typeGeometry,previous=state.typeFrame;
     if(!g||previous?.intro===intro&&previous.arrival===arrival)return;
@@ -3754,10 +3563,9 @@ THREE.OBJLoader = ( function () {
     const transform=`matrix(${scale} 0 0 ${scale} ${x} ${y})`;
     const solidOpacity=smooth(.7,.87,intro),curtainOpacity=1-smooth(.84,1,intro);
     if(touchType){
-      const canvasDrawn=drawAperture(curtainOpacity,scale,x,y);
-      const vectorVisible=curtainOpacity>0&&!canvasDrawn;
-      if(vectorVisible){attribute(touchType.aperture,'transform',transform);style(touchType.aperture,'opacity',String(curtainOpacity));}
-      style(touchType.aperture,'display',vectorVisible?'':'none');
+      if(curtainOpacity>0)attribute(touchType.aperture,'transform',transform);
+      style(touchType.aperture,'display',curtainOpacity>0?'':'none');
+      style(touchType.aperture,'opacity',String(curtainOpacity));
       if(solidOpacity>0){
         const dx=x+touchType.wordX*scale,dy=y+touchType.wordY*scale;
         style(touchType.word,'transform',`translate3d(${dx}px,${dy}px,0) scale(${scale})`);
@@ -3823,7 +3631,7 @@ THREE.OBJLoader = ( function () {
     renderSlides=[make(slides[4],-1),...slides.map((s,i)=>({...s,logical:i,duplicate:false})),make(slides[0],5)];
   }
   function cardPosition(delta,w,h,sw,sh){
-    if(w<=1100||mobileStory){
+    if(w<=1100){
       const gap=w<=600?22:32,dx=sw+gap,dy=sh*.48;
       return [clamp(delta,-2,2)*dx,clamp(delta,-2,2)*dy,0];
     }
@@ -3840,17 +3648,14 @@ THREE.OBJLoader = ( function () {
     const intro=clamp((sy-l.archTop)/l.archIntro),arrival=clamp((sy-l.archTop+h)/h);
     const reveal=easeOut(clamp((intro-.78)/.22));
     const index=archCardIndex(sy);
-    const followsScroll=mobileStory&&state.nativeScroll;
-    const progress=followsScroll?clamp((sy-l.archGallery)/l.archStep,0,slides.length-1):index;
     const leaving=smooth(l.photoTop-h,l.photoTop,sy);
     renderTypeTransition(intro,arrival,h);
     syncActiveCopy(index);
     const previous=state.archRenderedIndex;
-    if(!followsScroll&&previous!==undefined&&previous!==index&&reveal>.99&&!state.reduced){
+    if(previous!==undefined&&previous!==index&&reveal>.99&&!state.reduced){
       const direction=index>previous?1:-1;
       state.archMotion={from:renderSlides.map(slide=>slide.pos||cardPosition(slide.logical-previous,w,h,l.slideW,l.slideH)),start:now,direction,previous};
-      showSlideText(index,direction);
-      state.slidePointer={x:0,y:0};
+      showSlideText(index,direction);state.slidePointer={x:0,y:0};
     }
     state.archIndex=index;state.archRenderedIndex=index;
     if(reveal>.99)warmProject(index);
@@ -3861,7 +3666,7 @@ THREE.OBJLoader = ( function () {
     state.archTiltActive=Math.abs(state.archTiltX-pointer.x)+Math.abs(state.archTiltY-pointer.y)>.003;
     renderSlides.forEach((slide,i)=>{
       const delta=slide.logical-index,active=!slide.duplicate&&delta===0&&intro>=.99&&leaving<.2;
-      let target=cardPosition(slide.logical-progress,w,h,l.slideW,l.slideH);
+      let target=cardPosition(delta,w,h,l.slideW,l.slideH);
       let pos=target;
       if(state.archMotion){
         const delay=clamp((state.archMotion.direction>0?delta+1:1-delta),0,3)*35;
@@ -3872,7 +3677,7 @@ THREE.OBJLoader = ( function () {
       slide.pos=pos;
       let [x,y,angle]=pos;
       x+=l.mobile?0:delta*w*.15*(1-reveal);y+=(delta||1)*h*.25*(1-reveal);
-      const visible=(followsScroll?Math.abs(slide.logical-progress)<1.6:Math.abs(delta)<=1)||state.archMotion&&Math.abs(slide.logical-state.archMotion.previous)<=1;
+      const visible=Math.abs(delta)<=1||state.archMotion&&Math.abs(slide.logical-state.archMotion.previous)<=1;
       style(slide.el,'opacity',String(visible?reveal:0));style(slide.el,'visibility',visible?'visible':'hidden');
       const tilt=active&&!state.archMotion&&fineQuery.matches?1:0,tx=(state.archTiltX||0)*tilt,ty=(state.archTiltY||0)*tilt;
       style(slide.wrap,'transform','translate3d('+(x+tx*15)+'px,'+(y+ty*15)+'px,0) rotateZ('+angle+'deg) rotateX('+(-ty*8)+'deg) rotateY('+(tx*9)+'deg)');
@@ -3882,10 +3687,7 @@ THREE.OBJLoader = ( function () {
       if(slide.isCurrent!==active){slide.isCurrent=active;slide.el.classList.toggle('is-current',active);slide.button.tabIndex=active?0:-1;}
       attribute(slide.el,'aria-hidden',String(!active));
     });
-    if(!animating){
-      state.archMotion=null;
-      if(!followsScroll)renderSlides.forEach(slide=>{if(Math.abs(slide.logical-index)>1){style(slide.el,'visibility','hidden');style(slide.el,'opacity','0');}});
-    }
+    if(!animating){state.archMotion=null;renderSlides.forEach(slide=>{if(Math.abs(slide.logical-index)>1){style(slide.el,'visibility','hidden');style(slide.el,'opacity','0');}});}
     style($('archSlideshow'),'transform',state.reduced?'none':'translateY('+(-leaving*h*.12)+'px) scale('+(1-leaving*.025)+')');
     style($('archSlideshow'),'filter',leaving?'brightness('+(1-leaving*.45)+')':'none');
     style($('archHeading'),'opacity',String(reveal));style($('archStatus'),'opacity',String(reveal));
@@ -3952,7 +3754,6 @@ THREE.OBJLoader = ( function () {
   function resizeCity(){
     const c=state.city;if(!c||c.lost)return;
     const w=state.width,h=c.host==='contact'?state.layout.contactHeight:dom.cityScene.clientHeight;
-    if(!(w>0&&h>0))return;
     if(w===c.width&&h===c.height)return;
     c.width=w;c.height=h;
     c.renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<=600?1.25:1.5));
@@ -3980,7 +3781,7 @@ THREE.OBJLoader = ( function () {
     }
     const travel=state.reduced?1:smooth(0,state.layout.heroBottom*1.4,state.sy);
     const response=state.reduced?1:1-Math.exp(-dt/150);
-    const contactTravel=Number.isFinite(state.layout.contactTop)?smooth(state.layout.contactTop-state.height,state.layout.contactTop,state.sy):0;
+    const contactTravel=smooth(state.layout.contactTop-state.height,state.layout.contactTop,state.sy);
     const targetX=3+(state.reduced?0:c.mouseX*3.4);
     const targetY=lerp(42,25,travel)+contactTravel*7+(state.reduced?0:c.mouseY*.65);
     const targetZ=lerp(112,73,travel)+contactTravel*19;
@@ -4193,7 +3994,6 @@ THREE.OBJLoader = ( function () {
       await animateValue(850,p=>{const t=1-Math.pow(1-p,3);path.setAttribute('d',`M0 0H100V${lerp(50,0,t)}Q50 0 0 ${lerp(50,0,t)}Z`);});
     }else{state.revealing=true;startHeroEntrance();}
     opening.remove();document.body.classList.remove('is-loading');state.ready=true;measure();
-    if(mobileStory)root.classList.add('is-ready-story');
     if(location.hash)navigateTo(location.hash);
   }
 
@@ -4205,7 +4005,6 @@ THREE.OBJLoader = ( function () {
     // 入场前先清空标题：加载完成时 CUNYU YUAN 只能随打字乱码动画逐字出现，
     // 否则帘子揭开的一瞬间会先闪现完整标题、再回到乱码重播。
     if(!state.reduced)$('heroLetters').textContent='';
-    if(mobileStory)setupMobileStory();
     initBoundarySlides();prepareSlideLetters();buildPhotoColumns();refreshPublications();initAccordions();initMusic();updateBeijingTime();
     setInterval(updateBeijingTime,15000);
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
@@ -4244,7 +4043,6 @@ THREE.OBJLoader = ( function () {
   // stable (lvh); only remeasure actual layout changes, never reset native inertia.
   addEventListener('resize',()=>{if(innerWidth!==state.width||archStage.clientHeight!==state.height)scheduleMeasure();},{passive:true});
   window.visualViewport?.addEventListener('resize',()=>{
-    if(mobileStory)placeStoryArrows();
     if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
     syncNativeScrollLimit();state.sy=clamp(scrollY,0,maxScroll());state.dirty=true;wake();
   },{passive:true});
