@@ -318,6 +318,12 @@ html.touch-layout:not([data-input="keyboard"]) .photo-item__button:focus-visible
   .slide__side { display:none; }
   .arch-heading { top:calc(33px + env(safe-area-inset-top,0px)); }
 }
+@media (min-width:601px) and (max-width:1100px), (min-width:601px) and (pointer:coarse) {
+  .contact__main { display:flex; flex:1 0 auto; }
+  .contact__main>div { flex:1; min-width:0; }
+  .contact__portrait { flex:0 0 min(max(200px,29%),36.8lvh); }
+  .portrait-film img { width:100%; max-height:none; aspect-ratio:auto; }
+}
 @media(max-width:600px) {
   .hero__meta>span:last-child { left:50%; right:auto; bottom:calc(32px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); width:max-content; text-align:center; }
   .hero__meta time { top:calc(32px + env(safe-area-inset-top,0px)); }
@@ -330,6 +336,8 @@ html.touch-layout:not([data-input="keyboard"]) .photo-item__button:focus-visible
   .footer>a { margin-left:auto; }
   .contact__inner { padding-top:calc(80px + env(safe-area-inset-top,0px)); padding-bottom:calc(16px + env(safe-area-inset-bottom,0px)); }
   .contact__main { flex:none; }
+  .contact__portrait { width:min(100%,232px); }
+  .portrait-film img { aspect-ratio:auto; }
   .contact__links { flex-wrap:wrap; }
   .project-content { width:calc(100% - 36px); }
   .dialog-bar { min-height:68px; padding-inline:22px; }
@@ -555,7 +563,7 @@ html.native-scroll main { overflow:clip; }
       <div class="contact-scene" aria-hidden="true"><div class="contact-shade"></div><div class="city-grain"></div></div>
       <div class="contact__inner content-wrap">
         <div class="section-label"><span>Contact</span><span>Wuhan, China</span></div>
-        <div class="contact__main"><div><h2>Let's start<br>a conversation.</h2><a class="contact__email" href="mailto:thecunyu@gmail.com">thecunyu@gmail.com <span aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg></span></a></div><figure class="contact__portrait"><div class="portrait-film"><img src="图片/portrait.jpg" alt="Cunyu Yuan in Wuhan" loading="lazy" width="1920" height="2400"></div></figure></div>
+        <div class="contact__main"><div><h2>Let's start<br>a conversation.</h2><a class="contact__email" href="mailto:thecunyu@gmail.com">thecunyu@gmail.com <span aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg></span></a></div><figure class="contact__portrait"><div class="portrait-film"><img src="图片/portrait.jpg" alt="Cunyu Yuan in Wuhan" loading="eager" width="1920" height="2400"></div></figure></div>
         <div class="contact__links"><a href="https://scholar.google.com/citations?user=-O9y3XkAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg></span></a></div>
         <footer class="footer"><span>© Cunyu Yuan 2025–2026</span><a href="#home">Back to the beginning <span aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4L19 11"/></svg></span></a></footer>
       </div>
