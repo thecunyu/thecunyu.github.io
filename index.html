@@ -470,6 +470,14 @@ html.native-scroll .slide__copy { will-change:auto; }
 .native-scroll .arch-stage,.native-scroll .photo-stage { position:relative; top:0; }
 .native-scroll :is(.photography,.contact) { transform:translate3d(0,100lvh,0); }
 .native-scroll .contact { min-height:100lvh; }
+/* iPad 横竖屏下，模糊画布与遮罩、正文各自合成，同步进场。 */
+.native-scroll .story-screen>.contact-scene {
+  inset:0 0 auto; height:100lvh; z-index:4; isolation:isolate; pointer-events:none;
+  transform:translate3d(0,100lvh,0);
+}
+.native-scroll .story-screen>.contact-scene+.contact {
+  z-index:5; background:transparent; will-change:transform;
+}
 .native-scroll .story-screen .photography,.native-scroll .story-screen .contact { overflow:hidden; }
 .native-scroll .story-screen .photo-meta { pointer-events:none; }
 .native-scroll.is-presenting:not(.at-gallery) :is(.site-logo,.menu-toggle,.story-screen) { touch-action:pinch-zoom; }
@@ -519,21 +527,10 @@ html.native-scroll main { overflow:clip; }
     position:fixed; top:calc(100svh - 13vh); bottom:auto; translate:0 -100%;
   }
   .native-scroll .hero__intro.is-past,.native-scroll .hero__intro.is-past #heroLetters { visibility:hidden; }
-  .native-scroll.hero-timeline:not(.has-modal) .hero__intro {
-    animation:heroTravel linear both, heroFade cubic-bezier(.33333333,0,.66666667,1) both;
-    animation-duration:auto;
-    animation-timeline:scroll(root block);
-    animation-range:0px 100lvh, 6lvh 80lvh;
-  }
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:600px) {
   .native-scroll .hero__intro { top:83svh; }
 }
-@keyframes heroTravel {
-  from { transform:translate3d(0,0,0); }
-  to   { transform:translate3d(0,-72lvh,0); }
-}
-@keyframes heroFade { from { opacity:1; } to { opacity:0; } }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
 </style>
@@ -2833,6 +2830,20 @@ THREE.OBJLoader = ( function () {
     const visible=clamp(bottom,l.smallHeight,state.height);
     state.maxScroll=l.contactTop+Math.max(0,l.contentHeight-visible);
   }
+  const contactOverlays=[...dom.contactScene.querySelectorAll('.contact-shade,.city-grain')];
+  function syncContactLayers(width){
+    const split=state.nativeScroll&&webkit&&width>600;
+    if(split===!!state.splitContact)return;
+    state.splitContact=split;
+    if(split){
+      dom.contact.before(dom.contactScene);
+      dom.contact.prepend(...contactOverlays);
+    }else{
+      dom.contactScene.append(...contactOverlays);
+      dom.contact.prepend(dom.contactScene);
+      for(const key of ['transform','visibility','height'])style(dom.contactScene,key,'');
+    }
+  }
   function measure(){
     if(state.modal)return;
     const old=state.layout,anchor=state.measureAnchor,anchorY=anchor?.getBoundingClientRect().top;
@@ -2844,7 +2855,10 @@ THREE.OBJLoader = ( function () {
       stopCardAnimations();
       input.touch=null;cancelScroll();
     }
-    state.width=w;state.height=h;buildPhotoColumns();
+    state.width=w;state.height=h;
+    if(sizeChanged||state.switchingInput)state.heroY=null;
+    syncContactLayers(w);
+    buildPhotoColumns();
     // getBoundingClientRect 包含正在播放的缩放，测量时必须还原到布局坐标。
     const galleryRect=dom.photoGallery.getBoundingClientRect(),galleryScale=galleryRect.width/(dom.photoGallery.offsetWidth||w)||1;
     const photoMetrics=photoColumns.map((col,i)=>{
@@ -2901,6 +2915,7 @@ THREE.OBJLoader = ( function () {
     renderSlides.forEach(slide=>{slide.wrap.style.left=l.slideX+'px';slide.wrap.style.top=l.slideY+'px';slide.wrap.style.width=slideW+'px';slide.wrap.style.height=slideH+'px';slide.copy.style.top=mobile?l.slideY+slideH-30+'px':'';});
     dom.photoCoverImage.style.width=coverWidth+'px';dom.photoCoverImage.style.height=coverWidth/coverRatio+'px';
     if(state.nativeScroll){
+      if(state.splitContact)style(dom.contactScene,'height',l.contactHeight+'px');
       l.smallHeight=dom.storyPin.clientHeight;
       // 较老的 WebKit 在小屏上可能只返回网格框的高度，需同时检查实际页脚底边。
       const footer=dom.contactInner.querySelector('.footer');
@@ -2967,6 +2982,7 @@ THREE.OBJLoader = ( function () {
       keep=updateEdge(now,dt)||keep;
       const scrollRendered=state.dirty;
       if(scrollRendered){state.dirty=false;renderScroll();}
+      if(state.nativeScroll&&!state.reduced&&state.height)keep=followHero(dt)||keep;
       if(state.archMotion||state.archTiltActive){if(!scrollRendered)renderArchitecture(now);keep=!!state.archMotion||state.archTiltActive||keep;}
       // 画廊中段不重绘 3D。全屏停稳时就将画布移交给屏外的 Contact，避免在露出的第一帧重建。
       const prepareContact=state.nativeScroll&&state.sy>=state.layout.photoTop&&!input.touch&&!state.scrollAnimation&&state.city?.host!=='contact';
@@ -3195,6 +3211,25 @@ THREE.OBJLoader = ( function () {
     }
     state.currentScroll=state.sy=y;state.dirty=true;
   }
+  // 点击系统状态栏时，浏览器只会滚动文档。若文档已经离开固定章节，
+  // 交还给原生滚动，不能再用旧卡片或画廊坐标遮住首页，也不能打断系统回顶动画。
+  function resumeDocumentScroll(){
+    if(!state.nativeScroll||!state.ready||state.modal||state.restoring||state.reposition||
+       state.switchingInput||innerWidth!==state.width)return false;
+    const l=state.layout,y=Math.max(0,scrollY);
+    if(!l.archTop||state.sy<l.archTop||y>=l.archTop-Math.max(48,state.height-l.smallHeight+8))return false;
+    touchSequence++;
+    input.touch=null;releaseEdge();cancelScroll();stopCardAnimations();
+    state.archMotion=null;state.archRenderedIndex=undefined;
+    state.deckIndex=state.deckDirection=state.deckLockedUntil=0;
+    state.heroY=null;state.measureAnchor=null;
+    state.targetScroll=state.currentScroll=state.sy=y;
+    if(l.beforeResize!=null)l.beforeResize=y;
+    if(port.scrollTop)port.scrollTop=0;
+    if(state.city)state.city.forceRender=true;
+    updateTouchZone(y);state.dirty=true;wake();
+    return true;
+  }
   function touchBounds(y){
     let low=0,high=maxScroll();
     for(const point of state.layout.touchStops){
@@ -3231,6 +3266,7 @@ THREE.OBJLoader = ( function () {
     state.modalScroll=null;
     if(state.modal||state.restoring||event.touches.length!==1||(window.visualViewport?.scale||1)>1.01)return;
     setNativeScroll(true);
+    resumeDocumentScroll();
     const l=state.layout;
     if(state.scrollAnimation?.kind==='touch-coast'&&Math.abs(state.scrollAnimation.to-state.sy)<3)
       setStoryPosition(state.scrollAnimation.to);
@@ -3467,8 +3503,6 @@ THREE.OBJLoader = ( function () {
     cancelScroll();state.scrollDone=null;state.modalScroll=null;state.modal=id;
     state.lockedY=state.sy=pageY();
     lockedDialogs.set(id,trigger||document.activeElement);
-    // 菜单锁住页面会让根滚动时间轴重置，先保留当前帧。
-    if(state.nativeScroll&&heroTimeline)setHeroPose(state.sy,state.height);
     const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
@@ -3866,15 +3900,27 @@ THREE.OBJLoader = ( function () {
   }
 
 
-  // 部分 WebKit 在固定定位元素上报告了滚动进度，却没有把对应帧合成到画面。
-  const heroTimeline=!webkit&&CSS.supports('animation-timeline','scroll(root block)')&&
-    CSS.supports('animation-range','0px 100lvh, 6lvh 80lvh')&&CSS.supports('animation-duration','auto');
-  document.documentElement.classList.toggle('hero-timeline',heroTimeline);
   function setHeroPose(sy,h){
     const progress=clamp(sy/h);
     style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,progress)));
     const offset=Math.min(sy,h)*(state.nativeScroll ? -.72 : .28);
     style(dom.heroIntro,'transform',state.reduced?'none':'translate3d(0,'+offset+'px,0)');
+  }
+  // 原生滚动的通知有时隔几帧才到。用同一条平滑轨迹驱动姓名的位置和透明度，
+  // 只处理首屏的显示坐标，不干预正文滚动、手势或章节停靠点。
+  function followHero(dt){
+    const h=state.height,y=clamp(state.sy,0,h);
+    if(state.heroY===y&&state.heroInputY===y)return false;
+    const settled=Math.abs(y-state.heroY)<.1&&Math.abs(y-state.heroInputY)<.1;
+    if(state.heroY==null||y>=h||state.scrollAnimation||settled){
+      state.heroInputY=state.heroY=y;
+    }else{
+      const a=1-Math.exp(-dt/0.030);
+      state.heroInputY=lerp(state.heroInputY,y,a);
+      state.heroY=lerp(state.heroY,state.heroInputY,a);
+    }
+    setHeroPose(state.heroY,h);
+    return state.heroY!==y||state.heroInputY!==y;
   }
   function renderScroll(){
     if(!state.layout.archTop)return;
@@ -3882,8 +3928,7 @@ THREE.OBJLoader = ( function () {
     const blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
-    // 支持滚动时间轴时交给浏览器合成，旧 WebView 用同样的单向位移和渐隐曲线。
-    if(!state.nativeScroll||!heroTimeline||state.reduced)setHeroPose(sy,h);
+    if(!state.nativeScroll||state.reduced)setHeroPose(sy,h);
     style(dom.heroMeta,'opacity',String(1-smooth(0,h*.43,sy)));
     const archCover=smooth(l.archTop-h,l.archTop,sy);
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
@@ -3899,9 +3944,15 @@ THREE.OBJLoader = ( function () {
       const overflow=clamp(sy-l.contactTop,0,maxScroll()-l.contactTop);
       style(dom.contactInner,'transform',overflow?'translate3d(0,'+(-overflow).toFixed(3)+'px,0)':'');
       style(dom.photography,'transform','translate3d(0,'+photoY.toFixed(3)+'px,0)');
-      style(dom.contact,'transform','translate3d(0,'+contactY.toFixed(3)+'px,0)');
+      const shift='translate3d(0,'+contactY.toFixed(3)+'px,0)';
+      const visible=sy<(state.splitContact?l.photoTop:l.photoStart)?'hidden':'visible';
+      style(dom.contact,'transform',shift);
+      style(dom.contact,'visibility',visible);
+      if(state.splitContact){
+        style(dom.contactScene,'transform',shift);
+        style(dom.contactScene,'visibility',visible);
+      }
       style(dom.photography,'visibility',sy<l.photoTop-h*1.12?'hidden':'visible');
-      style(dom.contact,'visibility',sy<l.photoStart?'hidden':'visible');
     }else{
       style(dom.contactInner,'transform','');
       style(dom.photography,'visibility','');style(dom.contact,'visibility','');
@@ -4592,15 +4643,13 @@ THREE.OBJLoader = ( function () {
     if(state.modal||state.restoring)return;
     if(preserveRotation())return;
     if(state.nativeScroll){
-      if(state.scrollAnimation||input.touch?.local)return;
+      if(resumeDocumentScroll()||state.scrollAnimation||input.touch?.local)return;
       const top=state.layout.archTop;
       // 浏览器工具栏和尾部惯性只能改变正文位置，不能改写已经进入的场景。
       if(state.sy>=top&&scrollY>=top-TOUCH_SLOP)return;
       if(state.sy>top)return;
       const y=scrollY>=top-TOUCH_SLOP?top:Math.max(0,scrollY);
       if(y===state.sy)return;
-      // 在浏览器通知滚动时就提交姓名位置，不必等待三维场景的下一次绘制。
-      if(!heroTimeline&&!state.reduced&&(y<=state.height||state.sy<=state.height))setHeroPose(y,state.height);
       state.currentScroll=state.targetScroll=state.sy=y;state.dirty=true;wake();return;
     }
     let next=clamp(scrollY,0,maxScroll());
@@ -4610,6 +4659,9 @@ THREE.OBJLoader = ( function () {
     if(!state.scrollAnimation&&!wheelDamping)state.targetScroll=state.sy;
     state.dirty=true;wake();
   },{passive:true});
+
+  addEventListener('scrollend',resumeDocumentScroll,{passive:true});
+  addEventListener('pageshow',resumeDocumentScroll,{passive:true});
 
   function preserveRotation(){
     if(!state.nativeScroll||!state.width||innerWidth===state.width)return false;
@@ -4652,7 +4704,7 @@ THREE.OBJLoader = ( function () {
     if(document.hidden){finishTouch(true);cancelScroll();edge.pull=0;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;}else{state.lastTime=0;state.dirty=true;updateBeijingTime();wake();}
   });
   fineQuery.addEventListener('change',()=>{document.documentElement.classList.toggle('touch-layout',!fineQuery.matches);});
-  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=pageY();state.currentScroll=pageY();measure();});
+  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;state.heroY=null;syncHeroGlitch();cancelScroll();state.targetScroll=pageY();state.currentScroll=pageY();measure();});
   document.querySelector('.site-logo').addEventListener('click',event=>{
     event.currentTarget.querySelector('img').animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:230,easing:MOTION.out});
   });
