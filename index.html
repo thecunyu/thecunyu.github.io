@@ -520,16 +520,11 @@ html.native-scroll main { overflow:clip; }
   .native-scroll .contact__links { grid-row:7; margin-top:0; padding-bottom:0; }
   .native-scroll .contact__inner>.footer { grid-row:10; }
 }
-/* 触屏姓名的位移在视口内一次完成，不与页面的原生滚动反向叠加。
-   与桌面一致，每滚动 100px 上移 72px，6% 至 80% 之间按原曲线渐隐。 */
+/* 触屏首屏与研究标题一起随文档移动。标题首次出现时只淡入，不再另加位移。 */
 @media (prefers-reduced-motion:no-preference) {
-  .native-scroll .hero__intro {
-    position:fixed; top:calc(100svh - 13vh); bottom:auto; translate:0 -100%;
-  }
+  .native-scroll .hero__intro { will-change:opacity; }
   .native-scroll .hero__intro.is-past,.native-scroll .hero__intro.is-past #heroLetters { visibility:hidden; }
-}
-@media (prefers-reduced-motion:no-preference) and (max-width:600px) {
-  .native-scroll .hero__intro { top:83svh; }
+  .native-scroll .research__lead[data-reveal] { transform:none; transition-property:opacity; }
 }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
@@ -2856,7 +2851,6 @@ THREE.OBJLoader = ( function () {
       input.touch=null;cancelScroll();
     }
     state.width=w;state.height=h;
-    if(sizeChanged||state.switchingInput)state.heroY=null;
     syncContactLayers(w);
     buildPhotoColumns();
     // getBoundingClientRect 包含正在播放的缩放，测量时必须还原到布局坐标。
@@ -2982,7 +2976,6 @@ THREE.OBJLoader = ( function () {
       keep=updateEdge(now,dt)||keep;
       const scrollRendered=state.dirty;
       if(scrollRendered){state.dirty=false;renderScroll();}
-      if(state.nativeScroll&&!state.reduced&&state.height)keep=followHero(dt)||keep;
       if(state.archMotion||state.archTiltActive){if(!scrollRendered)renderArchitecture(now);keep=!!state.archMotion||state.archTiltActive||keep;}
       // 画廊中段不重绘 3D。全屏停稳时就将画布移交给屏外的 Contact，避免在露出的第一帧重建。
       const prepareContact=state.nativeScroll&&state.sy>=state.layout.photoTop&&!input.touch&&!state.scrollAnimation&&state.city?.host!=='contact';
@@ -3222,7 +3215,7 @@ THREE.OBJLoader = ( function () {
     input.touch=null;releaseEdge();cancelScroll();stopCardAnimations();
     state.archMotion=null;state.archRenderedIndex=undefined;
     state.deckIndex=state.deckDirection=state.deckLockedUntil=0;
-    state.heroY=null;state.measureAnchor=null;
+    state.measureAnchor=null;
     state.targetScroll=state.currentScroll=state.sy=y;
     if(l.beforeResize!=null)l.beforeResize=y;
     if(port.scrollTop)port.scrollTop=0;
@@ -3901,26 +3894,13 @@ THREE.OBJLoader = ( function () {
 
 
   function setHeroPose(sy,h){
-    const progress=clamp(sy/h);
+    // 触屏不写滚动位移。按姓名实际走过的距离渐隐，保持原来各位置的透明度。
+    const touch=state.nativeScroll&&!state.reduced;
+    const progress=clamp(sy/(touch?h*.72:h));
     style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,progress)));
-    const offset=Math.min(sy,h)*(state.nativeScroll ? -.72 : .28);
-    style(dom.heroIntro,'transform',state.reduced?'none':'translate3d(0,'+offset+'px,0)');
-  }
-  // 原生滚动的通知有时隔几帧才到。用同一条平滑轨迹驱动姓名的位置和透明度，
-  // 只处理首屏的显示坐标，不干预正文滚动、手势或章节停靠点。
-  function followHero(dt){
-    const h=state.height,y=clamp(state.sy,0,h);
-    if(state.heroY===y&&state.heroInputY===y)return false;
-    const settled=Math.abs(y-state.heroY)<.1&&Math.abs(y-state.heroInputY)<.1;
-    if(state.heroY==null||y>=h||state.scrollAnimation||settled){
-      state.heroInputY=state.heroY=y;
-    }else{
-      const a=1-Math.exp(-dt/0.030);
-      state.heroInputY=lerp(state.heroInputY,y,a);
-      state.heroY=lerp(state.heroY,state.heroInputY,a);
-    }
-    setHeroPose(state.heroY,h);
-    return state.heroY!==y||state.heroInputY!==y;
+    // 从鼠标切回手指时清除桌面视差，避免残留位移。
+    const offset=Math.min(sy,h)*.28;
+    style(dom.heroIntro,'transform',state.reduced?'none':touch?'':'translate3d(0,'+offset+'px,0)');
   }
   function renderScroll(){
     if(!state.layout.archTop)return;
@@ -3928,7 +3908,7 @@ THREE.OBJLoader = ( function () {
     const blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
-    if(!state.nativeScroll||state.reduced)setHeroPose(sy,h);
+    setHeroPose(sy,h);
     style(dom.heroMeta,'opacity',String(1-smooth(0,h*.43,sy)));
     const archCover=smooth(l.archTop-h,l.archTop,sy);
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
@@ -4704,7 +4684,7 @@ THREE.OBJLoader = ( function () {
     if(document.hidden){finishTouch(true);cancelScroll();edge.pull=0;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;}else{state.lastTime=0;state.dirty=true;updateBeijingTime();wake();}
   });
   fineQuery.addEventListener('change',()=>{document.documentElement.classList.toggle('touch-layout',!fineQuery.matches);});
-  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;state.heroY=null;syncHeroGlitch();cancelScroll();state.targetScroll=pageY();state.currentScroll=pageY();measure();});
+  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=pageY();state.currentScroll=pageY();measure();});
   document.querySelector('.site-logo').addEventListener('click',event=>{
     event.currentTarget.querySelector('img').animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:230,easing:MOTION.out});
   });
