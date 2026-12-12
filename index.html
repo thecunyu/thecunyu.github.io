@@ -11,7 +11,8 @@ layout: null
        图片和音乐文件放在与本文件相邻的「图片」文件夹内。
        论文：复制 publications 内的一整段 { ... } 即可新增；顺序就是显示顺序。
        highlight: true 表示高亮，false 表示普通；无论文链接时填写 ""。
-       摄影主图：photographyImage 指定一张画廊照片；该文件缺失时使用第一张。
+       摄影封面：直接替换「图片/photo-cover.jpg」，全屏和缩小后的照片会一起更换。
+       封面占用原 photo-grass-2.jpg 的位置；封面缺失时会自动使用原图。
        摄影列表：GitHub Pages 经 Jekyll 构建时，自动收录「图片」内的 photo-主题-数字 图片。
        新主题和不连续的编号均可识别。直接双击源文件时，回退到保存本页时的照片清单。
        手机版：封面 + 随机 19 张，其余摄影图不下载；刷新后重新抽取。
@@ -25,7 +26,6 @@ layout: null
     if (header?.nodeType === Node.TEXT_NODE && /^---\s+layout: null\s+---\s*$/.test(header.textContent)) header.remove();
   }
   window.SITE_CONFIG = {
-    photographyImage: "photo-grass-2.jpg",
     city: {
       background: "#252f3b",  // 天空和雾的颜色
       light: "#315cbb",       // 城市灯光颜色
@@ -370,8 +370,19 @@ dialog { touch-action:pan-y pinch-zoom; }
 @media(prefers-reduced-motion:reduce) { .photo-gallery,.slide__image-wrap { will-change:auto; } }
 
 
-/* 触屏正文原生滚动；建筑卡片在独立手势区域处理。 */
-main { touch-action:pan-y pinch-zoom; }
+/* 触屏正文保留系统滚动。只有两幕之间的单指动作由页面处理。 */
+html.native-scroll.touch-paging main { touch-action:pinch-zoom; }
+html.native-scroll.touch-brake { overflow-y:hidden; }
+/* 从正文或画廊远处快速滑来时，交给系统在两幕边界制动。
+   两端的吸附区都长于视口，区内任意位置均可停留。只在该次原生手势中启用。 */
+html.native-scroll.touch-approach:not(.is-navigating):not(.has-modal) { scroll-snap-type:y mandatory; }
+html.native-scroll.touch-approach main::before,html.native-scroll.touch-approach main::after,
+html.native-scroll.touch-approach .arch-chapter::before,html.native-scroll.touch-approach .photography::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:1px; pointer-events:none;
+  scroll-snap-align:start; scroll-snap-stop:always;
+}
+html.native-scroll.touch-approach main::before { height:calc(var(--arch-top) + 100svh); scroll-snap-stop:normal; }
+html.native-scroll.touch-approach main::after { top:var(--photo-top); bottom:0; height:auto; scroll-snap-stop:normal; }
 .photo-item img { opacity:0; transition:opacity .18s ease-out,transform 1.1s var(--ease),filter .8s; }
 .photo-item.is-ready img { opacity:1; }
 .slide__title .letter { opacity:1; backface-visibility:hidden; }
@@ -386,6 +397,7 @@ main { touch-action:pan-y pinch-zoom; }
   
 /* 开场循环与真实 SVG 遮帘。 */
 /* 线条沿闭合路径向前走。56px 等于一个虚线周期，首尾图形恰好重合。 */
+.loader__mark { contain:paint; transform:translateZ(0); }
 .loader__corners {
   stroke-dasharray:28 28;
   stroke-dashoffset:-50;
@@ -393,8 +405,8 @@ main { touch-action:pan-y pinch-zoom; }
   animation:loaderFlow 1.4s cubic-bezier(.42,0,.58,1) 80ms infinite both;
 }
 @keyframes loaderFlow {
-  0%,8% { stroke-dashoffset:-50; }
-  68%,76% { stroke-dashoffset:-90; }
+  0%,3% { stroke-dashoffset:-50; }
+  70%,73% { stroke-dashoffset:-90; }
   100% { stroke-dashoffset:-106; }
 }
 .loader[data-phase="complete"] .loader__corners { animation:none; }
@@ -2584,7 +2596,17 @@ THREE.OBJLoader = ( function () {
     if(theme&&!themeOrder.has(theme))themeOrder.set(theme,themeOrder.size);
   }
   const compare=new Intl.Collator('en',{numeric:true});
-  const photoFiles=await listPhotoFiles();
+  // 独立封面无需加入照片清单。发布时用构建时间更新缓存，直接打开时读本地文件。
+  const coverVersion="{{ site.time | date: '%s' }}";
+  const coverFile=photoAsset('photo-cover.jpg')+(/^[0-9]+$/.test(coverVersion)?'?v='+coverVersion:'');
+  const coverImage=$('photoCoverImage');
+  const coverReady=new Promise(resolve=>{
+    coverImage.onload=()=>resolve(true);
+    coverImage.onerror=()=>resolve(false);
+    coverImage.src=coverFile;
+  });
+  const [photoFiles,hasCover]=await Promise.all([listPhotoFiles(),coverReady]);
+  coverImage.onload=coverImage.onerror=null;
   DATA.photos=photoFiles.flatMap(file=>{
     const match=file.match(photoPattern);
     if(!match)return [];
@@ -2596,11 +2618,16 @@ THREE.OBJLoader = ( function () {
     (themeOrder.get(a.theme)??themeOrder.size)-(themeOrder.get(b.theme)??themeOrder.size)||
     compare.compare(a.theme,b.theme)||compare.compare(a.sequence,b.sequence)||compare.compare(a.src,b.src)
   );
-  const photoTotal=DATA.photos.length;
-  const preferredCover=photoAsset(String(CONFIG.photographyImage).replace(/^图片\//,''));
-  const coverPhoto=DATA.photos.find(photo=>photo.src===preferredCover)||DATA.photos[0];
+  const originalCover=DATA.photos.find(photo=>photo.src===photoAsset('photo-grass-2.jpg'));
+  let coverPhoto=originalCover||DATA.photos[0];
+  if(hasCover){
+    coverPhoto={src:coverFile,theme:'cover',label:'Cover'};
+    if(originalCover)DATA.photos[DATA.photos.indexOf(originalCover)]=coverPhoto;
+    else DATA.photos.splice(Math.floor(DATA.photos.length/2),0,coverPhoto);
+    DATA.imageSizes[coverFile]=[coverImage.naturalWidth,coverImage.naturalHeight];
+  }else if(coverPhoto)coverImage.src=coverPhoto.src;
   const heroSource=coverPhoto?.src||'';
-  if(heroSource)$('photoCoverImage').src=heroSource;
+  const photoTotal=DATA.photos.length;
 
   // 每次打开手机页面时抽取封面和最多 19 张照片。
   const mobilePhotos=matchMedia('(max-width:600px)').matches||
@@ -2711,9 +2738,11 @@ THREE.OBJLoader = ( function () {
       const colRect=col.getBoundingClientRect(),width=colRect.width/galleryScale,height=frame.getBoundingClientRect().height/galleryScale;
       const gap=w*(w<=600?.1:.05),stride=height+12+item.record.captions[0].parentElement.offsetHeight+gap;
       const indices=col.photoIndices,focus=indices.includes(heroPhotoIndex)?heroPhotoIndex:indices[Math.floor(indices.length/2)];
-      return {cycle:indices.length*stride,stride,indices,focus,focusAt:indices.indexOf(focus),x:(colRect.left-galleryRect.left)/galleryScale,y:h/2-height/2,width,height,down:photoCount===3&&i===1};
+      const down=photoCount===3&&i===1,focusAt=indices.indexOf(focus);
+      const slots=indices.map((_,j)=>((j-focusAt)*(down?-1:1)+indices.length)%indices.length);
+      return {travel:(indices.length-1)*stride,stride,indices,focus,focusAt,slots,x:(colRect.left-galleryRect.left)/galleryScale,y:h/2-height/2,width,height,down};
     });
-    const photoTravel=Math.max(h,...photoMetrics.map(m=>m.cycle));
+    const photoTravel=Math.max(1,...photoMetrics.map(m=>m.travel));
     const photoRamp=state.reduced?0:Math.min(h*.16,140),photoLength=photoTravel+.8*photoRamp;
     const photoHold=0,photoReveal=(state.reduced?.35:1.05)*h;
     const archHold=0,intro=(state.reduced?.7:state.touchPrimary?2.75:1.7)*h,step=(w<=1100?.64:.8)*h;
@@ -2742,10 +2771,22 @@ THREE.OBJLoader = ( function () {
     // photoStart：封面缩到最小矩形、画廊将开始滚动；photoEnd：画廊播完、contact 将登场。
     // 两处都作为惯性停靠点，让滚轮/触控板的一划只会停在边界，越过边界需要新的一次发力。
     l.stops=[archTop,l.archGallery,l.archLast,photoTop,l.photoStart,l.photoEnd];
+    l.touchStops=[archTop,...slides.map((_,i)=>l.archGallery+i*step),photoTop];
+    if(state.nativeScroll){
+      style($('main'),'--arch-top',archTop+'px');style($('main'),'--photo-top',photoTop+'px');
+    }
 
     renderSlides.forEach(slide=>{slide.wrap.style.left=l.slideX+'px';slide.wrap.style.top=l.slideY+'px';slide.wrap.style.width=slideW+'px';slide.wrap.style.height=slideH+'px';slide.copy.style.top=mobile?l.slideY+slideH-30+'px':'';});
     dom.photoCoverImage.style.width=coverWidth+'px';dom.photoCoverImage.style.height=coverWidth/coverRatio+'px';
-    if(state.nativeScroll)syncNativeScrollLimit();
+    if(state.nativeScroll){
+      syncNativeScrollLimit();
+      // 横竖屏切换时，已经停好的全屏或卡片保持原来的序号。
+      if(sizeChanged&&old.touchStops&&!input.touch&&!state.scrollAnimation&&!state.restoring){
+        const at=old.touchStops.findIndex(point=>Math.abs((old.beforeResize??scrollY)-point)<=TOUCH_SLOP);
+        clearTouchBounds();
+        if(at>=0)writeScroll(l.touchStops[at]);
+      }
+    }
     else state.maxScroll=Math.max(0,contactRawTop+dom.contact.offsetHeight+loss-innerHeight);
     let correction=anchor?anchor.getBoundingClientRect().top-anchorY:preserveChapter?archTop-old.archTop:0;
     if(!state.nativeScroll&&Number.isFinite(correction)&&Math.abs(correction)>.05&&!state.scrollAnimation){state.targetScroll+=correction;writeScroll(scrollY+correction);}
@@ -2770,11 +2811,16 @@ THREE.OBJLoader = ( function () {
       if(!keep)state.modalScroll=null;
     }
     if(!state.modal){
+      const finger=input.touch;
+      if(state.nativeScroll&&finger?.pendingY!=null){
+        writeScroll(finger.pendingY);finger.pendingY=null;
+      }
       const animation=state.scrollAnimation;
       if(animation){
         if(animation.start===null)animation.start=now;
         const p=clamp((now-animation.start)/animation.duration);
-        writeScroll(lerp(animation.from,animation.to,p*p*(3-2*p)));
+        const progress=animation.kind==='touch-coast'?p*(2-p):p*p*(3-2*p);
+        writeScroll(lerp(animation.from,animation.to,progress));
         if(p<1)keep=true;
         else{state.scrollAnimation=null;state.targetScroll=scrollY;document.documentElement.classList.remove('is-navigating');animation.done?.();}
       }else if(wheelDamping&&!state.nativeScroll){
@@ -2787,12 +2833,12 @@ THREE.OBJLoader = ( function () {
       if(scrollRendered){state.dirty=false;renderScroll();}
       if(state.archMotion||state.archTiltActive){if(!scrollRendered)renderArchitecture(now);keep=!!state.archMotion||state.archTiltActive||keep;}
       const cityVisible=state.sy<state.layout.archTop||state.sy>state.layout.contactRawTop-state.height-120;
-      if(state.city&&cityVisible)keep=updateCity(now,dt*1000)||keep;
+      if(state.city&&cityVisible&&state.revealing)keep=updateCity(now,dt*1000)||keep;
     }
     if(keep)wake();else state.lastTime=0;
   }
   function cancelScroll(){
-
+    if(nativeBounds)clearTouchBounds();
     wheelDamping=false;state.scrollAnimation=null;state.landing=null;
     state.targetScroll=state.currentScroll=clamp(scrollY,0,maxScroll());
     document.documentElement.classList.remove('is-navigating');
@@ -2826,7 +2872,7 @@ THREE.OBJLoader = ( function () {
     navigateTo(hash);
   }));
 
-  // 触屏由浏览器独占滚动；PC 滚轮只在这一处阻尼，弹窗复用相同响应。
+  // 桌面滚轮与触控板使用这一组阈值和阻尼，触摸手势独立处理。
   const INPUT={quiet:220,cardThreshold:28,cardLock:260};
   const input={id:0,source:'',last:-Infinity,direction:0,magnitude:0,peak:0,trough:Infinity,rearmed:false,decay:0,cardPush:null,touch:null,smoothEvent:false};
 
@@ -2948,71 +2994,130 @@ THREE.OBJLoader = ( function () {
     const l=state.layout;
     return clamp(Math.round((y-l.archGallery)/l.archStep),0,slides.length-1);
   }
-  function inArchCards(y){
-    const {archGallery,archLast}=state.layout;
-    return y>=archGallery-1&&y<=archLast+1;
+  // 只给触摸使用。桌面的 INPUT、滚轮分段、停靠和阻尼均走上面的原路径。
+  const TOUCH_SLOP=1.5,TOUCH_CARD_DISTANCE=32;
+  let trackingMoves=false,nativeBounds=null;
+  function updateTouchZone(y=state.sy){
+    if(!state.nativeScroll&&!trackingMoves)return;
+    const {archTop,photoTop}=state.layout;
+    const between=y>archTop+TOUCH_SLOP&&y<photoTop-TOUCH_SLOP;
+    const nearby=state.nativeScroll&&y>=archTop-state.height*1.1&&y<=photoTop+state.height*1.1;
+    // 在落指之前就告诉浏览器卡片区接管单指拖动，捏合仍由浏览器处理。
+    document.documentElement.classList.toggle('touch-paging',state.nativeScroll&&between);
+    const listen=nearby||!!input.touch?.local;
+    if(listen===trackingMoves)return;
+    trackingMoves=listen;
+    if(listen)addEventListener('touchmove',movePresentation,{passive:false,capture:true});
+    else removeEventListener('touchmove',movePresentation,true);
   }
-  let listeningForCardMoves=false;
-  function updateCardTouchListener(y=state.sy){
-    const active=state.nativeScroll&&(input.touch?input.touch.deck:inArchCards(y));
-    if(active===listeningForCardMoves)return;
-    listeningForCardMoves=active;
-    if(active)archStage.addEventListener('touchmove',handleCardTouchMove,{passive:false});
-    else archStage.removeEventListener('touchmove',handleCardTouchMove);
+  function clearTouchBounds(){
+    nativeBounds=null;
+    document.documentElement.classList.remove('touch-approach');
   }
-  function commitTouchCard(t){
-    if(t.committed||!t.claimed)return;
-    const dy=t.startY-t.y,dx=t.startX-t.x;
-    if(Math.max(Math.abs(dy),Math.abs(dx))<32)return;
+  function touchBounds(y){
+    const l=state.layout;
+    // 以落指位置确定本次手势可以到达的前后两站，抬手后的惯性沿用这对边界。
+    let low=0,high=maxScroll();
+    for(const point of l.touchStops){
+      if(point<y-TOUCH_SLOP)low=point;
+      else if(point>y+TOUCH_SLOP){high=point;break;}
+    }
+    return {low,high};
+  }
+  addEventListener('touchstart',event=>{
+    if(!state.ready)return;
+    state.modalScroll=null;input.touch=null;clearTouchBounds();
+    if(state.modal||state.restoring||event.touches.length!==1||(window.visualViewport?.scale||1)>1.01)return;
+    setNativeScroll(true);cancelScroll();
+    const point=event.touches[0],y=scrollY,l=state.layout;
+    const deck=y>=l.archGallery-TOUCH_SLOP&&y<=l.archLast+TOUCH_SLOP;
+    const local=y>=l.archTop-state.height*1.1&&y<=l.photoTop+state.height*1.1;
+    const bounds=touchBounds(y);
+    input.touch={local,deck,index:deck?archCardIndex(y):0,bounds,from:y,
+      startX:point.clientX,startY:point.clientY,y:point.clientY,
+      time:event.timeStamp,started:event.timeStamp,velocity:0,mode:'',committed:false};
+    nativeBounds=bounds;
+    if(!local)document.documentElement.classList.add('touch-approach');
+    updateTouchZone(y);
+  },{passive:true});
+
+  function commitTouchCard(t,dx,dy){
+    if(t.committed||Math.max(Math.abs(dx),Math.abs(dy))<TOUCH_CARD_DISTANCE)return;
     const direction=Math.sign(Math.abs(dy)>=Math.abs(dx)?dy:dx),next=t.index+direction,l=state.layout;
     t.committed=true;state.suppressCardClickUntil=performance.now()+450;
     if(next<0||next>=slides.length){
       scrollToY(next<0?l.archGallery-state.height*.62:l.archLast+state.height*.72,460,null,'touch-exit');
     }else{
+      // 只切换一次逻辑索引。位移、回弹和文字仍使用原来的卡片动画。
       scrollToY(l.archGallery+next*l.archStep,0,null,'touch-card');
     }
   }
-  addEventListener('touchstart',event=>{
-    if(!state.ready)return;
-    state.modalScroll=null;setNativeScroll(true);cancelScroll();
-    if(event.touches.length!==1){input.touch=null;return;}
-    const t=event.touches[0],y=scrollY;
-    const deck=!state.modal&&inArchCards(y)&&!!event.target.closest?.('#archStage');
-    input.touch={x:t.clientX,y:t.clientY,startX:t.clientX,startY:t.clientY,deck,index:deck?archCardIndex(y):0,claimed:false,committed:false};
-    updateCardTouchListener(y);
-  },{passive:true});
-  // Keep entry momentum and outward vertical swipes native from their first move.
-  function handleCardTouchMove(event){
+  function movePresentation(event){
     const t=input.touch;
-    if(!t?.deck||event.touches.length!==1)return;
-    if(!t.claimed){
-      const point=event.touches[0],dx=t.startX-point.clientX,dy=t.startY-point.clientY;
-      if(Math.max(Math.abs(dx),Math.abs(dy))<3)return;
-      const outward=(dy<0&&t.index===0)||(dy>0&&t.index===slides.length-1);
-      const vertical=Math.abs(dy)>=Math.abs(dx);
-      if(!event.cancelable||(vertical&&outward)){
-        t.deck=false;updateCardTouchListener();return;
+    if(!t?.local||!state.nativeScroll||state.modal||event.touches.length!==1||t.mode==='native')return;
+    const p=event.touches[0],dx=t.startX-p.clientX,dy=t.startY-p.clientY;
+    if(!t.mode){
+      if(!dx&&!dy)return;
+      const l=state.layout,vertical=Math.abs(dy)>=Math.abs(dx);
+      const outward=vertical&&((t.index===0&&dy<0)||(t.index===slides.length-1&&dy>0));
+      // 离开两个全屏向正文或摄影列表滚动时，保留原生跟手和惯性。
+      const paging=document.documentElement.classList.contains('touch-paging')&&event.target.closest?.('main');
+      if((!event.cancelable&&!paging)||(t.from<=l.archTop+TOUCH_SLOP&&dy<=0)||(t.from>=l.photoTop-TOUCH_SLOP&&dy>=0)){
+        t.mode='native';return;
       }
-      if(!vertical&&Math.abs(dx)<8)return;
-      t.claimed=true;
+      t.mode=t.deck&&!outward?'card':'drag';
+      clearTouchBounds();
     }
     if(event.cancelable)event.preventDefault();
+    if(t.committed)return;
+    if(t.mode==='card'){commitTouchCard(t,dx,dy);return;}
+    // 仅在转场附近跟随手指。每帧至多写一次位置，触边后吞掉同一划的剩余位移。
+    const dt=Math.max(8,event.timeStamp-t.time),v=(t.y-p.clientY)/dt;
+    t.velocity=dt>85||!t.velocity?v:t.velocity*.4+v*.6;
+    t.time=event.timeStamp;t.y=p.clientY;
+    const {low,high}=t.bounds;
+    t.pendingY=clamp(t.from+dy,low,high);
+    if(t.pendingY===low||t.pendingY===high)t.committed=true;
+    wake();
   }
   addEventListener('touchmove',event=>{
-    const t=input.touch;if(!t||event.touches.length!==1)return;
-    const point=event.touches[0],delta=t.y-point.clientY;t.y=point.clientY;t.x=point.clientX;
-    if(state.modal)return;
-    if(t.deck){commitTouchCard(t);return;}
+    const t=input.touch;
+    if(!t||t.mode==='card'||t.mode==='drag'||event.touches.length!==1||state.modal)return;
+    const y=event.touches[0].clientY,delta=t.y-y;t.y=y;
     if(scrollY<=0&&delta<0)pullEdge(delta);else edge.pull=0;
   },{passive:true});
-  function finishTouch(cancelled=false){
+  function finishTouch(cancelled=false,event){
     const t=input.touch;input.touch=null;releaseEdge();
-    if(!cancelled&&t?.deck)commitTouchCard(t);
-    updateCardTouchListener(scrollY);
-    state.dirty=true;wake();
+    if(cancelled||!t||(!t.mode&&t.y===t.startY))clearTouchBounds();
+    if(t&&!state.modal&&state.nativeScroll){
+      if(t.mode==='card'){
+        const end=event?.changedTouches[0];
+        if(!cancelled&&end)commitTouchCard(t,t.startX-end.clientX,t.startY-end.clientY);
+        if(t.committed)state.suppressCardClickUntil=performance.now()+350;
+      }else if(t.mode==='drag'){
+        if(t.pendingY!=null)writeScroll(t.pendingY);
+        const v=cancelled||t.committed||event.timeStamp-t.time>90?0:clamp(t.velocity,-8,8);
+        if(!cancelled&&!t.committed){
+          const {low,high}=t.bounds,from=scrollY;
+          const speed=Math.abs(v)*1000/state.height;
+          let to=clamp(from+v*(300+280*smooth(1,3,speed)),low,high);
+          // 长距离快划兼看整段位移，避免最后一次采样恰逢掉帧而失去惯性。
+          if((from-t.from)*v>0&&Math.abs(from-t.from)>.56*state.height&&event.timeStamp-t.started<480){
+            to=v>0?high:low;
+          }
+          const snap=Math.min(80,state.height*.09);
+          if(from>t.from&&high-to<snap)to=high;
+          if(from<t.from&&to-low<snap)to=low;
+          const distance=Math.abs(to-from);
+          if(distance>1)scrollToY(to,clamp(2*distance/Math.max(.1,Math.abs(v)),140,780),null,'touch-coast');
+        }
+      }
+    }
+    updateTouchZone(scrollY);state.dirty=true;wake();
   }
-  addEventListener('touchend',event=>{if(!event.touches.length)finishTouch();},{passive:true});
+  addEventListener('touchend',event=>{if(!event.touches.length)finishTouch(false,event);},{passive:true});
   addEventListener('touchcancel',()=>finishTouch(true),{passive:true});
+  addEventListener('scrollend',()=>{if(!input.touch)clearTouchBounds();},{passive:true});
   $('archSlideshow').addEventListener('click',event=>{
     if(performance.now()<(state.suppressCardClickUntil||0)){event.preventDefault();event.stopImmediatePropagation();}
   },true);
@@ -3289,7 +3394,7 @@ THREE.OBJLoader = ( function () {
       });
     });
   }
-  // 每张照片拥有永久节点。响应式改列只移动节点，循环滚动只移动坐标，永不换图。
+  // 每张照片拥有永久节点。响应式改列只移动节点，滚动只移动坐标。
   const photoRecords=[];
   function createPhotoTile(index){
     const p=DATA.photos[index],item=document.createElement('figure');item.className='photo-item';
@@ -3335,9 +3440,17 @@ THREE.OBJLoader = ( function () {
   // iOS 26 / 现代 Chrome 由滚动时间线直接推进位移；旧浏览器只更新邻近照片。
   const photoTimelineStyle=document.createElement('style');document.head.append(photoTimelineStyle);
   const supportsPhotoTimeline=CSS.supports('animation-timeline','scroll(root block)')&&CSS.supports('animation-range','1px 2px');
+  // N 张照片只走 N−1 个间距，每张仅经过一次中线，保留中列反向运动。
   function photoY(m,j,motion){
-    const raw=m.y+(m.down?1:-1)*m.cycle*motion+(j-m.focusAt)*m.stride;
-    return ((raw+m.stride)%m.cycle+m.cycle)%m.cycle-m.stride;
+    const sign=m.down?-1:1,slot=m.slots[j],n=m.indices.length;
+    let offset=slot*m.stride-motion*m.travel;
+    // 画面外的邻图补足原来的边缘构图。第 0 张沿直线离场，永不从另一端返回。
+    if(slot&&n>=5){
+      const half=n*m.stride/2;
+      if(offset>half)offset-=2*half;
+      else if(photoCount===3&&offset<-half)offset+=m.travel;
+    }
+    return m.y+sign*offset;
   }
   let nativePhotoFlow=null,nativePhotoRecords=[],photoTileFrame=null;
   function setupNativePhotoFlow(){
@@ -3354,10 +3467,9 @@ THREE.OBJLoader = ( function () {
     if(!nativePhotoFlow){
       nativePhotoFlow=document.createElement('div');
       nativePhotoFlow.id='photoNativeFlow';nativePhotoFlow.className='photo-native-flow';
-      // Permanent document positions: no recycling, scroll-linked transforms or scrollTo.
-      // The repeated edge photos preserve the original complete cycle and its handoff.
-      for(let k=-2;k<=n+1;k++){
-        const index=m.indices[((m.focusAt+k)%n+n)%n],r=createPhotoTile(index);
+      // 手机只保留起点上方的边缘构图，最后一张下方不再补入封面。
+      for(let k=n>=5?-2:0;k<n;k++){
+        const index=m.indices[(m.focusAt+k+n)%n],r=createPhotoTile(index);
         r.slot=k;r.button.tabIndex=0;r.img.loading=Math.abs(k)<=1?'eager':'lazy';
         r.img.addEventListener('load',()=>{
           r.ready=true;r.item.classList.add('is-ready');state.dirty=true;wake();
@@ -3414,8 +3526,13 @@ THREE.OBJLoader = ( function () {
       return (lo+hi)/2;
     };
     l.photoMetrics.forEach(m=>m.indices.forEach((index,j)=>{
-      const start=photoY(m,j,0),wrap=m.down?(m.cycle-m.stride-start)/m.cycle:(start+m.stride)/m.cycle;
-      const p=inverse(clamp(wrap)),points=[0,1,p-1e-7,p+1e-7];
+      const slot=m.slots[j],n=m.indices.length;
+      const wrap=(slot>n/2?slot-n/2:slot+n/2)/(n-1);
+      const points=[0,1];
+      if(slot&&n>=5&&wrap>0&&wrap<1){
+        const p=inverse(wrap);
+        points.push(p-1e-7,p+1e-7);
+      }
       for(let n=1;n<=12;n++){const u=n/12*ramp/length;points.push(u,1-u);}
       const frames=[...new Set(points.filter(v=>v>=0&&v<=1))].sort((a,b)=>a-b).map(v=>`${(v*100).toFixed(7)}%{transform:translate3d(0,${photoY(m,j,galleryDistance(v*length,length,ramp)/l.photoTravel).toFixed(3)}px,0)}`).join('');
       css.push(`@keyframes photoPath${index}{${frames}}`);
@@ -3649,7 +3766,7 @@ THREE.OBJLoader = ( function () {
   function renderArchitecture(now=performance.now()){
     const {sy,layout:l,width:w,height:h}=state;
 
-    updateCardTouchListener(sy);
+    updateTouchZone(sy);
     const onScreen=sy>=l.archTop-h*1.1&&sy<=l.photoTop+h*.1;
     style(archStage,'visibility',onScreen?'visible':'hidden');
     if(!onScreen){state.archMotion=null;state.archTiltActive=false;return;}
@@ -3755,7 +3872,9 @@ THREE.OBJLoader = ( function () {
       mesh.instanceMatrix.needsUpdate=true;
     });
     state.city={renderer,scene,camera,instances,dummy,mouseX:0,mouseY:0,x:3,y:42,z:112,waveStart:null,waveDone:false,lastRender:0,models:models.length,buildings:grid*grid};
-    resizeCity();renderer.compile(scene,camera);renderer.render(scene,camera);state.dirty=true;wake();
+    resizeCity();renderer.compile(scene,camera);renderer.render(scene,camera);
+    // 遮帘完全盖住城市时保持首帧，等楼群开始上升再逐帧绘制。
+    state.city.forceRender=false;state.dirty=true;wake();
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(state.city)state.city.lost=true;});
     canvas.addEventListener('webglcontextrestored',()=>{if(state.city){state.city.lost=false;state.city.forceRender=true;wake();}});
   }
@@ -3981,14 +4100,11 @@ THREE.OBJLoader = ( function () {
   }
   async function releaseLoader(){
     const loader=$('loader'),opening=$('opening'),path=$('openingPath');
-    if(!state.reduced)await settleLoaderFlow(loader.querySelector('.loader__corners'));
-    loader.dataset.phase='complete';
-    if(!state.reduced)await new Promise(resolve=>setTimeout(resolve,160));
     // SVGElement.hidden 不是跨浏览器可靠的布尔属性，必须真正移除 attribute。
     opening.removeAttribute('hidden');opening.dataset.phase='opening';
     path.setAttribute('d','M0 0H100V100Q50 100 0 100Z');
     document.body.classList.add('is-ready');
-    if(state.city)updateCity(performance.now(),16);
+    if(state.city&&state.city.forceRender)updateCity(performance.now(),16);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     await animateElement(loader.querySelector('.loader__inner'),[{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});
     loader.remove();wake();
@@ -4031,15 +4147,32 @@ THREE.OBJLoader = ( function () {
     const initialImages=[...DATA.projects.map(p=>p.cover),'图片/band-2.jpg','图片/logo-white.png'];
     if(heroSource)initialImages.push(heroSource);
     const images=Promise.all(initialImages.map(imageJob)).then(()=>{completed++;});
-    const city=Promise.resolve().then(()=>{try{createCity();}catch(error){console.warn('City scene unavailable:',error.message);}completed++;});
     const delay=new Promise(resolve=>setTimeout(resolve,700)).then(()=>{completed++;});
     measure();
-    await Promise.all([fonts,images,city,delay]);
+    await Promise.all([fonts,images,delay]);
+    // 等方块自然抵达拐角，用原有的静止时段初始化 WebGL，避免编译着色器卡住移动中的线条。
+    if(!state.reduced)await settleLoaderFlow($('loader').querySelector('.loader__corners'));
+    $('loader').dataset.phase='complete';
+    const hold=new Promise(resolve=>setTimeout(resolve,state.reduced?0:160));
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    try{createCity();}catch(error){console.warn('City scene unavailable:',error.message);}
+    completed++;await hold;
     clearInterval(progressTimer);$('loadPercent').textContent='100';measure();await releaseLoader();window.__siteReady=true;
   }
   addEventListener('scroll',()=>{
     if(state.modal||state.restoring)return;
-    const next=clamp(scrollY,0,maxScroll());
+    let next=clamp(scrollY,0,maxScroll());
+    if(state.nativeScroll&&nativeBounds&&!state.scrollAnimation){
+      // 没有原生 snap-stop、或浏览器已接管手势时，只在惯性越界的那一刻校正。
+      const {low,high}=nativeBounds;
+      if(next<low-TOUCH_SLOP||next>high+TOUCH_SLOP){
+        const stop=clamp(next,low,high);
+        const root=document.documentElement;
+        root.classList.add('touch-brake');
+        window.scrollTo(0,stop);next=scrollY;
+        requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('touch-brake')));
+      }
+    }
     if(Math.abs(next-state.sy)>.5)state.nativeDirection=Math.sign(next-state.sy);
     state.sy=next;
     if(state.nativeScroll||Math.abs(scrollY-state.writtenScroll)>1){state.currentScroll=state.sy;state.landing=null;}
@@ -4049,7 +4182,12 @@ THREE.OBJLoader = ( function () {
 
   // Browser chrome changes visualViewport during a swipe. Keep animation lengths
   // stable (lvh); only remeasure actual layout changes, never reset native inertia.
-  addEventListener('resize',()=>{if(innerWidth!==state.width||archStage.clientHeight!==state.height)scheduleMeasure();},{passive:true});
+  addEventListener('resize',()=>{
+    if(innerWidth===state.width&&archStage.clientHeight===state.height)return;
+    // 旋转时浏览器有时会在下一帧测量前自行移动 scrollY，先保留上一帧的位置。
+    if(state.nativeScroll&&!state.modal&&state.layout.beforeResize==null)state.layout.beforeResize=state.sy;
+    scheduleMeasure();
+  },{passive:true});
   window.visualViewport?.addEventListener('resize',()=>{
     if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
     syncNativeScrollLimit();state.sy=clamp(scrollY,0,maxScroll());state.dirty=true;wake();
