@@ -14,7 +14,7 @@ layout: null
        摄影封面：直接替换「图片/photo-cover.jpg」，全屏和缩小后的照片会一起更换。
        封面占用原 photo-grass-2.jpg 的位置；封面缺失时会自动使用原图。
        摄影列表：GitHub Pages 经 Jekyll 构建时，自动收录「图片」内的 photo-主题-数字 图片。
-       新主题和不连续的编号均可识别。直接双击源文件时，回退到保存本页时的照片清单。
+       新主题和不连续的编号均可识别。直接双击源文件时，会跳过清单中已改名或移走的照片。
        手机版：封面 + 随机 19 张，其余摄影图不下载；刷新后重新抽取。
        音乐：file 填 "music.mp3" 即默认开启；填 "" 则不显示音乐按钮。
        浏览器若限制自动播放，音乐会在首次点击/触摸后淡入。
@@ -2565,6 +2565,41 @@ THREE.OBJLoader = ( function () {
   const photoAsset=file=>asset(encodeURIComponent(file));
   const photoFileList=$('photoFileList');
 
+  // 本地双击和不提供目录的静态站只能拿到旧清单。先剔除失效的旧文件名，
+  // 再抽取手机照片、定位封面并分列，避免空卡片、错号和多余的滚动距离。
+  async function previewPhotoFiles(){
+    const files=DATA.photoPreviewFiles;
+    if(location.protocol==='file:'){
+      // 浏览器不能枚举本地文件夹。分批读本地图片，不创建画廊节点，也不强制解码。
+      const found=[];
+      for(let i=0;i<files.length;i+=6){
+        const batch=files.slice(i,i+6);
+        const checked=await Promise.all(batch.map(file=>new Promise(resolve=>{
+          const probe=new Image();
+          probe.decoding='async';
+          probe.onload=()=>resolve(file);
+          probe.onerror=()=>resolve(null);
+          probe.src=photoAsset(file);
+        })));
+        found.push(...checked.filter(Boolean));
+      }
+      return found;
+    }
+    if(!/^https?:$/.test(location.protocol))return files;
+    // 仅在没有构建清单和目录索引时检查响应头。超时或服务器不支持 HEAD 时保留原条目。
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2000);
+    try{
+      const checked=await Promise.all(files.map(async file=>{
+        try{
+          const response=await fetch(photoAsset(file),{method:'HEAD',signal:controller.signal});
+          if(response.status===404||response.status===410)return null;
+        }catch(_){}
+        return file;
+      }));
+      return checked.filter(Boolean);
+    }finally{clearTimeout(timer);}
+  }
+
   async function listPhotoFiles(){
     if(photoFileList.dataset.generated==='yes'){
       return [...photoFileList.content.children].map(file=>file.dataset.file);
@@ -2587,7 +2622,7 @@ THREE.OBJLoader = ( function () {
         }
       }catch(_){ /* 无目录列表时使用本地预览快照。 */ }
     }
-    return DATA.photoPreviewFiles;
+    return previewPhotoFiles();
   }
 
   const themeOrder=new Map();
