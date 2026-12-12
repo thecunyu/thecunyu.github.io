@@ -367,11 +367,6 @@ dialog { touch-action:pan-y pinch-zoom; }
   background:#000; will-change:transform;
 }
 .native-scroll .photo-stage.is-revealing .photo-title>span { will-change:transform,filter; }
-.native-scroll .native-photo-flow .photo-stage.is-revealing :is(.photo-columns,.photo-meta) { will-change:filter; }
-.native-scroll .photography:not(.native-photo-flow) .photo-column { will-change:transform; }
-.native-scroll .photography:not(.native-photo-flow) .photo-gallery {
-  overflow:clip; overflow-clip-margin:60px;
-}
 .photo-title>span { top:-5vw; will-change:transform; }
 .photo-title>span:last-child { top:auto; bottom:-5vw; }
 .photo-item__frame { contain:paint; transform:translateZ(0); }
@@ -382,19 +377,6 @@ dialog { touch-action:pan-y pinch-zoom; }
 @media(prefers-reduced-motion:reduce) { .photo-gallery,.slide__image-wrap { will-change:auto; } }
 
 
-/* 转场与卡片区在落指之前接管单指位移。正文和画廊中段使用系统滚动。 */
-html.native-scroll.touch-paging :is(main,.site-logo,.menu-toggle) { touch-action:pinch-zoom; }
-html.native-scroll.touch-approach:not(.is-navigating):not(.has-modal) { scroll-snap-type:y mandatory; }
-html.touch-approach main::before,html.touch-approach main::after,
-html.touch-approach .arch-chapter::before,
-html.touch-approach .photography::before,html.touch-approach .photography::after {
-  content:''; position:absolute; top:0; left:0; width:100%; height:1px; pointer-events:none;
-  scroll-snap-align:start; scroll-snap-stop:always;
-}
-html.touch-approach main::before { height:calc(var(--arch-top) + 100svh); scroll-snap-stop:normal; }
-html.touch-approach main::after { top:var(--gallery-start); height:calc(var(--gallery-length) + 100svh); scroll-snap-stop:normal; }
-html.touch-approach .photography::before { top:var(--gallery-in); }
-html.touch-approach .photography::after { top:calc(var(--gallery-in) + var(--gallery-length)); }
 .photo-item img { opacity:0; transition:opacity .18s ease-out,transform 1.1s var(--ease),filter .8s; }
 .photo-item.is-ready img { opacity:1; }
 .slide__title .letter { opacity:1; backface-visibility:hidden; }
@@ -416,7 +398,7 @@ html.native-scroll .slide__image-wrap {
   backface-visibility:hidden; -webkit-backface-visibility:hidden; contain:paint;
 }
 html.native-scroll .slide__image { backface-visibility:visible; -webkit-backface-visibility:visible; transition:none; }
-html.native-scroll .slide__copy[aria-hidden="true"] { visibility:hidden; will-change:auto; }
+html.native-scroll .slide__copy { will-change:auto; }
 
 /* 开场循环与真实 SVG 遮帘。 */
 /* 每条边长 56px。移动整段预绘制的虚线，四个拐角始终衔接，首尾速度一致。 */
@@ -475,27 +457,41 @@ html.native-scroll .slide__copy[aria-hidden="true"] { visibility:hidden; will-ch
 .menu-dialog { backdrop-filter:blur(0px) saturate(.8); -webkit-backdrop-filter:blur(0px) saturate(.8); }
 .menu-dialog[data-phase="opening"],.menu-dialog[data-phase="closing"] { will-change:transform,clip-path,backdrop-filter; }
 
-/* Phone photos occupy permanent positions in the document. The cover and
-   lettering remain sticky overlays, preserving every original transition. */
-.photo-native-flow { display:none; }
-.native-photo-flow .photo-stage { position:relative; top:0; height:100%; overflow:clip; }
-.native-photo-flow .photo-stage>.photo-gallery,
-.native-photo-flow .photo-stage>.photo-title,
-.native-photo-flow .photo-stage>.photo-dimmer,
-.native-photo-flow .photo-stage>.photo-cover {
-  position:sticky; inset:auto; top:0; width:100%; height:100lvh; margin-bottom:-100lvh;
+/* 触屏正文的物理终点就是第一幅全屏。后续各幕在同一个视口内转场。
+   浏览器工具栏改变高度时，外框吸收多出的高度，内部场景的坐标保持稳定。 */
+.story,.story-pin,.story-screen,.photo-port { display:contents; }
+.native-scroll .story { display:block; position:relative; height:100lvh; margin-top:-100lvh; }
+.native-scroll .story-pin { display:block; position:sticky; top:0; height:100svh; }
+.native-scroll .story-screen { display:block; position:absolute; inset:0 0 auto; height:100lvh; overflow:hidden; background:#000; isolation:isolate; }
+.native-scroll .story-screen>section { margin:0; position:absolute; left:0; top:0; width:100%; }
+.native-scroll :is(.arch-chapter,.photography,.arch-stage,.photo-stage) { height:100lvh; }
+.native-scroll .arch-stage,.native-scroll .photo-stage { position:relative; top:0; }
+.native-scroll :is(.photography,.contact) { transform:translate3d(0,100lvh,0); }
+.native-scroll .contact { min-height:100lvh; }
+.native-scroll .story-screen .photography,.native-scroll .story-screen .contact { overflow:hidden; }
+.native-scroll .story-screen .photo-meta { pointer-events:none; }
+.native-scroll.is-presenting:not(.at-gallery) :is(.site-logo,.menu-toggle,.story-screen) { touch-action:pinch-zoom; }
+.native-scroll.is-presenting .photo-port { touch-action:pan-y pinch-zoom; }
+.native-scroll .story-screen .photo-port {
+  display:block; position:absolute; inset:0; overflow-x:hidden; overflow-y:auto;
+  overscroll-behavior:none; scrollbar-width:none; scroll-behavior:auto;
+  overflow-anchor:none; -webkit-overflow-scrolling:touch;
 }
-.native-photo-flow .photo-gallery { z-index:2; }
-.native-photo-flow #photoColumns { overflow:clip; }
-.native-photo-flow .photo-title { overflow:clip; }
-.native-photo-flow .photo-native-flow { display:block; position:absolute; z-index:1; overflow:clip; opacity:0; }
-.native-photo-flow .photo-native-flow[hidden] { display:none; }
-.photo-native-flow .photo-item { visibility:visible; will-change:auto; }
-.native-photo-flow.is-photo-locked .photo-stage>.photo-gallery,
-.native-photo-flow.is-photo-locked .photo-stage>.photo-title,
-.native-photo-flow.is-photo-locked .photo-stage>.photo-dimmer,
-.native-photo-flow.is-photo-locked .photo-stage>.photo-cover { position:absolute; top:var(--photo-lock-top); margin-bottom:0; }
-/* Clip at Contact's edge and let sticky elements keep tracking the document. */
+.native-scroll .photo-port::-webkit-scrollbar { display:none; }
+.native-scroll .photo-port .photo-columns { inset:auto; margin:0 auto; width:83%; position:sticky; top:0; overflow:clip; }
+.native-scroll .photo-port::after { content:''; display:block; height:var(--range,0px); pointer-events:none; }
+.native-scroll .photo-port .photo-item { visibility:visible; will-change:auto; }
+.native-scroll .photo-port .photo-column { will-change:transform; }
+.native-scroll .photo-port .photo-columns.is-single-column {
+  width:100%; position:relative; height:calc(100% + var(--range,0px));
+}
+.native-scroll .photo-port .is-single-column .photo-column { margin:0 auto; will-change:auto; }
+.native-scroll .native-photo-flow .photo-port::after { display:none; }
+.native-scroll .photo-stage.is-revealing .photo-port { will-change:filter; }
+.native-scroll .photo-title { overflow:hidden; }
+.native-scroll .photo-stage .photo-gallery { will-change:transform; }
+.native-scroll .arch-copy-layer>.slide__copy { opacity:1; }
+.native-scroll .arch-copy-layer>.slide__copy[hidden] { display:none; }
 html.native-scroll main { overflow:clip; }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
@@ -565,6 +561,7 @@ html.native-scroll main { overflow:clip; }
       </div>
     </section>
 
+    <div class="story" id="story"><div class="story-pin"><div class="story-screen">
     <section class="arch-chapter" id="architecture" aria-label="Architecture — five selected projects">
       <div class="arch-stage" id="archStage">
         <div class="arch-slideshow" id="archSlideshow">
@@ -588,7 +585,7 @@ html.native-scroll main { overflow:clip; }
 
     <section class="photography" id="photography" aria-label="Photography">
       <div class="photo-stage" id="photoStage">
-        <div class="photo-gallery" id="photoGallery"><div class="photo-columns" id="photoColumns"></div>
+        <div class="photo-gallery" id="photoGallery"><div class="photo-port" id="photoPort"><div class="photo-columns" id="photoColumns"></div></div>
         <h2 class="sr-only">Photography — cinematic tones, natural light, and the interaction between people and place.</h2>
         <div class="photo-meta photo-meta--left"><span>Photography</span><span data-photo-count></span></div>
         <div class="photo-meta photo-meta--right" aria-hidden="true"><span>Photography</span><span data-photo-count></span></div></div>
@@ -607,6 +604,7 @@ html.native-scroll main { overflow:clip; }
         <footer class="footer"><span>© Cunyu Yuan 2025–2026</span><a href="#home">Back to the beginning <span aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11L12 4L19 11"/></svg></span></a></footer>
       </div>
     </section>
+    </div></div></div>
   </main>
 
   <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu">Close <span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home"><span>00</span>Home</a><a href="#research"><span>01</span>Research</a><a href="#publications"><span>02</span>Publications</a><a href="#experience"><span>03</span>Experience</a><a href="#architecture"><span>04</span>Architecture</a><a href="#photography"><span>05</span>Photography</a><a href="#contact"><span>06</span>Contact</a></nav></div></dialog>
@@ -2733,7 +2731,8 @@ THREE.OBJLoader = ( function () {
   dom.logo=document.querySelector('.site-logo');dom.contactScene=document.querySelector('.contact-scene');
   dom.photoTitle=document.querySelector('.photo-title');
   dom.photoTitleTop=dom.photoTitle.firstElementChild;dom.photoTitleBottom=dom.photoTitle.lastElementChild;
-  const photoFilterLayers=[$('photoColumns'),...dom.photoGallery.querySelectorAll('.photo-meta')];
+  const port=$('photoPort');
+  const photoFilterLayers=[port,...dom.photoGallery.querySelectorAll('.photo-meta')];
   const styleCache=new WeakMap();
   function style(el,key,value){let cache=styleCache.get(el);if(!cache){cache={};styleCache.set(el,cache);}if(cache[key]!==value){cache[key]=value;el.style.setProperty(key,value);}}
   function attribute(el,key,value){if(el.getAttribute(key)!==value)el.setAttribute(key,value);} 
@@ -2775,29 +2774,30 @@ THREE.OBJLoader = ( function () {
   };
   function wake(){if(!state.raf&&!document.hidden)state.raf=requestAnimationFrame(frame);}
   function scheduleMeasure(){if(!measureRaf)measureRaf=requestAnimationFrame(()=>{measureRaf=0;measure();});}
+  function pageY(){return state.nativeScroll?state.sy:scrollY;}
   function writeScroll(y){
+    if(state.nativeScroll&&state.layout.archTop){setStoryPosition(y);return;}
     state.currentScroll=clamp(y,0,maxScroll());
     window.scrollTo(0,state.currentScroll);
     state.writtenScroll=scrollY;state.sy=scrollY;state.dirty=true;
   }
   function syncNativeScrollLimit(){
-    const {contactRawTop,contactHeight}=state.layout;
+    const {contactHeight}=state.layout;
     const viewport=window.visualViewport;
     const visibleBottom=viewport&&Math.abs(viewport.scale-1)<=.01
       ?viewport.offsetTop+viewport.height:innerHeight;
-    state.maxScroll=Math.max(0,contactRawTop+contactHeight-visibleBottom);
+    state.maxScroll=state.layout.contactTop+Math.max(0,contactHeight-visibleBottom);
   }
   function measure(){
     if(state.modal)return;
     const old=state.layout,anchor=state.measureAnchor,anchorY=anchor?.getBoundingClientRect().top;
     const w=innerWidth,h=archStage.clientHeight||innerHeight,sizeChanged=w!==state.width||h!==state.height;
     const preserveChapter=!sizeChanged&&old.archTop&&scrollY>=old.archTop-h;
-    if(sizeChanged&&state.nativeScroll){
+    const resizing=state.nativeScroll&&old.archTop&&sizeChanged;
+    const previousY=old.beforeResize??state.sy;
+    if(resizing){
       stopCardAnimations();
-      if(old.archTop&&(input.touch||state.scrollAnimation?.kind==='touch-coast')){
-        old.beforeResize=state.scrollAnimation?.to??old.beforeResize??state.sy;
-        state.pinnedY=null;input.touch=null;cancelScroll();
-      }
+      input.touch=null;cancelScroll();
     }
     state.width=w;state.height=h;buildPhotoColumns();
     // getBoundingClientRect 包含正在播放的缩放，测量时必须还原到布局坐标。
@@ -2812,25 +2812,34 @@ THREE.OBJLoader = ( function () {
       return {travel:(indices.length-1)*stride,stride,indices,focus,focusAt,slots,x:(colRect.left-galleryRect.left)/galleryScale,y:h/2-height/2,width,height,down};
     });
     const photoTravel=Math.max(1,...photoMetrics.map(m=>m.travel));
-    const photoRamp=state.reduced?0:Math.min(h*.16,140),photoLength=photoTravel+.8*photoRamp;
+    const photoRamp=state.reduced?0:Math.min(h*.16,140);
+    const photoLength=state.nativeScroll?Math.round(photoTravel+.8*photoRamp):photoTravel+.8*photoRamp;
     const stageDistance=value=>state.nativeScroll?Math.round(value):value;
     const photoHold=0,photoReveal=stageDistance((state.reduced?.35:1.05)*h);
     const archHold=0,intro=stageDistance((state.reduced?.7:state.touchPrimary?2.75:1.7)*h);
     // 触屏把五张卡片放在同一停靠点。桌面仍然按原间距逐张定位。
     const step=state.nativeScroll?0:(w<=1100?.64:.8)*h;
     const pinLength=intro+(slides.length-1)*step+1.65*h,experienceHeight=dom.experience.offsetHeight;
-    arch.style.height=pinLength+h+'px';arch.style.marginTop=-h+'px';
+    arch.style.height=state.nativeScroll?'':pinLength+h+'px';arch.style.marginTop=state.nativeScroll?'':-h+'px';
     $('experienceWrap').style.paddingBottom='0px';$('experienceWrap').style.height=experienceHeight+h*1.15+'px';
     const resistance=state.reduced||state.nativeScroll?0:clamp(Number.isFinite(+CONFIG.transitionResistance)?+CONFIG.transitionResistance:100,0,120),loss=resistance*.35;
     document.documentElement.style.setProperty('--resistance-loss',loss+'px');
     // 将滚动阻力的位移计入覆盖范围，直到联系页盖住窗口才释放摄影舞台。
     const contactOverlap=h+loss;
-    dom.photography.style.marginTop=-h+'px';
-    dom.photography.style.marginBottom=loss+'px';
-    dom.photography.style.height=photoHold+photoReveal+photoLength+h+contactOverlap+'px';
-    dom.contact.style.marginTop=-contactOverlap+'px';
-    dom.contact.style.marginBottom=loss+'px';
-    const archTop=Math.ceil(documentTop(arch)),photoRawTop=documentTop(dom.photography),contactRawTop=documentTop(dom.contact);
+    let archTop,photoRawTop,contactRawTop;
+    if(state.nativeScroll){
+      // 内容层始终只占一屏。手势使用逻辑坐标，系统滚动不会穿过卡片区。
+      archTop=Math.round(documentTop($('story')));
+      photoRawTop=archTop+intro+Math.round(1.65*h);
+      contactRawTop=photoRawTop+photoReveal+photoLength+h;
+    }else{
+      dom.photography.style.marginTop=-h+'px';
+      dom.photography.style.marginBottom=loss+'px';
+      dom.photography.style.height=photoHold+photoReveal+photoLength+h+contactOverlap+'px';
+      dom.contact.style.marginTop=-contactOverlap+'px';
+      dom.contact.style.marginBottom=loss+'px';
+      archTop=Math.ceil(documentTop(arch));photoRawTop=documentTop(dom.photography);contactRawTop=documentTop(dom.contact);
+    }
     const photoTop=Math.ceil(photoRawTop+loss),contactTop=Math.ceil(contactRawTop+loss),mobile=w<=600,compact=w<=1100;
     const slideH=compact?Math.min(h*.65,w*(mobile?.79:.66)/.63):h*.8,slideW=compact?slideH*.63:w*.27;
     const size=DATA.imageSizes?.[heroSource],coverRatio=size?size[0]/size[1]:(dom.photoCoverImage.naturalWidth||w)/(dom.photoCoverImage.naturalHeight||h);
@@ -2839,45 +2848,38 @@ THREE.OBJLoader = ( function () {
       experienceTop:documentTop($('experienceWrap')),archTop,archIntro:intro,archHold,archStep:step,archGallery:archTop+intro,archLast:archTop+intro+(slides.length-1)*step,archBottom:archTop+pinLength+h,
       photoRawTop,photoTop,photoHold,photoReveal,photoStart:photoTop+photoHold+photoReveal,photoLength,photoTravel,photoRamp,photoEnd:photoTop+photoHold+photoReveal+photoLength,photoMetrics,
       contactRawTop,contactTop,contactHeight:dom.contact.offsetHeight,resistance,loss,slideW,slideH,slideX:(w-slideW)/2,slideY:(h-slideH)/2,mobile,coverRatio,coverWidth,photoFocus:photoMetrics.find(m=>m.focus===heroPhotoIndex)};
-    const l=state.layout;
+    const l=state.layout;l.touchLayout=state.nativeScroll;
     // photoStart：封面缩到最小矩形、画廊将开始滚动；photoEnd：画廊播完、contact 将登场。
     // 两处都作为惯性停靠点，让滚轮/触控板的一划只会停在边界，越过边界需要新的一次发力。
     l.stops=[archTop,l.archGallery,l.archLast,photoTop,l.photoStart,l.photoEnd];
     l.touchStops=[...new Set(l.stops)];
-    if(state.nativeScroll){
-      style($('main'),'--arch-top',archTop+'px');
-      style($('main'),'--gallery-start',l.photoStart+'px');
-      style($('main'),'--gallery-length',l.photoLength+'px');
-      style(dom.photography,'--gallery-in',(l.photoStart-photoRawTop)+'px');
-    }
-
     renderSlides.forEach(slide=>{slide.wrap.style.left=l.slideX+'px';slide.wrap.style.top=l.slideY+'px';slide.wrap.style.width=slideW+'px';slide.wrap.style.height=slideH+'px';slide.copy.style.top=mobile?l.slideY+slideH-30+'px':'';});
     dom.photoCoverImage.style.width=coverWidth+'px';dom.photoCoverImage.style.height=coverWidth/coverRatio+'px';
     if(state.nativeScroll){
       syncNativeScrollLimit();
-      // 横竖屏切换时，已经停好的全屏或卡片保持原来的序号。
-      if(sizeChanged&&old.touchStops&&!input.touch&&!state.scrollAnimation&&!state.restoring){
-        const y=old.beforeResize??state.sy,stops=old.touchStops;
-        const at=stops.findIndex(point=>Math.abs(y-point)<=TOUCH_SLOP);
-        clearTouchBounds();
-        if(at>=0)writeScroll(l.touchStops[at]);
-        else{
-          const i=stops.findIndex(point=>point>y);
-          if(i>0){
-            const progress=(y-stops[i-1])/(stops[i]-stops[i-1]);
-            writeScroll(lerp(l.touchStops[i-1],l.touchStops[i],progress));
-          }else if(y>old.photoEnd)writeScroll(l.photoEnd+(y-old.photoEnd)*h/(old.contactTop-old.photoEnd||h));
+      if(old.archTop&&old.touchLayout&&!state.switchingInput){
+        const y=resizing?(old.beforeResize??previousY):previousY;
+        const from=old.touchStops,to=l.touchStops;
+        let next=y;
+        if(y>=old.archTop-TOUCH_SLOP){
+          const at=from.findIndex(point=>Math.abs(y-point)<=TOUCH_SLOP);
+          const upper=from.findIndex(point=>point>y);
+          if(at>=0)next=to[at];
+          else if(upper>0)next=lerp(to[upper-1],to[upper],(y-from[upper-1])/(from[upper]-from[upper-1]));
+          else next=l.photoEnd+(y-old.photoEnd)*h/(old.contactTop-old.photoEnd);
+        }else next=Math.min(scrollY,l.archTop);
+        if(resizing||Math.abs(state.sy-next)>.01){
+          state.reposition=true;setStoryPosition(next);state.reposition=false;
         }
-      }
+      }else if(!state.switchingInput)state.sy=Math.min(l.archTop,Math.max(0,scrollY));
     }
     else state.maxScroll=Math.max(0,contactRawTop+dom.contact.offsetHeight+loss-innerHeight);
     let correction=anchor?anchor.getBoundingClientRect().top-anchorY:preserveChapter?archTop-old.archTop:0;
     if(!state.nativeScroll&&Number.isFinite(correction)&&Math.abs(correction)>.05&&!state.scrollAnimation){state.targetScroll+=correction;writeScroll(scrollY+correction);}
     if(state.scrollAnimation)state.targetScroll=clamp(state.scrollAnimation.to,0,maxScroll());
-    else if(!wheelDamping)state.targetScroll=clamp(scrollY,0,maxScroll());
-    state.sy=state.pinnedY??clamp(scrollY,0,maxScroll());
-    measureType();setupNativePhotoFlow();setupPhotoTimeline();
-    if(state.nativePhotoFlow&&state.sy<l.photoTop-h*1.2)renderPhotoTiles(0,false);
+    else if(!wheelDamping)state.targetScroll=clamp(pageY(),0,maxScroll());
+    state.sy=clamp(pageY(),0,maxScroll());
+    measureType();setupGallery();
     if(state.city)resizeCity();state.dirty=true;wake();
   }
 
@@ -2903,10 +2905,10 @@ THREE.OBJLoader = ( function () {
         const progress=p*p*(3-2*p);
         if(animation.kind==='touch-coast'){
           const eased=progress+animation.slope*p*(1-p)*(1-p);
-          setTouchPosition(lerp(animation.from,animation.to,eased),p===1);
+          setStoryPosition(lerp(animation.from,animation.to,eased));
         }else writeScroll(lerp(animation.from,animation.to,progress));
         if(p<1)keep=true;
-        else{state.scrollAnimation=null;state.targetScroll=scrollY;document.documentElement.classList.remove('is-navigating');animation.done?.();}
+        else{state.scrollAnimation=null;state.targetScroll=pageY();document.documentElement.classList.remove('is-navigating');animation.done?.();}
       }else if(wheelDamping&&!state.nativeScroll){
         const diff=state.targetScroll-state.currentScroll;
         if(Math.abs(diff)<.35||state.reduced){writeScroll(state.targetScroll);wheelDamping=false;}
@@ -2916,15 +2918,16 @@ THREE.OBJLoader = ( function () {
       const scrollRendered=state.dirty;
       if(scrollRendered){state.dirty=false;renderScroll();}
       if(state.archMotion||state.archTiltActive){if(!scrollRendered)renderArchitecture(now);keep=!!state.archMotion||state.archTiltActive||keep;}
-      const cityVisible=state.sy<state.layout.archTop||state.sy>state.layout.contactRawTop-state.height-120;
+      // 画廊中段不重绘 3D。全屏停稳时就将画布移交给屏外的 Contact，避免在露出的第一帧重建。
+      const prepareContact=state.nativeScroll&&state.sy>=state.layout.photoTop&&!input.touch&&!state.scrollAnimation&&state.city?.host!=='contact';
+      const cityVisible=state.sy<state.layout.archTop||state.sy>state.layout.contactRawTop-state.height-120||prepareContact;
       if(state.city&&cityVisible&&state.revealing)keep=updateCity(now,dt*1000)||keep;
     }
     if(keep)wake();else state.lastTime=0;
   }
   function cancelScroll(){
-    flushPinned();if(nativeBounds)clearTouchBounds();
     wheelDamping=false;state.scrollAnimation=null;state.landing=null;
-    state.targetScroll=state.currentScroll=clamp(scrollY,0,maxScroll());
+    state.targetScroll=state.currentScroll=clamp(pageY(),0,maxScroll());
     document.documentElement.classList.remove('is-navigating');
   }
   function scrollToY(to,duration=650,done,kind='navigation'){
@@ -2933,7 +2936,7 @@ THREE.OBJLoader = ( function () {
     if(state.reduced||duration===0){
       writeScroll(to);done?.();
       requestAnimationFrame(()=>{if(!state.scrollAnimation)document.documentElement.classList.remove('is-navigating');});
-    }else state.scrollAnimation={from:scrollY,to,start:null,duration,done,kind};
+    }else state.scrollAnimation={from:pageY(),to,start:null,duration,done,kind};
     wake();
   }
 
@@ -2965,19 +2968,23 @@ THREE.OBJLoader = ( function () {
     if(state.nativeScroll===native)return;
     cancelScroll();
     // iPad 在手指和外接触控板之间切换时，保留已选卡片和转场进度。
-    const old=state.layout,y=scrollY,index=state.archIndex;
+    const old=state.layout,y=pageY(),index=state.archIndex;
     if(native)state.deckIndex=index;
     stopCardAnimations();
     state.nativeScroll=native;state.archMotion=null;
     document.documentElement.classList.toggle('native-scroll',native);
-    measure();
+    if(native){
+      dom.photography.style.marginTop=dom.photography.style.marginBottom=dom.photography.style.height='';
+      dom.contact.style.marginTop=dom.contact.style.marginBottom='';
+    }
+    state.switchingInput=true;measure();state.switchingInput=false;state.reposition=true;
     const l=state.layout;
     if(y>=old.archGallery-1.5){
       const at=y<=old.archLast+1.5?l.archGallery+index*l.archStep:
         y<old.photoTop?l.archLast+(y-old.archLast):l.photoTop+(y-old.photoTop);
       writeScroll(at);state.targetScroll=state.sy;
-    }
-    state.dirty=true;wake();
+    }else writeScroll(y);
+    state.reposition=false;state.dirty=true;wake();
   }
 
   function newGesture(source,now=performance.now()){
@@ -3093,128 +3100,156 @@ THREE.OBJLoader = ( function () {
     if(state.nativeScroll)return touchCardIndex(y);
     return clamp(Math.round((y-l.archGallery)/l.archStep),0,slides.length-1);
   }
-  // 一次单指接触只在相邻两站之间移动。卡片共用一个物理位置，只换索引。
+  // 正文只滚到第一幕。卡片、转场用场景坐标，画廊由一个独立的系统滚动区域承载。
   const TOUCH_SLOP=1.5;
-  let nativeBounds=null,guardTimer=0,trackingMoves=false;
-  function clearTouchBounds(){
-    clearTimeout(guardTimer);nativeBounds=null;
-    document.documentElement.classList.remove('touch-approach');
-  }
-  function releaseAfterMomentum(){
-    if(!nativeBounds||input.touch)return;
-    clearTimeout(guardTimer);
-    // scrollend 可能由位置校正触发，此时系统的惯性尾段仍能继续。
-    guardTimer=setTimeout(clearTouchBounds,240);
-  }
-  function inPresentation(y){
-    const l=state.layout,margin=state.height*1.1;
-    return (y>=l.archTop-margin&&y<=l.photoStart+margin)||y>=l.photoEnd-margin;
-  }
-  function updateTouchZone(y=state.sy){
-    // 到达全屏本身也要提前接管。浏览器在落指时已经决定该手势能否平移页面。
-    const active=state.nativeScroll&&(input.touch?input.touch.local:inPresentation(y));
-    if(active===trackingMoves)return;
-    trackingMoves=active;
-    document.documentElement.classList.toggle('touch-paging',active);
-    if(active)addEventListener('touchmove',movePresentation,{passive:false,capture:true});
-    else removeEventListener('touchmove',movePresentation,true);
-  }
-  function touchBounds(y){
-    let low=0,high=maxScroll();
-    for(const point of state.layout.touchStops){
-      if(point<y-TOUCH_SLOP)low=point;
-      else if(point>y+TOUCH_SLOP){high=point;break;}
-    }
-    return {low,high};
-  }
-  function onDeck(y){return Math.abs(y-state.layout.archGallery)<=TOUCH_SLOP;}
+  let trackingMoves=false,touchSequence=0;
+  function onDeck(y){return Math.abs(y-state.layout.archGallery)<.01;}
   function touchCardIndex(y){
     if(onDeck(y))return state.deckIndex??0;
     return y<state.layout.archGallery?0:slides.length-1;
   }
-  function flushPinned(){
-    if(state.pinnedY==null)return;
-    const y=state.pinnedY;state.pinnedY=null;
-    writeScroll(y);
-  }
-  function setTouchPosition(y,settled){
+  function inGallery(y){
     const l=state.layout;
-    // 两段 sticky 动画的舞台位置恒定。过渡中只改变画面进度，落定时一次同步文档位置。
-    if(!settled&&((y>=l.archTop&&y<=l.archGallery&&scrollY>=l.archTop&&scrollY<=l.archGallery)||
-        (y>=l.photoTop&&y<=l.photoStart&&scrollY>=l.photoTop&&scrollY<=l.photoStart))){
-      state.sy=state.pinnedY=y;state.dirty=true;
-    }else{
-      state.pinnedY=null;
-      if(Math.abs(scrollY-y)>.01)writeScroll(y);
-      else{state.sy=scrollY;state.dirty=true;}
+    return y>=l.photoStart&&y<=l.photoEnd;
+  }
+  function updateTouchZone(y=state.sy){
+    const showing=state.nativeScroll&&y>=state.layout.archTop;
+    const gallery=showing&&inGallery(y);
+    if(showing!==state.presenting||gallery!==state.galleryActive){
+      state.presenting=showing;state.galleryActive=gallery;
+      document.documentElement.classList.toggle('is-presenting',showing);
+      document.documentElement.classList.toggle('at-gallery',gallery);
     }
+    const middle=gallery&&y>state.layout.photoStart+4&&y<state.layout.photoEnd-4;
+    const active=state.nativeScroll&&(input.touch?input.touch.local:showing&&!middle);
+    if(active===trackingMoves)return;
+    trackingMoves=active;
+    if(active)addEventListener('touchmove',movePresentation,{passive:false,capture:true});
+    else removeEventListener('touchmove',movePresentation,true);
+  }
+  function setStoryPosition(y){
+    const l=state.layout,prev=state.sy;
+    y=clamp(y,0,maxScroll());
+    if(y>=l.archTop){
+      // 在场景内部既不滚动整页，也不对浏览器的惯性逐帧回拉。
+      if(prev<l.archTop||state.restoring||state.reposition)window.scrollTo(0,l.archTop);
+      if(onDeck(y)&&!onDeck(prev)&&!state.reposition){
+        state.deckIndex=prev<l.archGallery?0:slides.length-1;
+      }
+      if(l.galleryReady&&clamp(prev,l.photoStart,l.photoEnd)!==clamp(y,l.photoStart,l.photoEnd)){
+        const d=clamp(y-l.photoStart,0,l.photoLength);
+        if(Math.abs(port.scrollTop-d)>.5)port.scrollTop=d;
+      }
+    }else{
+      window.scrollTo(0,y);y=Math.min(l.archTop,Math.max(0,scrollY));
+    }
+    state.currentScroll=state.sy=y;state.dirty=true;
+  }
+  function touchBounds(y){
+    let low=0,high=maxScroll();
+    for(const point of state.layout.touchStops){
+      if(point<y-.01)low=point;
+      else if(point>y+.01){high=point;break;}
+    }
+    return {low,high};
   }
   function moveFingerFrame(t,dt){
     const distance=t.pendingY-state.sy,step=t.speedLimit*dt;
     const reached=Math.abs(distance)<=step;
-    setTouchPosition(reached?t.pendingY:state.sy+Math.sign(distance)*step,reached&&t.committed);
+    setStoryPosition(reached?t.pendingY:state.sy+Math.sign(distance)*step);
     if(reached)t.pendingY=null;
     return !reached;
   }
+  function readGallery(){
+    const l=state.layout;
+    if(!state.nativeScroll||!l.galleryReady||state.modal||state.restoring||state.scrollAnimation||
+       !inGallery(state.sy)||input.touch?.mode==='drag')return;
+    const distance=clamp(port.scrollTop,0,l.photoLength);
+    const y=l.photoStart+distance;
+    if(state.sy===y)return;
+    if(input.touch?.gallery)input.touch.scrolled=true;
+    state.targetScroll=state.currentScroll=state.sy=y;
+    // 同一滚动事件内只更新当前列，不唤醒整站和三维场景。
+    drawStrips(distance);
+    updateTouchZone(y);
+  }
+  port.addEventListener('scroll',readGallery,{passive:true});
   addEventListener('touchstart',event=>{
     if(!state.ready)return;
+    touchSequence++;
     if(input.touch)finishTouch(true);
-    state.modalScroll=null;clearTouchBounds();
+    state.modalScroll=null;
     if(state.modal||state.restoring||event.touches.length!==1||(window.visualViewport?.scale||1)>1.01)return;
-    setNativeScroll(true);cancelScroll();
-    const p=event.touches[0],y=scrollY,deck=onDeck(y),local=inPresentation(y);
-    const bounds=touchBounds(y);
-    input.touch={local,deck,index:touchCardIndex(y),bounds,from:y,
-      startX:p.clientX,startY:p.clientY,y:p.clientY,time:event.timeStamp,
-      started:event.timeStamp,velocity:0,mode:'',committed:false};
-    nativeBounds=deck?{low:y,high:y}:bounds;
-    if(!local)document.documentElement.classList.add('touch-approach');
+    setNativeScroll(true);
+    const l=state.layout;
+    if(state.scrollAnimation?.kind==='touch-coast'&&Math.abs(state.scrollAnimation.to-state.sy)<3)
+      setStoryPosition(state.scrollAnimation.to);
+    cancelScroll();
+    if(state.sy<l.archTop){
+      const y=clamp(scrollY,0,l.archTop);
+      state.sy=y>=l.archTop-TOUCH_SLOP?l.archTop:y;
+      state.dirty=true;wake();
+    }
+    readGallery();
+    const p=event.touches[0],y=state.sy;
+    const gallery=inGallery(y)&&port.contains(event.target);
+    const central=gallery&&y>l.photoStart+TOUCH_SLOP&&y<l.photoEnd-TOUCH_SLOP;
+    const local=y>=l.archTop&&!central;
+    input.touch={local,gallery,deck:onDeck(y),index:touchCardIndex(y),bounds:touchBounds(y),from:y,
+      startX:p.clientX,startY:p.clientY,y:p.clientY,time:event.timeStamp,started:event.timeStamp,
+      velocity:0,mode:'',committed:false};
     updateTouchZone(y);
   },{passive:true});
-
   function commitTouchCard(t,delta){
     if(t.committed||Math.abs(delta)<32)return;
     t.committed=true;
     const direction=Math.sign(delta),index=t.index+direction;
     state.suppressCardClickUntil=performance.now()+350;
-    if(index<0||index>=slides.length){
-      // 横向划到首尾也可以退出卡组。
-      const l=state.layout;
-      scrollToY(index<0?l.archTop:l.photoTop,700,null,'touch-exit');
-      return;
-    }
-    // 每个触点最多翻一张。连续急划时，和桌面一样给前一张留出起步时间。
     const now=performance.now();
     if(direction===state.deckDirection&&now<state.deckLockedUntil)return;
+    if(index<0||index>=slides.length){
+      scrollToY(index<0?state.layout.archTop:state.layout.photoTop,700,null,'touch-exit');
+      return;
+    }
     state.deckDirection=direction;state.deckLockedUntil=now+260;
     state.deckIndex=index;state.dirty=true;wake();
   }
   function movePresentation(event){
     const t=input.touch;
-    if(!t?.local||!state.nativeScroll||state.modal||event.touches.length!==1)return;
+    if(!t?.local||!state.nativeScroll||state.modal||event.touches.length!==1||t.mode==='native')return;
+    const p=event.touches[0],dx=t.startX-p.clientX,dy=t.startY-p.clientY,l=state.layout;
+    if(t.gallery&&!t.mode){
+      if(!dy)return;
+      const towardCover=t.from<=l.photoStart+TOUCH_SLOP&&dy<0;
+      const towardContact=t.from>=l.photoEnd-TOUCH_SLOP&&dy>0;
+      // 只有在边界重新落指、方向朝外时，才离开图库。其余整次手势交给浏览器。
+      if(!towardCover&&!towardContact){t.mode='native';return;}
+      t.from=towardCover?l.photoStart:l.photoEnd;t.bounds=touchBounds(t.from);
+    }
     if(event.cancelable)event.preventDefault();
     if(t.committed)return;
-    const p=event.touches[0],dx=t.startX-p.clientX,dy=t.startY-p.clientY;
     if(!t.mode){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+      if(Math.max(Math.abs(dx),Math.abs(dy))<(t.gallery?1:5))return;
       const vertical=Math.abs(dy)>=Math.abs(dx);
       const outward=vertical&&((t.index===0&&dy<0)||(t.index===slides.length-1&&dy>0));
+      // 首尾卡片也要留出同样的换页时间，不能刚换到末张就被下一划带出整组。
+      if(t.deck&&outward&&Math.sign(dy)===state.deckDirection&&performance.now()<state.deckLockedUntil){
+        t.committed=true;return;
+      }
       if(t.deck&&!outward)t.mode=vertical?'card-y':'card-x';
       else{
         if(!vertical)return;
         t.mode='drag';
-        // 一旦确定方向，只能退回起点，不能用同一次手势绕过另一侧的停靠点。
-        const l=state.layout;
-        if(t.deck||l.touchStops.some(point=>Math.abs(point-t.from)<=TOUCH_SLOP)){
+        if(t.deck||l.touchStops.some(point=>Math.abs(point-t.from)<.01)){
           if(dy>0)t.bounds.low=t.from;else t.bounds.high=t.from;
         }
-        nativeBounds=t.bounds;
         const dest=dy>0?t.bounds.high:t.bounds.low;
-        const photo=Math.min(dest,t.from)>=l.photoTop-TOUCH_SLOP&&Math.max(dest,t.from)<=l.photoStart+TOUCH_SLOP;
-        const intro=Math.min(dest,t.from)>=l.archTop-TOUCH_SLOP&&Math.max(dest,t.from)<=l.archGallery+TOUCH_SLOP;
-        const crossing=Math.min(dest,t.from)>=l.archGallery-TOUCH_SLOP&&Math.max(dest,t.from)<=l.photoTop+TOUCH_SLOP;
-        t.minMSPerPixel=photo?540/l.photoReveal:intro?790/l.archIntro:crossing?520/(l.photoTop-l.archGallery):0;
-        t.speedLimit=state.height*(photo?2.6:intro?4.4:crossing?5:7);
+        const a=Math.min(dest,t.from),b=Math.max(dest,t.from);
+        const photo=a>=l.photoTop&&b<=l.photoStart,intro=a>=l.archTop&&b<=l.archGallery;
+        const crossing=a>=l.archGallery&&b<=l.photoTop;
+        t.contact=a>=l.photoEnd;
+        t.minMSPerPixel=photo?540/l.photoReveal:intro?790/l.archIntro:crossing?520/(l.photoTop-l.archGallery):t.contact?450/state.height:0;
+        t.speedLimit=state.height*(photo?2.6:intro?4.4:crossing?5:t.contact?3:7);
       }
     }
     if(t.mode!=='drag'){commitTouchCard(t,t.mode==='card-x'?dx:dy);return;}
@@ -3228,50 +3263,67 @@ THREE.OBJLoader = ( function () {
   }
   addEventListener('touchmove',event=>{
     const t=input.touch;
-    if(!t||t.local||event.touches.length!==1||state.modal)return;
+    if(!t||t.local||t.gallery||event.touches.length!==1||state.modal)return;
     const y=event.touches[0].clientY,delta=t.y-y;t.y=y;
     if(scrollY<=0&&delta<0)pullEdge(delta);else edge.pull=0;
   },{passive:true});
   function coastTouch(t,event){
     const {low,high}=t.bounds,from=state.sy,drag=t.pendingY??from;
     const v=event.timeStamp-t.time>90?0:clamp(t.velocity,-8,8);
-    const speed=Math.abs(v)*1000/state.height;
-    const l=state.layout;
-    const inGallery=low>=l.photoStart-TOUCH_SLOP&&high<=l.photoEnd+TOUCH_SLOP;
-    // 在画廊边缘起步时限制惯性距离，避免短画廊在第一次松手后直接滑到尾部。
-    const coast=v*(300+280*smooth(1,3,speed));
-    const range=Math.min(state.height*1.2,l.photoLength*.32);
-    const travel=inGallery&&range>0?range*Math.tanh(coast/range):coast;
-    let to=t.committed?drag:clamp(drag+travel,low,high);
-    if(!t.committed&&!inGallery&&high-low<=3*state.height&&(drag-t.from)*v>0&&Math.abs(drag-t.from)>.56*state.height&&event.timeStamp-t.started<480){
+    const h=state.height,speed=Math.abs(v)*1000/h;
+    let to=t.committed?drag:clamp(drag+v*(300+280*smooth(1,3,speed)),low,high);
+    const delta=drag-t.from;
+    if(!t.committed&&high-low<=3*h&&delta*v>0&&Math.abs(delta)>.56*h&&event.timeStamp-t.started<480)
       to=v>0?high:low;
+    if(t.contact&&!t.committed){
+      // 进入或退出 Contact 时短划即可铺满；页脚超出可视高度时保留其滚动余量。
+      const l=state.layout;
+      if(delta>0&&t.from<l.contactTop&&(delta>h*.16||v>.3))to=Math.max(to,l.contactTop);
+      if(delta<0&&t.from<=l.contactTop+TOUCH_SLOP&&(-delta>h*.16||v<-.3))to=low;
     }
-    const snap=Math.min(80,state.height*.09);
-    if(drag>t.from&&high-to<snap)to=high;
-    if(drag<t.from&&to-low<snap)to=low;
+    const snap=Math.min(80,h*.09);
+    if(delta>0&&high-to<snap)to=high;
+    if(delta<0&&to-low<snap)to=low;
     const distance=Math.abs(to-from);
-    if(distance<=1||state.reduced){setTouchPosition(to,true);return;}
+    if(distance<=1||state.reduced){setStoryPosition(to);return;}
     const minTime=Math.min(790,distance*t.minMSPerPixel);
     const duration=clamp(2*distance/Math.max(.25,Math.abs(v)),Math.max(140,minTime),820);
-    // 根据离手速度平滑减速，不在单帧跨过缩图或文字放大的主要阶段。
     const slope=clamp(v*duration/(to-from),0,Math.min(2,t.speedLimit*duration/(1000*distance)));
     state.scrollAnimation={from,to,start:performance.now(),duration,slope,kind:'touch-coast'};
     state.targetScroll=to;
   }
+  function carryUnscrolledSwipe(t,event){
+    // 个别浏览器在屏幕边缘发出了完整的触摸序列，却没有启动列表滚动。
+    // 只有松手后仍然没有任何原生位移才接续，正常滚动和系统取消不做校正。
+    const end=event.changedTouches[0],sequence=touchSequence,l=state.layout;
+    if(!end||t.scrolled)return;
+    const dy=t.startY-end.clientY;
+    if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(t.startX-end.clientX))return;
+    const duration=Math.max(20,event.timeStamp-t.started);
+    requestAnimationFrame(()=>{
+      if(touchSequence!==sequence||input.touch||state.modal||state.scrollAnimation||state.layout!==l||
+         !state.nativeScroll||state.sy!==t.from||Math.abs(port.scrollTop+l.photoStart-t.from)>1)return;
+      const momentum=clamp(dy/duration*150,-state.height,state.height);
+      const to=clamp(t.from+dy+momentum,l.photoStart,l.photoEnd);
+      if(Math.abs(to-t.from)<1)return;
+      state.scrollAnimation={kind:'touch-coast',from:t.from,to,start:null,
+        duration:clamp(Math.abs(to-t.from)*360/state.height,180,620),slope:1.35};
+      state.targetScroll=to;wake();
+    });
+  }
   function finishTouch(cancelled=false,event){
     const t=input.touch;input.touch=null;releaseEdge();
     if(!t)return;
-    if(t.local&&!state.modal&&state.nativeScroll){
-      if(cancelled)flushPinned();
-      else if(t.mode==='drag')coastTouch(t,event);
-      else if(t.mode){
+    if(!cancelled&&t.gallery&&!state.modal&&state.nativeScroll&&(!t.local||t.mode==='native'))
+      carryUnscrolledSwipe(t,event);
+    if(!cancelled&&t.local&&!state.modal&&state.nativeScroll){
+      if(t.mode==='drag')coastTouch(t,event);
+      if(t.mode==='card-x'||t.mode==='card-y'){
         const end=event.changedTouches[0];
         if(end)commitTouchCard(t,t.mode==='card-x'?t.startX-end.clientX:t.startY-end.clientY);
         if(t.committed)state.suppressCardClickUntil=performance.now()+300;
       }
     }
-    if(!t.mode&&!cancelled&&t.y===t.startY&&Math.abs(scrollY-t.from)<TOUCH_SLOP)clearTouchBounds();
-    else releaseAfterMomentum();
     updateTouchZone();wake();
   }
   addEventListener('touchend',event=>{if(!event.touches.length)finishTouch(false,event);},{passive:true});
@@ -3362,10 +3414,10 @@ THREE.OBJLoader = ( function () {
     const dialog=$(id);
     if(state.modal)return;
     state.pendingProject=null;state.mediaEpoch=(state.mediaEpoch||0)+1;
-    cancelScroll();state.currentScroll=scrollY;state.targetScroll=scrollY;state.scrollDone=null;state.modalScroll=null;state.modal=id;state.lockedY=scrollY;state.sy=scrollY;
+    cancelScroll();state.scrollDone=null;state.modalScroll=null;state.modal=id;
+    state.lockedY=state.sy=pageY();
     lockedDialogs.set(id,trigger||document.activeElement);
-    freezePhotoTimeline();
-    document.body.style.position='fixed';document.body.style.top=-state.lockedY+'px';document.body.style.width='100%';
+    const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
     document.querySelectorAll('.aurora').forEach(el=>el.classList.add('is-paused'));
@@ -3391,7 +3443,6 @@ THREE.OBJLoader = ( function () {
     const id=dialog.id;if(state.modal!==id)return;
     if(id==='menuDialog'){menuBlurRun++;menuBlurAnimations.forEach(a=>a.cancel());menuBlurAnimations=[];$('menuBlur').hidden=true;setMenuBlur(0);}
     const y=state.lockedY;
-    dom.photography.classList.remove('is-photo-locked');
     state.restoring=true;document.documentElement.classList.add('is-navigating');
     document.body.style.position='';document.body.style.top='';document.body.style.width='';
     dialog.classList.remove('is-open');dialog.dataset.phase='closed';
@@ -3600,11 +3651,10 @@ THREE.OBJLoader = ( function () {
       await record.img.decode().catch(()=>{});
     }
     record.ready=record.img.complete&&record.img.naturalWidth>0;record.loading=false;
-    record.item.classList.toggle('is-ready',record.ready);photoTileFrame=null;state.dirty=true;wake();
+    record.item.classList.toggle('is-ready',record.ready);photoTileFrame=null;
+    if(!state.nativeScroll||record===state.heroTile){state.dirty=true;wake();}
   }
   function heroTileReady(){return !!state.heroTile?.ready;}
-  // iOS 26 / 现代 Chrome 由滚动时间线直接推进位移；旧浏览器只更新邻近照片。
-  const photoTimelineStyle=document.createElement('style');document.head.append(photoTimelineStyle);
   const supportsPhotoTimeline=CSS.supports('animation-timeline','scroll(root block)')&&CSS.supports('animation-range','1px 2px');
   // N 张照片只走 N−1 个间距，每张仅经过一次中线，保留中列反向运动。
   function photoY(m,j,motion){
@@ -3618,118 +3668,143 @@ THREE.OBJLoader = ( function () {
     }
     return m.y+sign*offset;
   }
-  let nativePhotoFlow=null,nativePhotoRecords=[],photoTileFrame=null;
-  function setupNativePhotoFlow(){
-    const active=state.nativeScroll&&photoCount===1;
-    state.nativePhotoFlow=active;
-    dom.photography.classList.toggle('native-photo-flow',active);
-    if(!active){
-      if(nativePhotoFlow)nativePhotoFlow.hidden=true;
-      style($('photoColumns'),'opacity','1');
-      $('photoColumns').inert=false;
-      return;
-    }
-    const l=state.layout,m=l.photoMetrics[0],n=m.indices.length;
-    if(!nativePhotoFlow){
-      nativePhotoFlow=document.createElement('div');
-      nativePhotoFlow.id='photoNativeFlow';nativePhotoFlow.className='photo-native-flow';
-      // 手机只保留起点上方的边缘构图，最后一张下方不再补入封面。
-      for(let k=n>=5?-2:0;k<n;k++){
-        const index=m.indices[(m.focusAt+k+n)%n],r=createPhotoTile(index);
-        r.slot=k;r.button.tabIndex=0;r.img.loading=Math.abs(k)<=1?'eager':'lazy';
-        r.img.addEventListener('load',()=>{
-          r.ready=true;r.item.classList.add('is-ready');state.dirty=true;wake();
-        });
-        r.img.src=DATA.photos[index].src;
-        nativePhotoRecords.push(r);nativePhotoFlow.append(r.item);
-      }
-      $('photoStage').append(nativePhotoFlow);
-    }
-    nativePhotoFlow.hidden=false;
-    style(nativePhotoFlow,'left',m.x+'px');style(nativePhotoFlow,'width',m.width+'px');
-    style(nativePhotoFlow,'height',(l.photoTravel+state.height)+'px');
-    nativePhotoRecords.forEach(r=>style(r.item,'top',(m.y+r.slot*m.stride).toFixed(3)+'px'));
+  // 触屏画廊一直使用同一组图片。单列由浏览器直接滚动，平板的三列共享同一个滚动进度。
+  let photoTileFrame=null;
+  const stripStyle=document.createElement('style');
+  document.head.append(stripStyle);
+  const edgeCopies=[];
+  function clearEdgeCopies(){
+    for(const r of edgeCopies)r.item.remove();
+    edgeCopies.length=0;
   }
-  function renderNativePhotoFlow(distance,handoff){
-    if(!state.nativePhotoFlow)return 0;
-    const l=state.layout,travel=galleryDistance(distance,l.photoLength,l.photoRamp);
-    const fade=Math.min(80,state.height*.12);
-    const alpha=handoff?smooth(0,fade,distance)*(1-smooth(l.photoLength-fade,l.photoLength,distance)):0;
-    // Only the original short entrance/exit easing changes this offset.
-    // Throughout the gallery it is constant, so even asynchronous iOS momentum
-    // moves the actual photos directly with the document, without a JS correction.
-    const offset=clamp(distance,0,l.photoLength)-travel;
-    style(nativePhotoFlow,'top',(l.photoStart-l.photoRawTop+offset).toFixed(3)+'px');
-    // Keep the matching image underneath opaque. Fading both copies together
-    // would produce a brief dark pulse even when their positions are identical.
-    style(nativePhotoFlow,'opacity',handoff&&distance>=0&&distance<=l.photoLength?'1':'0');
-    if(nativePhotoFlow.inert!==(alpha<.5))nativePhotoFlow.inert=alpha<.5;
-    style($('photoColumns'),'opacity',String(1-alpha));
-    if($('photoColumns').inert!==(alpha>=.5))$('photoColumns').inert=alpha>=.5;
-    return alpha;
-  }
-  function freezePhotoTimeline(){
-    if(state.nativePhotoFlow){
-      dom.photography.style.setProperty('--photo-lock-top',clamp(state.lockedY-state.layout.photoRawTop,0,dom.photography.offsetHeight-state.height)+'px');
-      dom.photography.classList.add('is-photo-locked');
-    }
-
-    if(!state.photoTimeline)return;
-    // 锁定 body 会暂时消除根滚动范围。先固化三列所在的位置。
-    const positions=photoColumns.map(col=>getComputedStyle(col).transform);
-    photoColumns.forEach((col,i)=>{
-      style(col,'transform',positions[i]);col.style.animationName='none';
-    });
-    state.photoTimeline=false;
-  }
-  function columnOffset(m,motion){return (m.down?1:-1)*motion*m.travel;}
-  function setupPhotoTimeline(){
+  function setupGallery(){
+    const l=state.layout;
     photoTileFrame=null;
-    const l=state.layout;if(!l.photoMetrics)return;
-    // WebKit 快速跨越时间线端点时，合成画面可能滞后于实际坐标。用同一帧的滚动值驱动三列。
-    state.photoTimeline=state.nativeScroll&&photoCount===3&&supportsPhotoTimeline&&!webkit&&!state.reduced;
-    if(!state.photoTimeline){
-      photoTimelineStyle.textContent='';
-      photoColumns.forEach(col=>{col.style.animationName='none';style(col,'transform','');});
+    const single=state.nativeScroll&&photoCount===1;
+    state.nativePhotoFlow=single;
+    dom.photography.classList.toggle('native-photo-flow',single);
+    if(!state.nativeScroll){
+      clearEdgeCopies();
+      if(stripStyle.textContent)stripStyle.textContent='';
+      photoColumns.forEach(col=>style(col,'transform',''));
+      for(const r of photoRecords){
+        if(r.onStrip){
+          r.onStrip=false;r.near=undefined;
+          style(r.item,'top','');style(r.item,'animation-name','');
+          style(r.item,'transform','');style(r.item,'visibility','hidden');
+        }
+      }
       return;
     }
-    // 同列照片具有相同的速度和方向，只需要三条时间线。每张图有固定基准坐标，
-    // 上下沿需要的邻图只在屏外换位。即使时间线尚未激活，照片也已正确排版。
-    const length=l.photoLength,ramp=l.photoRamp,points=new Set([0,1]);
-    for(let n=1;n<=12;n++){const u=n/12*ramp/length;points.add(u);points.add(1-u);}
-    const stops=[...points].sort((a,b)=>a-b).map(v=>[v*100,galleryDistance(v*length,length,ramp)/l.photoTravel]);
-    const css=l.photoMetrics.map((m,i)=>{
-      const frames=stops.map(([percent,t])=>`${percent.toFixed(7)}%{transform:translate3d(0,${columnOffset(m,t).toFixed(3)}px,0)}`).join('');
-      return `@keyframes photoStrip${i}{${frames}}`;
-    }).join('\n');
-    if(photoTimelineStyle.textContent!==css)photoTimelineStyle.textContent=css;
+    style(port,'--range',l.photoLength+'px');
+    const gap=l.photoLength-l.photoTravel;
+    const useTimeline=single&&l.photoRamp>0&&supportsPhotoTimeline;
+    const key=[];
+    if(useTimeline){
+      // 单列中段完全由系统滑动。两端保留原来的平滑加减速，动画只施加在邻近的图上。
+      const points=new Set([0,1]);
+      for(let j=1;j<=12;j++){
+        const f=j/12*l.photoRamp/l.photoLength;points.add(f);points.add(1-f);
+      }
+      for(const t of [...points].sort((a,b)=>a-b)){
+        const d=l.photoLength*t,offset=d-galleryDistance(d,l.photoLength,l.photoRamp)-gap/2;
+        key.push((t*100).toFixed(7)+'%{transform:translate3d(0,'+offset.toFixed(3)+'px,0)}');
+      }
+    }
+    const css=key.length?'@keyframes photoRamp{'+key.join('')+'}':'';
+    if(stripStyle.textContent!==css)stripStyle.textContent=css;
+    l.edgeMotion=[];l.strips=[];l.lastBand=-1;
+    const extras=String(photoCount)+':'+l.photoMetrics.map(m=>Math.ceil(Math.max(0,m.y)/m.stride)).join(',');
+    if(state.extras!==extras){clearEdgeCopies();state.extras=extras;}
+    let used=0;
     photoColumns.forEach((col,i)=>{
+      const m=l.photoMetrics[i],n=m.indices.length,sign=m.down?-1:1;
+      const order=[];
+      m.indices.forEach((index,j)=>order[m.slots[j]]=index);
+      const edge=n>=3?Math.min(n-2,Math.ceil(Math.max(0,m.y)/m.stride)):0;
+      const strip={col,m,tiles:[]};
+      l.strips.push(strip);
       style(col,'transform','');
-      const a=col.style;
-      a.animationName='photoStrip'+i;a.animationDuration='auto';
-      a.animationTimingFunction='linear';a.animationFillMode='both';
-      a.animationTimeline='scroll(root block)';a.animationRange=l.photoStart+'px '+l.photoEnd+'px';
+      for(let k=-edge;k<n+edge;k++){
+        const copy=k<0||k>=n;
+        // 末张下方从封面后一张开始补边。滚动范围不增加，补图和封面都不会再次经过中线。
+        const index=order[k<0?n+k:k>=n?k-n+1:k];
+        let r=photoRecords[index];
+        if(copy){
+          r=edgeCopies[used];
+          if(!r){
+            r=createPhotoTile(index);r.item.dataset.edge='true';r.item.setAttribute('aria-hidden','true');
+            edgeCopies.push(r);col.append(r.item);
+          }
+          used++;
+        }
+        r.onStrip=true;
+        const y=m.y+sign*k*m.stride;
+        strip.tiles.push({r,y});
+        style(r.item,'top',(y+(single?gap/2:0)).toFixed(3)+'px');
+        style(r.item,'visibility','visible');style(r.item,'transform','none');style(r.item,'will-change','auto');
+        r.button.tabIndex=copy?-1:0;
+        if(!copy)r.item.removeAttribute('aria-hidden');
+        const moving=single&&(k<=edge+1||k>=n-2-edge);
+        if(moving&&useTimeline){
+          const a=r.item.style;
+          a.animationDuration='auto';a.animationTimingFunction='linear';a.animationFillMode='both';
+          a.animationTimeline='scroll(nearest block)';
+          style(r.item,'animation-name','photoRamp');
+        }else{
+          style(r.item,'animation-name','');
+          if(moving)l.edgeMotion.push(r);
+        }
+      }
     });
+    l.galleryReady=true;
+    const distance=clamp(state.sy-l.photoStart,0,l.photoLength);
+    if(Math.abs(port.scrollTop-distance)>.5)port.scrollTop=distance;
+    drawStrips(distance);
+  }
+  function drawStrips(distance){
+    const l=state.layout;
+    if(!l.galleryReady)return;
+    const travel=galleryDistance(distance,l.photoLength,l.photoRamp);
+    if(state.nativePhotoFlow){
+      const offset=(distance-travel-(l.photoLength-l.photoTravel)/2).toFixed(3);
+      if(offset!==l.lastOffset){
+        for(const r of l.edgeMotion)style(r.item,'transform','translate3d(0,'+offset+'px,0)');
+        l.lastOffset=offset;
+      }
+    }else{
+      for(const {col,m} of l.strips){
+        const dy=(m.down?1:-1)*travel*m.travel/l.photoTravel;
+        style(col,'transform','translate3d(0,'+dy.toFixed(3)+'px,0)');
+      }
+    }
+    // 只在跨过一小段距离后检查预加载。照片始终留在原处，不在滚动途中重排。
+    const h=state.height,band=Math.floor(travel/(h*.3));
+    if(l.lastBand===band)return;
+    l.lastBand=band;
+    for(const {m,tiles} of l.strips){
+      const shift=(m.down?1:-1)*travel*m.travel/l.photoTravel;
+      for(const tile of tiles){
+        const y=tile.y+shift,r=tile.r;
+        if(!r.ready&&!r.loading&&y<h*2.2&&y+m.height>-h*1.2)preparePhoto(r,y<h&&y+m.height>0);
+      }
+    }
   }
   function renderPhotoTiles(motion,handoff){
     const metrics=state.layout.photoMetrics;
     // 封面缩放和对接时，照片队列静止，无需每帧重算每张图的坐标与可见性。
     if(photoTileFrame?.metrics===metrics&&photoTileFrame.motion===motion&&photoTileFrame.handoff===handoff)return;
     photoTileFrame={metrics,motion,handoff};
-    const grouped=state.nativeScroll&&photoCount===3;
     photoColumns.forEach((col,i)=>{
-      const m=metrics[i],offset=grouped?columnOffset(m,motion):0;
-      const shift=state.photoTimeline?offset:offset%(m.stride*3);
-      if(grouped&&!state.photoTimeline)style(col,'transform',`translate3d(0,${shift.toFixed(3)}px,0)`);
+      const m=metrics[i];
       m.indices.forEach((index,j)=>{
         const record=photoRecords[index],y=photoY(m,j,motion);
         const visible=y<state.height&&y+m.height+36>0,near=y<state.height*1.6&&y+m.height>-state.height*.6;
         if(near)preparePhoto(record,visible);
-        if(near||record.near)style(record.item,'transform',`translate3d(0,${(y-shift).toFixed(3)}px,0)`);
-        if(record.near!==near||record.grouped!==grouped){
-          record.near=near;record.grouped=grouped;
-          style(record.item,'visibility',near?'visible':'hidden');
-          style(record.item,'will-change',near&&!grouped?'transform':'auto');
+        if(near||record.near)style(record.item,'transform',`translate3d(0,${y.toFixed(3)}px,0)`);
+        if(record.near!==near){
+          record.near=near;style(record.item,'visibility',near?'visible':'hidden');
+          style(record.item,'will-change',near?'transform':'auto');
         }
         const tab=visible&&handoff&&record.ready?0:-1;
         if(record.button.tabIndex!==tab)record.button.tabIndex=tab;
@@ -3754,8 +3829,17 @@ THREE.OBJLoader = ( function () {
     style(dom.experience,'transform',state.reduced?'none':`translate3d(0,${archCover*h*.20}px,0) scale(${1-archCover*.02})`);
     renderArchitecture();renderPhotography();
     const photoLag=boundaryLag(sy-l.photoRawTop+h),contactLag=boundaryLag(sy-l.contactRawTop+h);
-    style(dom.photography,'transform',state.nativeScroll?'none':`translate3d(0,${photoLag}px,0)`);
-    style(dom.contact,'transform',state.nativeScroll?'none':`translate3d(0,${contactLag}px,0)`);
+    if(state.nativeScroll){
+      const photoY=clamp(l.photoTop-sy,0,h),contactY=Math.min(h,l.contactTop-sy);
+      style(dom.photography,'transform','translate3d(0,'+photoY.toFixed(3)+'px,0)');
+      style(dom.contact,'transform','translate3d(0,'+contactY.toFixed(3)+'px,0)');
+      style(dom.photography,'visibility',sy<l.photoTop-h*1.12?'hidden':'visible');
+      style(dom.contact,'visibility',sy<l.photoStart?'hidden':'visible');
+    }else{
+      style(dom.photography,'visibility','');style(dom.contact,'visibility','');
+      style(dom.photography,'transform',`translate3d(0,${photoLag}px,0)`);
+      style(dom.contact,'transform',`translate3d(0,${contactLag}px,0)`);
+    }
     const clarity=smooth(l.contactRawTop-h*.7,Math.max(l.contactTop+h*.25,maxScroll()),sy);
     style(dom.contactScene,'--contact-blur',lerp(3.2,.9,clarity).toFixed(2)+'px');
   }
@@ -3764,9 +3848,9 @@ THREE.OBJLoader = ( function () {
     const entrance=clamp((sy-l.photoTop+h)/h);
     style(dom.logo,'opacity',String(clamp(1-smooth(.18,.9,entrance)+smooth(l.contactTop-h,l.contactTop-h*.12,sy))));
     const coveredByContact=state.nativeScroll&&sy>=l.contactRawTop;
-    style(dom.photoStage,'opacity',coveredByContact?'0':'');
+    // Contact 完全覆盖时保留下层画廊，反向拖动的第一帧即可露出末张照片。
     if(dom.photoStage.inert!==coveredByContact)dom.photoStage.inert=coveredByContact;
-    const preparing=state.nativeScroll&&sy>=l.photoTop-h*.28&&sy<l.photoStart+h*.08;
+    const preparing=state.nativeScroll&&sy>=l.photoTop-h*.28&&sy<l.photoStart;
     if(state.photoPreparing!==preparing){
       dom.photoStage.classList.toggle('is-revealing',preparing);state.photoPreparing=preparing;
     }
@@ -3777,10 +3861,9 @@ THREE.OBJLoader = ( function () {
     const handoff=reveal>=1&&heroTileReady();
     const motion=galleryDistance(sy-l.photoStart,l.photoLength,l.photoRamp)/l.photoTravel;
     const leaving=smooth(l.contactTop-h,l.contactTop,sy);
-    const nativeAlpha=renderNativePhotoFlow(sy-l.photoStart,handoff);
-    // The original animated column only draws the cover handoffs on phones.
-    if(!state.nativePhotoFlow||nativeAlpha<1)renderPhotoTiles(motion,handoff&&nativeAlpha<.5);
-    const splitFilters=state.nativePhotoFlow,fullCover=splitFilters&&!preparing&&reveal===0&&!!l.photoFocus;
+    if(state.nativeScroll)drawStrips(clamp(sy-l.photoStart,0,l.photoLength));
+    else renderPhotoTiles(motion,handoff);
+    const splitFilters=state.nativeScroll,fullCover=splitFilters&&!preparing&&reveal===0&&!!l.photoFocus;
     style(dom.photoGallery,'opacity',fullCover?'0':'');
     style(dom.photoTitle,'opacity',fullCover?'0':'');
     // The cover is opaque at full size. Once it opens, filter the column and edge labels
@@ -3797,7 +3880,8 @@ THREE.OBJLoader = ( function () {
     style(dom.photoTitleBottom,'transform',`translate3d(0,${-(1-dock)*5.5}vw,0)`);
     const phraseOut=smooth(.26,.73,reveal);
     style(dom.photoPhrase,'opacity',String(smooth(.12,.92,entrance)*(1-phraseOut)));
-    const coverOpacity=l.photoFocus?(handoff?1-smooth(0,Math.min(80,h*.12),sy-l.photoStart):1):0;
+    // 接缝处封面与缩略图完全重合。触屏一旦落定就只显示原位照片，不再交替两套图层。
+    const coverOpacity=l.photoFocus?(handoff?(state.nativeScroll?0:1-smooth(0,Math.min(80,h*.12),sy-l.photoStart)):1):0;
     if(coverOpacity>0){
     const m=l.photoFocus,focusY=photoY(m,m.focusAt,motion);
     const x=lerp(0,m.x,dock),y=lerp(0,focusY,dock),cw=lerp(w,m.width,dock),ch=lerp(h,m.height,dock);
@@ -3822,9 +3906,41 @@ THREE.OBJLoader = ( function () {
     }
     style(dom.photoCover,'opacity',String(coverOpacity));
     style(dom.photoDimmer,'opacity',String(leaving*.16));
-    style(dom.photoGallery,'pointer-events',handoff&&(!state.nativePhotoFlow||nativeAlpha<.5)?'auto':'none');
+    style(dom.photoGallery,'pointer-events',(state.nativeScroll?inGallery(sy):handoff)?'auto':'none');
   }
 
+  function fitTouchCurtain(width,height){
+    const t=touchType;
+    if(!t)return;
+    const active=state.nativeScroll&&width>600&&typeof Path2D==='function'&&typeof Path2D.prototype.addPath==='function';
+    if(active&&!t.screen){
+      const screen=document.createElement('canvas');
+      screen.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none';
+      t.screen=screen;t.ctx=screen.getContext('2d');t.shape=new Path2D(t.path);
+      typeTransition.insertBefore(screen,t.word);
+    }
+    t.bounded=active&&!!t.ctx;
+    if(!t.screen)return;
+    t.screen.hidden=!t.bounded;
+    if(!t.bounded)return;
+    const px=devicePixelRatio||1,w=Math.round(width*px),h=Math.round(height*px);
+    if(t.screen.width!==w||t.screen.height!==h){
+      t.screen.width=w;t.screen.height=h;
+    }
+    t.ctx.setTransform(w/width,0,0,h/height,0,0);
+  }
+  function drawTouchCurtain(x,y,scale,opacity){
+    const {screen,ctx,shape}=touchType;
+    if(opacity>0){
+      // 沿用同一份字形、偶奇裁切和缩放曲线。每帧只在可见视口内绘制，避免生成放大数百倍的遮罩层。
+      const path=new Path2D();
+      path.rect(0,0,state.width,state.height);
+      path.addPath(shape,new DOMMatrix([scale,0,0,scale,x,y]));
+      ctx.clearRect(0,0,state.width,state.height);
+      ctx.fill(path,'evenodd');
+    }
+    style(screen,'opacity',String(opacity));
+  }
   function measureType(){
     const width=state.width,height=state.height;
     typeArt.setAttribute('viewBox',`0 0 ${width} ${height}`);
@@ -3858,6 +3974,8 @@ THREE.OBJLoader = ( function () {
       typeTransition.classList.add('is-type-composited');
       touchType={aperture,word,wordX,wordY,path:$('typeTitle').getAttribute('d')};
     }
+    fitTouchCurtain(width,height);
+    if(touchType.bounded){style(touchType.aperture,'display','none');return;}
     // In glyph coordinates these bounds cover the viewport in the aperture and dock positions.
     // The even-odd path cuts the same shapes out of the curtain without a luminance mask surface.
     const left=Math.min(-startX/base,-dockX/dockScale,anchorX)-2;
@@ -3878,9 +3996,12 @@ THREE.OBJLoader = ( function () {
     const transform=`matrix(${scale} 0 0 ${scale} ${x} ${y})`;
     const solidOpacity=smooth(.7,.87,intro),curtainOpacity=1-smooth(.84,1,intro);
     if(touchType){
-      if(curtainOpacity>0)attribute(touchType.aperture,'transform',transform);
-      style(touchType.aperture,'display',curtainOpacity>0?'':'none');
-      style(touchType.aperture,'opacity',String(curtainOpacity));
+      if(touchType.bounded)drawTouchCurtain(x,y,scale,curtainOpacity);
+      else{
+        if(curtainOpacity>0)attribute(touchType.aperture,'transform',transform);
+        style(touchType.aperture,'display',curtainOpacity>0?'':'none');
+        style(touchType.aperture,'opacity',String(curtainOpacity));
+      }
       if(solidOpacity>0){
         const dx=x+touchType.wordX*scale,dy=y+touchType.wordY*scale;
         style(touchType.word,'transform',`translate3d(${dx}px,${dy}px,0) scale(${scale})`);
@@ -3927,13 +4048,17 @@ THREE.OBJLoader = ( function () {
         state.copiesMounted=true;state.activeCopyIndex=undefined;
       }
       if(state.activeCopyIndex!==index){
-        slides.forEach((slide,i)=>attribute(slide.copy,'aria-hidden',String(i!==index)));
+        slides.forEach((slide,i)=>{
+          const hidden=i!==index;
+          if(hidden&&!slide.copy.hidden)slide.copy.getAnimations({subtree:true}).forEach(a=>a.cancel());
+          slide.copy.hidden=hidden;attribute(slide.copy,'aria-hidden',String(hidden));
+        });
         state.activeCopyIndex=index;
       }
       return;
     }
     if(state.copiesMounted){
-      slides.forEach(slide=>{slide.copy.removeAttribute('aria-hidden');slide.el.append(slide.copy);});
+      slides.forEach(slide=>{slide.copy.hidden=false;slide.copy.removeAttribute('aria-hidden');slide.el.append(slide.copy);});
       state.copiesMounted=false;state.activeCopyIndex=undefined;
     }
     if(state.activeCopyIndex===index)return;
@@ -4000,9 +4125,8 @@ THREE.OBJLoader = ( function () {
   function renderArchitecture(now=performance.now()){
     const {sy,layout:l,width:w,height:h}=state;
 
-    if(state.nativeScroll&&!onDeck(sy))state.deckIndex=touchCardIndex(sy);
     updateTouchZone(sy);
-    const onScreen=sy>=l.archTop-h*1.1&&sy<=l.photoTop+h*.1;
+    const onScreen=sy>=l.archTop-h*(state.nativeScroll?1.35:1.1)&&sy<=l.photoTop+h*.1;
     if(state.nativeScroll&&sy>=l.photoTop&&onScreen&&state.archCovered===l)return;
     state.archCovered=state.nativeScroll&&sy>=l.photoTop&&onScreen?l:null;
     style(archStage,'visibility',onScreen?'visible':'hidden');
@@ -4047,7 +4171,7 @@ THREE.OBJLoader = ( function () {
       if(state.nativeScroll)style(slide.wrap,'transform',touchCardTransform([x,y,angle]));
       else style(slide.wrap,'transform','translate3d('+(x+tx*15)+'px,'+(y+ty*15)+'px,0) rotateZ('+angle+'deg) rotateX('+(-ty*8)+'deg) rotateY('+(tx*9)+'deg)');
       const copyOpacity=delta===0&&!slide.duplicate?reveal:0;
-      style(slide.copy,'opacity',String(copyOpacity));style(slide.side,'opacity',String(copyOpacity));
+      style(slide.copy,'opacity',String(state.nativeScroll&&!slide.duplicate?reveal:copyOpacity));style(slide.side,'opacity',String(copyOpacity));
       style(slide.copy,'transform','translate3d('+(-tx*18)+'px,'+((1-reveal)*35-ty*18)+'px,0)');
       if(slide.isCurrent!==active){slide.isCurrent=active;slide.el.classList.toggle('is-current',active);slide.button.tabIndex=active?0:-1;}
       attribute(slide.el,'aria-hidden',String(!active));
@@ -4128,12 +4252,13 @@ THREE.OBJLoader = ( function () {
   }
   function updateCity(now,dt){
     const c=state.city;if(!c||c.lost)return false;
-    const contact=state.sy>state.layout.contactRawTop-state.height-80;
+    const contact=state.nativeScroll?state.sy>=state.layout.photoTop:state.sy>state.layout.contactRawTop-state.height-80;
     const host=contact?'contact':'city';
     if(c.host!==host){
       // 场景在屏外时移交同一张 GPU 画布，免去 WebGL→2D 的逐帧像素回读。
       (contact?dom.contactScene:dom.cityScene).prepend(c.renderer.domElement);
       c.host=host;resizeCity();c.forceRender=true;
+      if(state.nativeScroll&&contact&&state.sy<=state.layout.photoEnd){c.x=3;c.y=25;c.z=73;}
     }
     if(c.waveStart===null&&state.revealing)c.waveStart=now;
     if(c.waveStart!==null&&!c.waveDone){
@@ -4359,6 +4484,11 @@ THREE.OBJLoader = ( function () {
     // 入场前先清空标题：加载完成时 CUNYU YUAN 只能随打字乱码动画逐字出现，
     // 否则帘子揭开的一瞬间会先闪现完整标题、再回到乱码重播。
     if(!state.reduced)$('heroLetters').textContent='';
+    // WebKit 会在第一次显示异步图片时先合成一帧空背景。转场和卡片沿用启动时
+    // 的预解码，首次绘制时让标题、背景一起出现。画廊其余图片继续按需异步加载。
+    if(webkit&&state.nativeScroll){
+      for(const img of [$('archBand'),coverImage,...slides.map(s=>s.img)])if(img)img.decoding='sync';
+    }
     initBoundarySlides();prepareSlideLetters();buildPhotoColumns();refreshPublications();initAccordions();initMusic();updateBeijingTime();
     setInterval(updateBeijingTime,15000);
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
@@ -4390,17 +4520,17 @@ THREE.OBJLoader = ( function () {
   addEventListener('scroll',()=>{
     if(state.modal||state.restoring)return;
     if(preserveRotation())return;
-    if(state.pinnedY!=null)return;
-    let next=clamp(scrollY,0,maxScroll());
-    if(state.nativeScroll&&nativeBounds&&!state.scrollAnimation){
-      // 即便系统取消了触摸事件，惯性也不能把画面带到本手势边界以外。
-      const stop=clamp(next,nativeBounds.low,nativeBounds.high);
-      if(Math.abs(next-stop)>TOUCH_SLOP){
-        window.scrollTo(0,stop);next=stop;
-      }
-      releaseAfterMomentum();
+    if(state.nativeScroll){
+      if(state.scrollAnimation||input.touch?.local)return;
+      const top=state.layout.archTop;
+      // 浏览器工具栏和尾部惯性只能改变正文位置，不能改写已经进入的场景。
+      if(state.sy>=top&&scrollY>=top-TOUCH_SLOP)return;
+      if(state.sy>top)return;
+      const y=scrollY>=top-TOUCH_SLOP?top:Math.max(0,scrollY);
+      if(y===state.sy)return;
+      state.currentScroll=state.targetScroll=state.sy=y;state.dirty=true;wake();return;
     }
-    if(state.nativeScroll&&Math.abs(next-state.sy)<.01)return;
+    let next=clamp(scrollY,0,maxScroll());
     if(Math.abs(next-state.sy)>.5)state.nativeDirection=Math.sign(next-state.sy);
     state.sy=next;
     if(state.nativeScroll||Math.abs(scrollY-state.writtenScroll)>1){state.currentScroll=state.sy;state.landing=null;}
@@ -4425,7 +4555,9 @@ THREE.OBJLoader = ( function () {
   window.visualViewport?.addEventListener('resize',()=>{
     if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
     if(preserveRotation())return;
-    syncNativeScrollLimit();if(state.pinnedY==null)state.sy=clamp(scrollY,0,maxScroll());state.dirty=true;wake();
+    syncNativeScrollLimit();
+    if(state.sy>maxScroll())state.sy=maxScroll();
+    state.dirty=true;wake();
   },{passive:true});
 
   addEventListener('keydown',event=>{
@@ -4447,7 +4579,7 @@ THREE.OBJLoader = ( function () {
     if(document.hidden){finishTouch(true);cancelScroll();edge.pull=0;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;}else{state.lastTime=0;state.dirty=true;updateBeijingTime();wake();}
   });
   fineQuery.addEventListener('change',()=>{document.documentElement.classList.toggle('touch-layout',!fineQuery.matches);});
-  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=scrollY;state.currentScroll=scrollY;measure();});
+  reduceQuery.addEventListener('change',()=>{state.reduced=reduceQuery.matches;syncHeroGlitch();cancelScroll();state.targetScroll=pageY();state.currentScroll=pageY();measure();});
   document.querySelector('.site-logo').addEventListener('click',event=>{
     event.currentTarget.querySelector('img').animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:230,easing:MOTION.out});
   });
