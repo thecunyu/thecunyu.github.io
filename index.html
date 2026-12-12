@@ -85,11 +85,12 @@ layout: null
             "highlight": false
       },
       {
-            "title": "Why market is appealing? Insights from Natural Language Processing and Deep Learning.",
+            "title": "What makes markets appealing? Insights from natural language processing and deep learning.",
             "venue": "URBAN DESIGN International",
             "role": "Other author",
-            "status": "In press",
-            "link": "",
+            "status": "Published",
+            "link": "https://doi.org/10.1057/s41289-026-00359-x",
+            "year": "2026",
             "highlight": false
       }
 ]
@@ -401,7 +402,8 @@ html.native-scroll .slide__image { backface-visibility:visible; -webkit-backface
 html.native-scroll .slide__copy { will-change:auto; }
 
 /* 开场循环与真实 SVG 遮帘。 */
-/* 每条边长 56px。移动整段预绘制的虚线，四个拐角始终衔接，首尾速度一致。 */
+/* 四条边按顺时针排列。每拍前进一条边（56px），四拍一圈。
+   28px 的线段到角上时两侧各 14px，速度平滑降到零后再起步。 */
 .loader__mark { position:relative; contain:paint; transform:translateZ(0); }
 .loader__mark>span { position:absolute; left:3.5px; top:2px; width:57px; height:4px; overflow:hidden; transform-origin:0 50%; }
 .loader__mark>span:nth-child(2) { left:60px; top:1.5px; transform:rotate(90deg); }
@@ -409,12 +411,12 @@ html.native-scroll .slide__copy { will-change:auto; }
 .loader__mark>span:nth-child(4) { left:4px; top:58.5px; transform:rotate(270deg); }
 .loader__corners {
   display:block; width:168px; height:4px; max-width:none; stroke-dasharray:28 28;
-  transform:translate3d(-61.5px,0,0); will-change:transform;
-  animation:loaderFlow 1.4s cubic-bezier(.36,.24,.64,.76) infinite;
+  transform:translate3d(-69.5px,0,0); will-change:transform;
+  animation:loaderFlow .8s cubic-bezier(.44,0,.56,1) infinite;
 }
 @keyframes loaderFlow {
-  from { transform:translate3d(-61.5px,0,0); }
-  to { transform:translate3d(-5.5px,0,0); }
+  from { transform:translate3d(-69.5px,0,0); }
+  to { transform:translate3d(-13.5px,0,0); }
 }
 .opening { display:block; z-index:199; contain:paint; }
 .opening[hidden] { display:none; }
@@ -493,6 +495,45 @@ html.native-scroll .slide__copy { will-change:auto; }
 .native-scroll .arch-copy-layer>.slide__copy { opacity:1; }
 .native-scroll .arch-copy-layer>.slide__copy[hidden] { display:none; }
 html.native-scroll main { overflow:clip; }
+/* 用原有尺寸作为上限。小屏从留白和人像高度分配空间，保留完整人像与页脚。 */
+@media (max-width:600px) {
+  .native-scroll .contact__inner {
+    --contact-gap:clamp(14px,calc(20svh - 120px),6vh);
+    display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows: max-content minmax(12px,var(--contact-gap))
+      max-content minmax(16px,34px) minmax(126px,290px)
+      minmax(20px,calc(var(--contact-gap) + 10px)) max-content
+      minmax(16px,35px) minmax(0,1fr) max-content;
+    height:100svh; min-height:min-content;
+  }
+  .native-scroll .contact__main { display:contents; }
+  .native-scroll .contact__main>div { grid-row:3; }
+  .native-scroll .contact__portrait { grid-row:5; height:100%; width:auto; max-width:100%; aspect-ratio:4/5; }
+  .native-scroll .contact__links { grid-row:7; margin-top:0; padding-bottom:0; }
+  .native-scroll .contact__inner>.footer { grid-row:10; }
+}
+/* 触屏姓名的位移在视口内一次完成，不与页面的原生滚动反向叠加。
+   与桌面一致，每滚动 100px 上移 72px，6% 至 80% 之间按原曲线渐隐。 */
+@media (prefers-reduced-motion:no-preference) {
+  .native-scroll .hero__intro {
+    position:fixed; top:calc(100svh - 13vh); bottom:auto; translate:0 -100%;
+  }
+  .native-scroll .hero__intro.is-past,.native-scroll .hero__intro.is-past #heroLetters { visibility:hidden; }
+  .native-scroll.hero-timeline:not(.has-modal) .hero__intro {
+    animation:heroTravel linear both, heroFade cubic-bezier(.33333333,0,.66666667,1) both;
+    animation-duration:auto;
+    animation-timeline:scroll(root block);
+    animation-range:0px 100lvh, 6lvh 80lvh;
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:600px) {
+  .native-scroll .hero__intro { top:83svh; }
+}
+@keyframes heroTravel {
+  from { transform:translate3d(0,0,0); }
+  to   { transform:translate3d(0,-72lvh,0); }
+}
+@keyframes heroFade { from { opacity:1; } to { opacity:0; } }
 /* 菜单保留玻璃模糊与颗粒；移除向页面延伸的压暗阴影。 */
 .menu-dialog { box-shadow:none; }
 </style>
@@ -2729,6 +2770,8 @@ THREE.OBJLoader = ( function () {
   const dom={};
   ['heroIntro','heroMeta','cityScene','cityShade','experience','photography','contact','photoStage','photoGallery','photoCover','photoWindow','photoCoverImage','photoPhrase','photoDimmer'].forEach(id=>{dom[id]=$(id);});
   dom.logo=document.querySelector('.site-logo');dom.contactScene=document.querySelector('.contact-scene');
+  dom.contactInner=dom.contact.querySelector('.contact__inner');
+  dom.storyPin=document.querySelector('.story-pin');
   dom.photoTitle=document.querySelector('.photo-title');
   dom.photoTitleTop=dom.photoTitle.firstElementChild;dom.photoTitleBottom=dom.photoTitle.lastElementChild;
   const port=$('photoPort');
@@ -2782,11 +2825,13 @@ THREE.OBJLoader = ( function () {
     state.writtenScroll=scrollY;state.sy=scrollY;state.dirty=true;
   }
   function syncNativeScrollLimit(){
-    const {contactHeight}=state.layout;
-    const viewport=window.visualViewport;
-    const visibleBottom=viewport&&Math.abs(viewport.scale-1)<=.01
+    // 部分应用内浏览器在收起地址栏时会短暂低报可见高度。
+    // 用稳定的小视口作为下限，允许短屏用户把真正超出的页脚滑进来。
+    const l=state.layout,viewport=window.visualViewport;
+    const bottom=viewport&&Math.abs(viewport.scale-1)<=.01
       ?viewport.offsetTop+viewport.height:innerHeight;
-    state.maxScroll=state.layout.contactTop+Math.max(0,contactHeight-visibleBottom);
+    const visible=clamp(bottom,l.smallHeight,state.height);
+    state.maxScroll=l.contactTop+Math.max(0,l.contentHeight-visible);
   }
   function measure(){
     if(state.modal)return;
@@ -2856,6 +2901,11 @@ THREE.OBJLoader = ( function () {
     renderSlides.forEach(slide=>{slide.wrap.style.left=l.slideX+'px';slide.wrap.style.top=l.slideY+'px';slide.wrap.style.width=slideW+'px';slide.wrap.style.height=slideH+'px';slide.copy.style.top=mobile?l.slideY+slideH-30+'px':'';});
     dom.photoCoverImage.style.width=coverWidth+'px';dom.photoCoverImage.style.height=coverWidth/coverRatio+'px';
     if(state.nativeScroll){
+      l.smallHeight=dom.storyPin.clientHeight;
+      // 较老的 WebKit 在小屏上可能只返回网格框的高度，需同时检查实际页脚底边。
+      const footer=dom.contactInner.querySelector('.footer');
+      const bottomPad=parseFloat(getComputedStyle(dom.contactInner).paddingBottom)||0;
+      l.contentHeight=Math.max(dom.contactInner.offsetHeight,footer.offsetTop+footer.offsetHeight+bottomPad);
       syncNativeScrollLimit();
       if(old.archTop&&old.touchLayout&&!state.switchingInput){
         const y=resizing?(old.beforeResize??previousY):previousY;
@@ -3417,6 +3467,8 @@ THREE.OBJLoader = ( function () {
     cancelScroll();state.scrollDone=null;state.modalScroll=null;state.modal=id;
     state.lockedY=state.sy=pageY();
     lockedDialogs.set(id,trigger||document.activeElement);
+    // 菜单锁住页面会让根滚动时间轴重置，先保留当前帧。
+    if(state.nativeScroll&&heroTimeline)setHeroPose(state.sy,state.height);
     const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
@@ -3814,12 +3866,24 @@ THREE.OBJLoader = ( function () {
   }
 
 
+  // 部分 WebKit 在固定定位元素上报告了滚动进度，却没有把对应帧合成到画面。
+  const heroTimeline=!webkit&&CSS.supports('animation-timeline','scroll(root block)')&&
+    CSS.supports('animation-range','0px 100lvh, 6lvh 80lvh')&&CSS.supports('animation-duration','auto');
+  document.documentElement.classList.toggle('hero-timeline',heroTimeline);
+  function setHeroPose(sy,h){
+    const progress=clamp(sy/h);
+    style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,progress)));
+    const offset=Math.min(sy,h)*(state.nativeScroll ? -.72 : .28);
+    style(dom.heroIntro,'transform',state.reduced?'none':'translate3d(0,'+offset+'px,0)');
+  }
   function renderScroll(){
     if(!state.layout.archTop)return;
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
-    const heroP=clamp(sy/h),blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
-    style(dom.heroIntro,'opacity',String(1-smooth(.06,.8,heroP)));
-    style(dom.heroIntro,'transform',state.reduced?'none':`translate3d(0,${Math.min(sy,h)*.28}px,0)`);
+    const blurP=smooth(h*.12,l.researchBottom-h*.55,sy);
+    const past=state.nativeScroll&&sy>=h;
+    if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
+    // 支持滚动时间轴时交给浏览器合成，旧 WebView 用同样的单向位移和渐隐曲线。
+    if(!state.nativeScroll||!heroTimeline||state.reduced)setHeroPose(sy,h);
     style(dom.heroMeta,'opacity',String(1-smooth(0,h*.43,sy)));
     const archCover=smooth(l.archTop-h,l.archTop,sy);
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
@@ -3830,12 +3894,16 @@ THREE.OBJLoader = ( function () {
     renderArchitecture();renderPhotography();
     const photoLag=boundaryLag(sy-l.photoRawTop+h),contactLag=boundaryLag(sy-l.contactRawTop+h);
     if(state.nativeScroll){
-      const photoY=clamp(l.photoTop-sy,0,h),contactY=Math.min(h,l.contactTop-sy);
+      // Contact 到顶后，背景始终覆盖画廊。需要继续看页脚时，只有内容向上移动。
+      const photoY=clamp(l.photoTop-sy,0,h),contactY=clamp(l.contactTop-sy,0,h);
+      const overflow=clamp(sy-l.contactTop,0,maxScroll()-l.contactTop);
+      style(dom.contactInner,'transform',overflow?'translate3d(0,'+(-overflow).toFixed(3)+'px,0)':'');
       style(dom.photography,'transform','translate3d(0,'+photoY.toFixed(3)+'px,0)');
       style(dom.contact,'transform','translate3d(0,'+contactY.toFixed(3)+'px,0)');
       style(dom.photography,'visibility',sy<l.photoTop-h*1.12?'hidden':'visible');
       style(dom.contact,'visibility',sy<l.photoStart?'hidden':'visible');
     }else{
+      style(dom.contactInner,'transform','');
       style(dom.photography,'visibility','');style(dom.contact,'visibility','');
       style(dom.photography,'transform',`translate3d(0,${photoLag}px,0)`);
       style(dom.contact,'transform',`translate3d(0,${contactLag}px,0)`);
@@ -4368,7 +4436,7 @@ THREE.OBJLoader = ( function () {
     heroGlitch.pending.forEach(clearTimeout);heroGlitch.pending.clear();
     [...heroGlitch.active].forEach(restoreGlyph);
   }
-  function canGlitch(){return state.ready&&!state.reduced&&!state.modal&&!document.hidden&&state.sy<state.height*.25;}
+  function canGlitch(){return state.ready&&!state.reduced&&!state.modal&&!document.hidden&&state.sy<state.height*(state.nativeScroll ? .06 : .25);}
   function syncHeroGlitch(){
     if(!canGlitch()){stopHeroGlitch();return;}
     if(heroGlitch.hovering||!heroGlitch.glyphs.length||heroGlitch.timer||heroGlitch.pending.size)return;
@@ -4507,7 +4575,10 @@ THREE.OBJLoader = ( function () {
     const initialImages=[...slides.map(slide=>slide.img),$('archBand'),dom.logo.querySelector('img')];
     if(heroSource)initialImages.push(coverImage);
     const images=Promise.all(initialImages.filter(Boolean).map(img=>img.decode().catch(()=>{}))).then(()=>{completed++;});
-    const delay=new Promise(resolve=>setTimeout(resolve,state.reduced?0:1020)).then(()=>{completed++;});
+    // 四个拐角都走到再淡出，图片与字体加载时已经走过的时间计入这一圈。
+    const flow=document.querySelector('.loader__corners').getAnimations()[0];
+    const remaining=flow?Math.max(0,4*flow.effect.getTiming().duration-(flow.currentTime||0)):0;
+    const delay=new Promise(resolve=>setTimeout(resolve,state.reduced?0:remaining)).then(()=>{completed++;});
     measure();
     // 先提交方块首帧。着色器编译与图片加载并行，方块在淡出过程中保持流转。
     const city=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))).then(()=>{
@@ -4528,6 +4599,8 @@ THREE.OBJLoader = ( function () {
       if(state.sy>top)return;
       const y=scrollY>=top-TOUCH_SLOP?top:Math.max(0,scrollY);
       if(y===state.sy)return;
+      // 在浏览器通知滚动时就提交姓名位置，不必等待三维场景的下一次绘制。
+      if(!heroTimeline&&!state.reduced&&(y<=state.height||state.sy<=state.height))setHeroPose(y,state.height);
       state.currentScroll=state.targetScroll=state.sy=y;state.dirty=true;wake();return;
     }
     let next=clamp(scrollY,0,maxScroll());
