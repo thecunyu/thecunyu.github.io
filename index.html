@@ -450,6 +450,21 @@ html.native-scroll .slide__copy { will-change:auto; }
 .menu-dialog { backdrop-filter:blur(0px) saturate(.8); -webkit-backdrop-filter:blur(0px) saturate(.8); }
 .menu-dialog[data-phase="opening"],.menu-dialog[data-phase="closing"] { will-change:transform,clip-path,backdrop-filter; }
 
+/* Safari 可能把视口上方的内容显示在状态栏下。 */
+@media (pointer:coarse) {
+  /* 跳转链接只在聚焦时绘制，键盘仍可访问。 */
+  .skip-link { transform:none; top:calc(20px + env(safe-area-inset-top,0px)); }
+  .skip-link:not(:focus) { clip-path:inset(50%); pointer-events:none; }
+  /* 把页面底色向上延伸，盖住已滚出视口的正文，不占用可见区域。 */
+  html.native-scroll::before {
+    content:""; position:fixed; inset:0 0 auto; z-index:80; pointer-events:none;
+    height:max(6rem,env(safe-area-inset-top,0px)); transform:translateY(-100%);
+    background-color:inherit;
+  }
+  /* 全屏作品接管后隐藏上一节，保留它的高度和返回时的滚动位置。 */
+  .native-scroll.is-presenting .experience-wrap { visibility:hidden; }
+}
+
 /* 触屏正文的物理终点就是第一幅全屏。后续各幕在同一个视口内转场。
    浏览器工具栏改变高度时，外框吸收多出的高度，内部场景的坐标保持稳定。 */
 .story,.story-pin,.story-screen,.photo-port { display:contents; }
