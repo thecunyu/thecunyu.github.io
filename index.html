@@ -9,6 +9,8 @@ layout: null
 
   <!-- ==================== 日常修改配置区 ====================
        图片和音乐文件放在与本文件相邻的「图片」文件夹内。
+       News：在下方 news 数组复制一整篇，按顺序显示。两篇起自动显示页码并支持左右滑动。
+       换图：覆盖「图片/news-1-cover.jpg」或「图片/news-1-fig1c.jpg」等同名文件。
        论文：复制 publications 内的一整段 { ... } 即可新增；顺序就是显示顺序。
        highlight: true 表示高亮，false 表示普通；无论文链接时填写 ""。
        摄影封面：直接替换「图片/photo-cover.jpg」，全屏和缩小后的照片会一起更换。
@@ -38,6 +40,99 @@ layout: null
       fadeSeconds: 2.5       // 每轮音乐开头与结尾的非线性淡入淡出
     },
     transitionResistance: 100, // 交接处阻力区间，单位像素，建议 80～120
+    // 复制下面整个对象即可新增一篇。两篇起自动启用横向切换。
+    // cover 同时用于卡片和正文。黑底点云用 "ink"，普通照片用 "photo"。
+    // 第一节是导语，后续每节可配一张 figure、一组 panels 或一组 maps。原色图设 original: true。
+    news: [
+      {
+        journal: "Nature Cities",
+        date: "2026-09-09",
+        title: "Place-based sentiment and depression risk",
+        cover: "news-1-cover.jpg",
+        coverStyle: "ink",
+        coverAlt: "Teal and amber clusters of social media posts labelled by topic and place type.",
+        sections: [
+          {
+            paragraphs: [
+              "Urban health research often focuses on the physical features of a neighbourhood. We asked how the feelings people express about urban places relate to depression risk.",
+              "We analysed 551,311 posts about the built environment from the Sina Weibo Depression Dataset. The dataset identifies users at higher risk of depression from their posting histories. We compared their descriptions of 88 types of urban places, or points of interest (POIs), with those of a comparison group."
+            ]
+          },
+          {
+            heading: "Differences in emotional expression",
+            paragraphs: [
+              "The higher-risk group discussed a broader range of places. On average, it took 24.5 POI types to account for half of the posts in this group, compared with 18.5 in the comparison group.",
+              "In the higher-risk group, 52% of posts were strongly negative, compared with 27% in the comparison group. Even in strongly positive posts, the higher-risk group discussed a wider range of places.",
+              "We also measured how much people agreed about each type of place. As average sentiment became more positive, responses became more consistent in the comparison group and more varied in the higher-risk group."
+            ],
+            panels: [
+              ["Fig. 1a–b", "news-1-fig1ab.jpg", "The higher-risk group discussed a wider range of places and wrote a larger share of strongly negative posts."],
+              ["Fig. 1c", "news-1-fig1c.jpg", "Average sentiment and sentiment entropy were positively correlated in the higher-risk group and negatively correlated in the comparison group."]
+            ],
+            label: "Fig. 1",
+            caption: "In panel c, points farther right indicate more variation in sentiment about the same type of place."
+          },
+          {
+            heading: "How risk varies by place type",
+            paragraphs: [
+              "We developed an index, LooM, to measure sentiment toward each of the 88 POI types. Our model, LooMen, combined these scores with the text of each post. We measured how much each score contributed to the model’s estimate of depression risk.",
+              "More positive sentiment about dining, leisure and healthcare generally corresponded to lower risk estimates. For residential, work and cultural settings, we found the reverse.",
+              "The curves in Fig. 2c show how these relationships varied. For some place types, both extremes of sentiment shifted the estimate in the same direction. For others, only one extreme mattered, or the two extremes had opposite effects.",
+              "In a closer reading of selected positive posts, we found that the higher-risk group often described an idealised experience they hoped to have. The comparison group tended to describe everyday activities."
+            ],
+            figure: "news-1-fig2c.jpg",
+            label: "Fig. 2c",
+            alt: "Six panels show U-shaped, J-shaped and S-shaped relationships and their inverses. The horizontal axis measures sentiment and the vertical axis shows its contribution to estimated depression risk.",
+            caption: "The rows show U-, J- and S-shaped curves and their inverses. Red and blue indicate negative and positive sentiment, respectively."
+          },
+          {
+            heading: "Patterns across place types",
+            paragraphs: [
+              "We grouped posts according to how the 88 sentiment scores contributed to estimated risk. We identified 34 recurring patterns. The eight largest clusters accounted for 73.9% of posts assigned to a cluster.",
+              "The contribution of a single place type depended on the wider pattern. In cluster 6, sentiment about cafés, convenience stores and hotels raised the model’s estimate. In cluster 9, sentiment about cafés, convenience stores and Chinese restaurants lowered it."
+            ],
+            figure: "news-1-fig3c.jpg",
+            label: "Fig. 3c",
+            alt: "A central scatter plot shows 34 clusters. A circular heat map shows how the contribution of each place type varies across clusters.",
+            caption: "Each ring shows one cluster’s average contributions by place type."
+          },
+          {
+            heading: "Differences across cities",
+            paragraphs: [
+              "We compared these patterns across 302 Chinese cities. In most cities, sentiment about pharmacies contributed to higher risk estimates and sentiment about cafés to lower ones. For banks and green spaces, the direction varied by city.",
+              "Cities in the same region often shared similar patterns across place types. Wuhan, Changsha, Chengdu and Chongqing formed one group. Hangzhou and Suzhou formed another in the Yangtze River Delta."
+            ],
+            maps: [
+              ["Pharmacy", "news-1-map-1.jpg"],
+              ["Supermarket", "news-1-map-2.jpg"],
+              ["Bank", "news-1-map-3.jpg"],
+              ["Green space", "news-1-map-4.jpg"],
+              ["Middle school", "news-1-map-5.jpg"],
+              ["Café", "news-1-map-6.jpg"]
+            ],
+            label: "Fig. 4a",
+            caption: "Red indicates a higher risk estimate, blue a lower one. Scales vary by map. Boundaries from Tianditu, GS(2024)0650."
+          },
+          {
+            heading: "Scaling with city population",
+            paragraphs: [
+              "How did the strength of these associations vary with city size? For each of 12 categories, we estimated the magnitude of its contribution to the model per person and multiplied it by the city’s population.",
+              "A scaling exponent of 1 means that twice the population corresponds to twice the total contribution.",
+              "The total contribution grew faster than population for education (β = 1.15), shopping (β = 1.12) and dining (β = 1.08). For public space (β ≈ 0.93), it grew more slowly."
+            ],
+            figure: "news-1-fig4d.jpg",
+            label: "Fig. 4d",
+            alt: "Scaling exponents for 12 categories of urban places. Education, shopping and dining lie above 1, while public space lies below 1.",
+            caption: "Scaling exponents for 12 POI categories across 302 cities. Horizontal bars show 95% confidence intervals."
+          }
+        ],
+        paper: {
+          title: "Depression risk associated with idealized sentiment toward urban places on social media",
+          authors: "Cunyu Yuan, Xia Zhang, Luliang Tang, Danning Xu & Hong Yang",
+          link: "https://doi.org/10.1038/s44284-026-00516-x"
+        }
+      }
+    ],
     publications: [
       {
             "title": "Depression risk associated with idealized sentiment toward urban places on social media.",
@@ -803,6 +898,379 @@ html.native-scroll main { overflow:clip; }
 
 }
 </style>
+  <style id="news-style">
+/* News 复用整站的 Archivo、文字色阶、边线与缓动。 */
+:where(.news,.news-dialog) {
+  --news-paper:#000000;
+  --news-curve:cubic-bezier(.19,1,.22,1);
+  --news-tint:#c5daf7;
+  font-family:var(--sans);
+}
+.news { padding-bottom:var(--section-gap); }
+.news-heading { position:relative; }
+.news-heading .section-title { width:fit-content; }
+.news-controls:not([hidden]) {
+  position:absolute; right:0; top:50%; transform:translateY(-50%);
+  display:flex; gap:8px; align-items:center;
+}
+#newsCount { margin-right:12px; color:var(--secondary); font-size:14px; font-variant-numeric:tabular-nums; }
+.news-controls button,.news-read {
+  border:1px solid #d0e5ee66; border-radius:50%; width:44px; height:44px; padding:0;
+  display:grid; place-items:center;
+  transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease),transform .72s var(--ease);
+}
+.news-controls button:disabled { opacity:.38; cursor:default; }
+.news-controls svg,.news-read svg,.news-bar svg {
+  fill:none; stroke:currentColor; stroke-width:1.45; width:21px; height:21px; flex:none;
+}
+.news-rail {
+  --corner:clamp(16px,1.55vw,26px);
+  overflow:hidden; overflow:clip; isolation:isolate;
+  border-radius:var(--corner);
+  box-shadow:0 2px 6px rgb(0 0 0 / .25),0 22px 48px -20px rgb(0 0 0 / .68);
+}
+.news-track {
+  --news-step:0; --news-gap:clamp(16px,2vw,36px);
+  display:grid; grid-auto-flow:column; grid-auto-columns:100%; gap:var(--news-gap);
+  transform:translate3d(calc((100% + var(--news-gap))*var(--news-step) + var(--news-pull,0px)),0,0);
+  transition:transform .76s var(--news-curve);
+}
+.news-rail.has-many { touch-action:pan-y pinch-zoom; }
+.news-rail.is-dragging .news-track { transition:none; }
+.news-rail.is-dragging .news-card { cursor:grabbing; }
+.news-card {
+  --inset:clamp(32px,5vw,90px);
+  --journal:clamp(34px,3.55vw,62px);
+  position:relative; display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  isolation:isolate; overflow:hidden; width:100%; min-width:0; text-align:left; color:#f5f5f5;
+  border-radius:var(--corner); padding:var(--inset); background:#000;
+  min-height:clamp(410px,max(38vw,min(46vw,69svh)),750px);
+}
+.news-card::after {
+  position:absolute; content:""; pointer-events:none; inset:0; border-radius:inherit;
+  border:1px solid rgb(255 255 255 / .145); transition:border-color .65s var(--ease);
+}
+.news-card:focus-visible { outline-offset:-3px; }
+/* 卡片只对照片的 alpha 通道做渐隐，文字前没有色层。 */
+.news-art {
+  position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  --fade:linear-gradient(90deg,transparent 0%,rgb(0 0 0 / .1) 32%,#000 72%);
+  -webkit-mask-image:var(--fade); mask-image:var(--fade);
+}
+.news-art.is-ink {
+  --fade:linear-gradient(90deg,transparent 22%,rgb(0 0 0 / .045) 32%,rgb(0 0 0 / .18) 39%,rgb(0 0 0 / .74) 53%,#000 68%);
+}
+.news-art img,.story-figure.is-cover .story-visual img {
+  position:absolute; inset:0; width:100%; height:100%; max-width:none;
+  object-fit:cover; object-position:center; margin:0;
+}
+.news-art img { transform-origin:66% 52%; transition:transform 1.05s var(--news-curve); }
+.news-art.is-ink img { object-position:center 57.5%; left:21%; width:78%; filter:brightness(1.9); }
+.story-figure.is-cover .story-visual { position:absolute; inset:0; overflow:hidden; isolation:isolate; }
+.story-figure.is-cover .story-visual.is-ink img { mix-blend-mode:screen; filter:brightness(1.86); }
+.story-figure.is-cover .story-visual::after { content:""; position:absolute; inset:0; pointer-events:none; }
+.news-meta {
+  display:flex; gap:clamp(12px,1.2vw,22px); align-items:center; color:var(--secondary);
+  font:400 clamp(14px,1.08vw,17px)/1.4 var(--sans); letter-spacing:-.008em;
+}
+.news-meta b { color:var(--news-tint); font-weight:500; }
+.news-meta time { display:flex; align-items:center; gap:inherit; font-variant-numeric:tabular-nums; }
+.story-titles .news-meta b+time::before { content:""; width:1px; height:.84em; background:#c7d6e255; }
+.news-title {
+  display:block; color:#f2f3f5; font:500 clamp(33px,3.93vw,70px)/1.065 var(--sans);
+  letter-spacing:-.042em; margin:clamp(20px,1.8vw,34px) 0 0 -.045em;
+  max-width:56%; text-wrap:balance; overflow-wrap:anywhere;
+}
+.news-card .news-meta { display:contents; }
+.news-card .news-meta b {
+  color:#fafafa; font:italic 500 var(--journal)/1.06 var(--sans); max-width:58%;
+  margin-left:-.043em; letter-spacing:-.044em;
+}
+.news-card .news-meta time {
+  order:-1; margin-bottom:clamp(22px,2.05vw,38px);
+  color:#b3b4b7; font-weight:400; letter-spacing:-.005em;
+}
+.news-card .news-title {
+  margin-top:clamp(10px,1vw,19px); max-width:51%;
+  font:400 calc(var(--journal)*.892)/1.115 var(--sans); color:#cccdd0;
+  letter-spacing:-.035em;
+}
+/* 进入卡片、指向箭头、按下是三个独立状态，反馈不改变点击区域。 */
+.news-read {
+  width:clamp(48px,3.8vw,62px); height:auto; aspect-ratio:1; flex:none;
+  position:relative; overflow:hidden; margin-top:clamp(34px,3.5vw,64px);
+  border-color:rgb(255 255 255 / .48); isolation:isolate;
+  transition:color .34s var(--ease),border-color .42s var(--ease),transform .46s var(--ease);
+}
+.news-read::before {
+  position:absolute; content:""; z-index:-1; inset:-1px; border-radius:inherit;
+  background:#f7f7f7; transform:scale(0); transition:transform .44s var(--ease);
+}
+.news-read svg { width:47%; height:auto; pointer-events:none; transition:transform .5s var(--ease); }
+.news-read svg+svg { position:absolute; transform:translateX(-180%); }
+@media(any-hover:hover) and (any-pointer:fine) {
+  .news-controls button:enabled:hover { color:#111; border-color:#f7f7f7; background:#f7f7f7; }
+  .news-card:hover::after { border-color:rgb(255 255 255 / .28); }
+  .news-card:hover .news-read { border-color:rgb(255 255 255 / .95); }
+  .news-card .news-read:hover { color:#080808; transform:scale(1.08); }
+  .news-card .news-read:hover::before { transform:scale(1); }
+  .news-card .news-read:hover svg:first-child { transform:translateX(180%); }
+  .news-card .news-read:hover svg+svg { transform:none; }
+}
+@media(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .news-rail:not(.is-dragging) .news-card:hover .news-art img { transform:scale(1.038); }
+  .news-card:hover .news-read:not(:hover) svg:first-child { transform:translateX(9%); }
+}
+html[data-input="keyboard"] .news-card:focus-visible .news-read,
+.news-card:is(:active,.is-pressing) .news-read { color:#050505; border-color:#fff; }
+html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
+.news-card:is(:active,.is-pressing) .news-read::before { transform:scale(1); transition-duration:.12s; }
+.news-card:active .news-read { transform:scale(.84); transition-duration:.09s; }
+@media(max-width:1000px) {
+  .news-card { --inset:4.4vw; --journal:clamp(30px,4vw,39px); min-height:clamp(355px,49vw,480px); }
+  .news-card .news-title { max-width:55%; }
+}
+@media(max-width:699px) {
+  .news-card {
+    --inset:clamp(20px,6.3vw,36px); --journal:clamp(24px,7.23vw,43px);
+    min-height:clamp(398px,124vw,616px); padding-top:max(46%,170px);
+    justify-content:flex-end;
+  }
+  .news-card .news-art { --fade:linear-gradient(0deg,transparent 28%,rgb(0 0 0 / .1) 40%,rgb(0 0 0 / .72) 54%,#000 65%); }
+  .news-art.is-ink img { left:0; width:100%; top:-12%; height:88%; object-position:50% 40%; }
+  .news-card .news-meta time { margin-bottom:17px; }
+  .news-card .news-meta b,.news-card .news-title { max-width:100%; }
+  .news-card .news-title { margin-top:8px; line-height:1.12; }
+  .news-meta { gap:11px; font-size:clamp(13px,3.42vw,16px); }
+  .news-card .news-read { width:44px; margin-top:24px; }
+  .news-controls:not([hidden]) { gap:4px; }
+  #newsCount { font-size:12px; margin-right:6px; }
+}
+@media (max-width:549px),(max-width:699px) and (min-height:610px),(max-width:699px) and (orientation:portrait) {
+  .news-card .news-meta time { order:2; margin:24px 0 0; min-height:44px; }
+  .news-card .news-read { position:absolute; margin:0; right:var(--inset); bottom:var(--inset); }
+}
+/* 阅读视图与原论文插图 */
+.news-dialog {
+  --bar:calc(68px + env(safe-area-inset-top,0px));
+  inset:0; width:100%; height:100vh; height:100dvh; max-width:none; max-height:none;
+  background:var(--news-paper); overflow:hidden; isolation:isolate;
+}
+.news-dialog[open] { display:flex; flex-direction:column; }
+.news-dialog::backdrop,.news-dialog.is-open::backdrop {
+  background:#000000b3; backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+.news-bar {
+  display:flex; position:relative; z-index:2; align-items:center; justify-content:space-between;
+  flex:0 0 var(--bar); padding:env(safe-area-inset-top,0px) max(var(--chrome-side),env(safe-area-inset-right)) 0 max(var(--chrome-side),env(safe-area-inset-left));
+  border-bottom:1px solid #bbd7e52b; font:500 15px/1.3 var(--sans); letter-spacing:-.015em;
+}
+.news-bar__brand,.news-close { display:flex; align-items:center; gap:13px; }
+.news-dialog .news-close:focus-visible { outline-offset:2px; }
+.news-close { margin-right:-5px; padding:0 5px; height:44px; transition:color .4s var(--ease); }
+.news-close svg { width:24px; height:24px; transition:transform .65s var(--news-curve); }
+.news-progress {
+  position:absolute; bottom:-1px; left:0; height:2px; width:100%; background:var(--news-tint);
+  transform:scaleX(0); transform-origin:left; pointer-events:none;
+}
+.story-scroll {
+  position:relative; flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain; outline:0; scroll-behavior:auto;
+}
+.news-feature.content-wrap {
+  --reading-inset:clamp(42px,5.65vw,155px);
+  --panel:calc(100dvh - var(--bar));
+  position:relative; width:100%; isolation:isolate;
+}
+.news-feature :is(p,h2,h3,b,time,figcaption) { user-select:text; -webkit-user-select:text; }
+.story-titles .news-title {
+  font-size:clamp(44px,4.25vw,82px); letter-spacing:-.044em; line-height:1.045;
+  max-width:100%; margin-top:clamp(22px,2vw,36px);
+}
+.story-copy {
+  font:400 clamp(17px,1.29vw,22px)/1.6 var(--sans); color:#b6c2d1;
+  letter-spacing:-.009em; text-wrap:pretty;
+}
+.story-copy p+p { margin-top:1em; }
+.story-copy.is-lead { margin-top:clamp(28px,2.5vw,48px); }
+.story-copy.is-lead p:first-child {
+  font:400 clamp(20px,1.58vw,28px)/1.42 var(--sans); letter-spacing:-.021em; color:#e8ecf1;
+}
+.story-copy h3 {
+  font:500 clamp(32px,2.85vw,56px)/1.1 var(--sans); letter-spacing:-.038em;
+  text-wrap:balance; margin:0 0 .75em -.035em; color:#f2f3f5;
+}
+.story-figure[hidden],.story-visual[hidden] { display:none; }
+.story-figure { margin:0; position:relative; align-self:start; min-width:0; }
+.story-visual { padding:0; display:block; position:relative; width:100%; }
+.story-visual img { margin:auto; width:100%; object-fit:contain; }
+.story-visual .on-paper { filter:url(#nightPaper); }
+.story-figure figcaption {
+  display:grid; align-items:start; grid-template-columns:auto minmax(0,1fr);
+  width:100%; padding-top:14px; border-top:1px solid var(--rule); column-gap:15px; color:var(--secondary);
+  font:400 clamp(14px,1vw,17px)/1.45 var(--sans); text-wrap:pretty; margin-top:clamp(14px,2.3vh,36px);
+}
+.story-figure figcaption b { font-weight:500; color:var(--news-tint); white-space:nowrap; }
+.story-figure.is-cover { overflow:hidden; }
+.story-figure.is-cover .story-visual { height:100%; background:var(--news-paper); }
+.story-figure.is-cover .story-visual.is-ink img { left:24%; width:76%; object-position:50% 58%; }
+.story-figure.is-cover .story-visual::after {
+  background:linear-gradient(90deg,var(--news-paper) 0% 24%,#000000fc 32%,#000000e6 39%,#00000094 46%,#00000000 64%);
+}
+.story-credit { border-top:1px solid var(--rule); padding:clamp(30px,3.2vw,56px) 0 calc(clamp(80px,11vh,176px) + env(safe-area-inset-bottom)); }
+.story-credit h3 { font-size:clamp(22px,1.86vw,31px); letter-spacing:-.024em; line-height:1.27; text-wrap:pretty; }
+.story-credit p { margin:16px 0 26px; color:var(--secondary); font-size:clamp(15px,1.1vw,18px); text-wrap:pretty; }
+.story-credit a { display:inline-flex; align-items:center; gap:14px; padding:8px 0; font-weight:500; color:var(--news-tint); border-bottom:1px solid; }
+.story-credit a svg { transition:transform .5s var(--ease); }
+/* 图 1a、b 和 c 保留论文的相对比例。 */
+.figure-panels {
+  display:grid; grid-template-columns:minmax(0,.613fr) minmax(0,1fr);
+  gap:clamp(12px,1.7vw,30px); align-items:center; width:100%;
+}
+.figure-panels .story-visual { min-width:0; }
+@media(min-width:1000px) and (min-height:610px) and (orientation:landscape) {
+  .panel-figure .figure-panels,.panel-figure figcaption { max-width:calc((var(--panel) - 139px)*1.67); }
+}
+@media(max-width:620px) {
+  .figure-panels { grid-template-columns:100%; justify-items:center; gap:26px; }
+  .figure-panels .story-visual:first-child { width:78%; }
+}
+/* 图 4a 按原论文的顺序展示，预览用网页文字保持地名类别清晰。 */
+.map-grid {
+  --map-gap:clamp(16px,1.55vw,36px);
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(24px,3vw,60px) var(--map-gap);
+  width:100%; align-items:start;
+}
+.map-grid .story-visual { text-align:left; min-width:0; }
+.map-grid img { aspect-ratio:2334 / 1890; }
+.map-title {
+  color:#e9eef5; background:var(--news-paper); font:500 clamp(13px,1vw,18px)/1.3 var(--sans);
+  letter-spacing:-.01em; position:absolute; top:0; left:0; padding:0 .32em .32em 0;
+  transition:color .5s var(--ease); white-space:nowrap;
+}
+/* 宽屏文章的封面跨越整个视口，数据图优先占满可用高度，保留坐标、图例与边界。 */
+@media (min-width:1000px) and (min-height:610px) and (orientation:landscape) {
+  .news-feature {
+    display:grid; grid-template-columns:42% 58%; grid-template-rows:repeat(var(--story-rows),auto);
+  }
+  .story-head,.news-feature>.story-copy,.story-credit {
+    grid-column:1; margin-inline:var(--reading-inset) 1.35vw; min-width:0; z-index:1;
+  }
+  .story-head,.news-feature>.story-copy {
+    display:flex; flex-direction:column; justify-content:center; padding-block:clamp(48px,7vh,108px);
+  }
+  .story-head { min-height:var(--panel); }
+  .news-feature>.story-copy { border-top:1px solid var(--rule); min-height:calc(var(--panel) * .88); }
+  .news-feature>.story-copy:last-of-type { min-height:calc(var(--panel) * .69); }
+  .story-figure {
+    grid-column:2; grid-row:1/-1; position:sticky; top:0; height:var(--panel);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    visibility:hidden; opacity:0; pointer-events:none;
+    transition:opacity .32s cubic-bezier(.38,0,.72,1),visibility 0s .32s;
+  }
+  .story-figure.is-cover { width:100vw; justify-self:end; }
+  .story-figure:not(.is-cover) {
+    padding:clamp(16px,2.6vh,44px) clamp(28px,3vw,84px) clamp(21px,3vh,52px) 1.9vw;
+  }
+  .story-figure:not(.is-cover,.map-figure,.panel-figure) .story-visual {
+    min-height:0; flex:0 1 auto; display:flex; justify-content:center;
+  }
+  .story-figure:not(.is-cover,.map-figure,.panel-figure) img { max-height:calc(var(--panel) - 106px); min-height:0; }
+  .story-figure figcaption { flex:none; }
+  .story-figure.is-current {
+    pointer-events:auto; visibility:visible; opacity:1;
+    transition:opacity .74s .1s var(--news-curve),visibility 0s;
+  }
+  .story-figure:not(.is-cover)>.story-visual,.map-grid,.figure-panels {
+    transform:translateY(14px) scale(.97); transition:transform .96s var(--news-curve);
+  }
+  .story-figure.is-current:not(.is-cover)>.story-visual,.story-figure.is-current .map-grid,.story-figure.is-current .figure-panels { transform:none; }
+  .map-grid { max-width:calc((var(--panel) - 120px - clamp(24px,3vw,60px)) * 1.85); }
+  .map-figure figcaption { max-width:calc((var(--panel) - 120px - clamp(24px,3vw,60px)) * 1.85); }
+}
+@media (min-width:1000px) and (min-height:610px) and (orientation:landscape) and (max-aspect-ratio:6/5) {
+  .map-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:999px),(max-height:609px),(orientation:portrait) {
+  .news-feature.content-wrap {
+    --reading-inset:max(var(--page-inset),50% - 333px);
+    display:grid; grid-template-columns:minmax(0,1fr);
+  }
+  .story-head { display:contents; }
+  .story-figure.is-cover,.story-titles { grid-column:1; grid-row:1; }
+  .story-figure.is-cover { align-self:stretch; min-height:clamp(355px,78vw,890px); }
+  .story-figure.is-cover .story-visual.is-ink img { width:100%; left:0; object-position:50% 61%; }
+  .story-figure.is-cover .story-visual::after {
+    background:linear-gradient(0deg,var(--news-paper),#000000a6 28%,transparent 70%);
+  }
+  .story-titles { align-self:end; z-index:1; padding:25vw var(--reading-inset) 25px; pointer-events:none; }
+  .story-titles .news-title { font-size:clamp(38px,6.6vw,66px); max-width:16em; margin-top:16px; }
+  .story-copy,.story-credit { margin-inline:var(--reading-inset); }
+  .story-copy { padding-block:clamp(54px,9vw,90px) clamp(28px,5vw,48px); }
+  .story-copy.is-lead { margin-top:0; padding-block:10px clamp(48px,8vw,76px); border-bottom:1px solid var(--rule); }
+  .story-figure:not(.is-cover) { width:min(96%,960px); margin:0 auto; }
+  .story-figure:not(.is-cover,.map-figure,.panel-figure) img { max-height:min(1060px,106vw); }
+  .story-figure figcaption { width:auto; margin-inline:max(12px,50% - 333px); }
+  .map-grid { gap:clamp(28px,5vw,54px) clamp(16px,3.4vw,32px); width:94%; margin:auto; }
+  .story-credit { margin-top:clamp(50px,9vw,72px); }
+}
+@media (max-width:699px) {
+  .map-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .map-title { font-size:clamp(12px,3.1vw,15px); }
+  .story-figure.is-cover { min-height:clamp(330px,104vw,590px); }
+  .story-figure.is-cover .story-visual.is-ink img { width:101%; left:0; object-position:50% 86%; }
+  .story-figure.is-cover .story-visual::after {
+    background:linear-gradient(0deg,var(--news-paper) 0%,#000000db 20%,#00000044 50%,transparent 70%);
+  }
+  .story-titles { padding-top:45vw; }
+  .story-titles .news-title { font-size:clamp(32px,8.15vw,54px); }
+  .story-copy { font-size:17px; line-height:1.58; }
+  .story-copy h3 { font-size:clamp(28px,7.6vw,35px); }
+  .story-copy.is-lead p:first-child { font-size:clamp(20px,5.1vw,24px); }
+  .story-figure figcaption { font-size:13px; gap:10px; }
+}
+@media (max-width:600px),(max-height:540px) {
+  .news-dialog { --bar:calc(60px + env(safe-area-inset-top,0px)); }
+  .news-bar { font-size:14px; }
+  .news-bar__brand { gap:11px; }
+  .news-bar__brand img { width:26px; height:26px; }
+  .news-close { gap:6px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  @media (max-width:999px),(max-height:609px),(orientation:portrait) {
+    .story-figure:not(.is-cover) { transition:opacity .78s var(--ease),transform .95s var(--ease); }
+    .story-figure:not(.is-cover,.is-seen,:focus-within) { opacity:0; transform:translateY(24px); }
+  }
+}
+@media (orientation:landscape) and (max-height:609px) and (min-width:550px) {
+  .news-card { min-height:clamp(258px,74svh,424px); padding-block:28px; }
+  .news-card { --journal:clamp(26px,3.85vw,50px); justify-content:center; }
+  .news-card .news-title { max-width:59%; }
+  .news-card .news-meta time { margin-bottom:clamp(15px,2vw,26px); }
+  .news-card .news-read { margin-top:25px; width:42px; }
+  .news-card .news-art.is-ink img { top:0; left:26%; height:100%; width:74%; object-position:50% 58%; }
+  .news-card .news-art { --fade:linear-gradient(90deg,transparent 26%,rgb(0 0 0 / .12) 40%,#000 71%); }
+  .story-titles { padding:30px 5vw; align-self:center; max-width:62%; }
+  .story-titles .news-title { font-size:clamp(29px,4.48vw,57px); }
+  .story-figure.is-cover { min-height:var(--panel); }
+  .story-figure.is-cover .story-visual.is-ink img { left:27%; width:73%; object-position:50% 57%; }
+  .story-figure.is-cover .story-visual::after {
+    background:linear-gradient(90deg,var(--news-paper) 25%,#000000dd 36%,transparent 64%),linear-gradient(0deg,var(--news-paper),transparent 21%);
+  }
+  .story-copy.is-lead { padding-top:26px; }
+  .story-figure:not(.is-cover,.map-figure,.panel-figure) img { max-height:min(77svh,680px); }
+}
+
+@media(any-hover:hover) and (any-pointer:fine) {
+  .news-close:hover { color:var(--news-tint); }
+  .news-close:hover svg { transform:rotate(90deg); }
+  .story-credit a:hover svg { transform:translate(3px,-3px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .news-card .news-read,.news-card .news-art img { transform:none!important; }
+  .news *,.news-dialog *,.news-dialog::backdrop { transition:none!important; }
+}
+  </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="aeea6a30-b595-4553-82f2-1dd1c0629580"></script>
 </head>
 <body class="is-loading">
@@ -848,6 +1316,19 @@ html.native-scroll main { overflow:clip; }
             <div><h3>Mental health</h3><p>Public sentiment<br>Depression risk</p></div>
             <div><h3>Social data science</h3><p>Deep learning<br>LLM deployment</p></div>
             <div><h3>Architecture</h3><p>Environmental psychology<br>Architectural design</p></div>
+          </div>
+        </section>
+        <section class="news content-wrap" id="news" aria-labelledby="newsHeading" hidden>
+          <div class="news-heading" data-reveal>
+            <h2 class="section-title" id="newsHeading">News</h2>
+            <div class="news-controls" id="newsControls" hidden>
+              <span id="newsCount" role="status" aria-live="polite" aria-atomic="true"></span>
+              <button type="button" id="newsPrev" aria-controls="newsTrack" aria-label="Previous story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m8-8-8 8 8 8"/></svg></button>
+              <button type="button" id="newsNext" aria-controls="newsTrack" aria-label="Next story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-8-8 8 8-8 8"/></svg></button>
+            </div>
+          </div>
+          <div class="news-rail" id="newsRail" data-reveal>
+            <div class="news-track" id="newsTrack"></div>
           </div>
         </section>
         <section class="publications content-wrap" id="publications">
@@ -921,7 +1402,31 @@ html.native-scroll main { overflow:clip; }
     </div></div></div>
   </main>
 
-  <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu"><span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#research">Research</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#architecture">Architecture</a><a href="#photography">Photography</a><a href="#contact">Contact</a></nav></div></dialog>
+  <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu"><span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#research">Research</a><a href="#news">News</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#architecture">Architecture</a><a href="#photography">Photography</a><a href="#contact">Contact</a></nav></div></dialog>
+  <dialog class="news-dialog" id="newsDialog" aria-labelledby="storyTitle">
+    <div class="news-bar">
+      <div class="news-bar__brand"><img src="图片/logo-white.png" width="30" height="30" alt="Cunyu Yuan">News</div>
+      <button type="button" class="news-close" data-close="newsDialog" aria-label="Close story and return to News" autofocus>Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      <div class="news-progress" id="newsProgress" aria-hidden="true"></div>
+    </div>
+    <div class="story-scroll" id="storyScroll" tabindex="0" role="region" aria-labelledby="storyTitle">
+      <article class="news-feature content-wrap" id="newsStory"></article>
+    </div>
+  </dialog>
+  <!-- 在屏幕上翻转纸张亮度，保留图例色相。原始图片始终不变。 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="nightPaper" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values=".4 -1.18 -.22 0 1   -.6 -.18 -.22 0 1   -.6 -1.18 .78 0 1    -.25 -.5 -.25 1 0"/>
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="255"/>
+          <feFuncR type="gamma" amplitude=".90" exponent=".58" offset=".03137"/>
+          <feFuncG type="gamma" amplitude=".91" exponent=".58" offset=".05098"/>
+          <feFuncB type="gamma" amplitude=".92" exponent=".58" offset=".07843"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectTitle"><div class="dialog-bar"><span id="projectLabel">Architecture / 01</span><button class="close-button" data-close="projectDialog" aria-label="Close project">Back to works <span aria-hidden="true">×</span></button></div><div class="project-scroll" id="projectScroll"><div class="project-content"><div class="project-intro"><div class="project-intro__text"><p class="eyebrow" id="projectMeta"></p><h2 id="projectTitle"></h2><div class="project-description" id="projectDescription"></div></div></div><div class="project-images" id="projectImages"></div></div></div></dialog>
   <dialog class="lightbox" id="lightbox" aria-label="Enlarged photograph">
     <div class="lightbox__actions">
@@ -944,7 +1449,7 @@ html.native-scroll main { overflow:clip; }
       {%- endif -%}
     {%- endfor -%}
   </template>
-  <script id="siteData" type="application/json">{"projects":[{"id":1,"title":"ECO ECHO","meta":"W.01 · Weihai Art Gallery — YAC competition, honorable mention","award":"Honorable Mention · Weihai Art Gallery","cover":"图片/arch-1-1.jpg","images":["图片/arch-1-1.jpg","图片/arch-1-3.jpg","图片/arch-1-4.jpg","图片/arch-1-5.jpg","图片/arch-1-6.jpg","图片/arch-1-7.jpg","图片/arch-1-8.jpg"],"description":"Weihai is a place with a long history and unique culture, where people once revered nature, drawing inspiration and strength from it to create any beautiful cultural landscapes, such as the terraced fields in the Rushan area. However, with the acceleration of modernization, people pursued economic benefits regardless of the balance of nature and ecological health, blasting and mining the local mountains and terraces extensively, causing severe environmental damage and pollution. This plundering and harm to nature has not only reduced the quality of life but also weakened the reverence and gratitude for nature, leading to the gradual decline of the original culture and arts rooted in nature.\n\nThe “Eco Echo” Art Museum in Weihai is a tribute to the profound dialogue between our cultural roots and the natural world. Drawing from the historical narrative of environmental degradation, our thematic exhibits – “Roots,” “Rift,” “Renewal,” and “Return” – encapsulate the cycle of dissonance and harmony between human progress and ecological sanctity. “Roots” reflects our origins in nature’s embrace, “Rift” portrays the discord of ecological exploitation, “Renewal” symbolizes the efforts toward environmental healing, and “Return” celebrates the potential for a harmonious coexistence. By invoking a sense of awe and reverence for nature through a phenomenological design approach, the museum not only showcases the region’s artistic and natural beauty but also serves as a catalyst for ecological awareness and cultural revival in Weihai."},{"id":2,"title":"Play with Wheels","meta":"W.02 · concept — 47th Nisshin Kogyo competition, Japan","award":"47th Nisshin Kogyo Competition, Japan","cover":"图片/arch-2-1.jpg","images":["图片/arch-2-1.jpg","图片/arch-2-2.jpg"],"description":""},{"id":3,"title":"Observation Tower","meta":"W.03 · CUICOCHA Lookout — academic design work","award":"CUICOCHA Lookout","cover":"图片/arch-3-1.jpg","images":["图片/arch-3-1.jpg","图片/arch-3-2.jpg","图片/arch-3-3.jpg","图片/arch-3-4.jpg","图片/arch-3-5.jpg"],"description":""},{"id":4,"title":"Community Center","meta":"W.04 · Zhonglian Cup — excellence award · survey-driven programme","award":"Excellence Award · Survey-driven Programme Design","cover":"图片/arch-4-1.jpg","images":["图片/arch-4-1.jpg","图片/arch-4-2.jpg","图片/arch-4-3.jpg","图片/arch-4-4.jpg","图片/arch-4-5.jpg","图片/arch-4-6.jpg","图片/arch-4-7.jpg","图片/arch-4-8.jpg","图片/arch-4-9.jpg","图片/arch-4-10.jpg","图片/arch-4-11.jpg","图片/arch-4-12.jpg","图片/arch-4-13.jpg","图片/arch-4-14.jpg","图片/arch-4-15.jpg"],"description":""},{"id":5,"title":"Museum","meta":"W.05 · Imperial Kiln Museum — academic design work","award":"Imperial Kiln Museum","cover":"图片/arch-5-1.jpg","images":["图片/arch-5-1.jpg","图片/arch-5-2.jpg","图片/arch-5-3.jpg","图片/arch-5-4.jpg","图片/arch-5-5.jpg","图片/arch-5-6.jpg","图片/arch-5-7.jpg","图片/arch-5-8.jpg","图片/arch-5-10.jpg","图片/arch-5-11.jpg","图片/arch-5-12.jpg"],"description":""}],"photoPreviewFiles":["photo-buildings-1.jpg","photo-buildings-2.jpg","photo-buildings-3.jpg","photo-lights-1.jpg","photo-lights-2.jpg","photo-monuments-1.jpg","photo-monuments-2.jpg","photo-monuments-3.jpg","photo-woods-1.jpg","photo-woods-2.jpg","photo-summers-1.jpg","photo-summers-2.jpg","photo-summers-3.jpg","photo-summers-4.jpg","photo-contrasts-1.jpg","photo-contrasts-2.jpg","photo-atmospheres-1.jpg","photo-atmospheres-2.jpg","photo-atmospheres-3.jpg","photo-plants-1.jpg","photo-plants-2.jpg","photo-grass-1.jpg","photo-grass-2.jpg","photo-people-1.jpg","photo-people-2.jpg","photo-people-3.jpg","photo-moods-1.jpg","photo-moods-2.jpg","photo-moods-3.jpg","photo-grand-1.jpg","photo-grand-2.jpg","photo-grand-3.jpg","photo-cat-1.jpg","photo-cat-2.jpg","photo-city-1.jpg","photo-place-1.jpg","photo-place-2.jpg","photo-place-3.jpg","photo-portraits-1.jpg","photo-portraits-2.jpg","photo-portraits-3.jpg","photo-portraits-4.jpg","photo-portraits-6.jpg","photo-portraits-7.jpg","photo-sea-1.jpg"],"typeGeometry":{"box":{"x":0.0,"y":-72.802734375,"width":739.88671875,"height":74.0234375},"anchor":{"x":286.9296875,"y":-35.791015625,"radius":6.4265625}},"imageSizes":{"图片/logo-black.png":[3220,3212],"图片/arch-5-12.jpg":[1622,2303],"图片/photo-cat-2.jpg":[2000,2500],"图片/arch-1-5.jpg":[3219,1552],"图片/photo-contrasts-1.jpg":[1936,2582],"图片/arch-5-1.jpg":[1944,2572],"图片/arch-1-4.jpg":[2498,2000],"图片/arch-5-11.jpg":[1932,2586],"图片/arch-3-4.jpg":[2000,1000],"图片/photo-cat-1.jpg":[2000,2500],"图片/arch-1-6.jpg":[1690,2958],"图片/photo-contrasts-2.jpg":[2000,2500],"图片/arch-5-2.jpg":[1864,1398],"图片/arch-5-3.jpg":[1944,2572],"图片/arch-1-7.jpg":[3243,1541],"图片/arch-3-5.jpg":[1500,1500],"图片/arch-5-10.jpg":[2659,1880],"图片/arch-3-1.jpg":[2000,1000],"图片/arch-1-3.jpg":[2000,2500],"图片/arch-5-7.jpg":[3410,1466],"图片/arch-5-6.jpg":[1430,1526],"图片/arch-1-2.jpg":[2236,2236],"图片/arch-3-2.jpg":[3673,1360],"图片/arch-5-4.jpg":[1428,1518],"图片/arch-5-5.jpg":[1460,1514],"图片/portrait.jpg":[1920,2400],"图片/arch-1-1.jpg":[2236,2236],"图片/arch-3-3.jpg":[1000,1000],"图片/arch-4-2.jpg":[3162,1581],"图片/photo-monuments-2.jpg":[2000,2500],"图片/arch-4-3.jpg":[3028,1651],"图片/arch-4-1.jpg":[3028,1651],"图片/photo-monuments-1.jpg":[1999,2500],"图片/arch-4-4.jpg":[1936,2582],"图片/photo-atmospheres-1.jpg":[2000,2500],"图片/arch-2-2.jpg":[2315,1637],"图片/photo-people-1.jpg":[1826,2738],"图片/photo-moods-1.jpg":[2000,2500],"图片/arch-4-5.jpg":[1786,2381],"图片/arch-4-7.jpg":[3000,1500],"图片/photo-moods-3.jpg":[1936,2581],"图片/photo-atmospheres-2.jpg":[2000,2500],"图片/arch-2-1.jpg":[1952,2208],"图片/photo-people-3.jpg":[1936,2582],"图片/photo-people-2.jpg":[2236,2236],"图片/photo-moods-2.jpg":[2738,1826],"图片/portrait-2.jpg":[1183,1577],"图片/arch-4-6.jpg":[1936,2582],"图片/logo-white.png":[3221,3220],"图片/arch-4-10.jpg":[2362,2115],"图片/photo-summers-2.jpg":[2000,2500],"图片/photo-summers-3.jpg":[2000,2500],"图片/arch-4-11.jpg":[2529,1884],"图片/arch-4-8.jpg":[3162,1581],"图片/arch-4-13.jpg":[2789,1792],"图片/photo-summers-1.jpg":[1825,2738],"图片/arch-4-12.jpg":[2789,1792],"图片/arch-4-9.jpg":[3150,1587],"图片/photo-lights-1.jpg":[2000,2500],"图片/photo-grass-2.jpg":[1826,2738],"图片/photo-buildings-2.jpg":[1826,2738],"图片/band-1.jpg":[4000,2203],"图片/photo-summers-4.jpg":[2000,2500],"图片/photo-grand-3.jpg":[1999,2500],"图片/photo-lights-2.jpg":[2738,1826],"图片/photo-grand-1.jpg":[2738,1826],"图片/arch-4-15.jpg":[2539,1968],"图片/photo-grass-1.jpg":[2000,2500],"图片/photo-buildings-1.jpg":[1889,2645],"图片/band-2.jpg":[2843,1437],"图片/arch-4-14.jpg":[2789,1792],"图片/arch-5-8.jpg":[2678,1867],"图片/photo-plants-1.jpg":[1826,2738],"图片/photo-plants-2.jpg":[2000,2500],"图片/photo-woods-2.jpg":[2581,1936],"图片/arch-1-8.jpg":[2285,2188],"图片/photo-woods-1.jpg":[2500,2000]}}</script>
+  <script id="siteData" type="application/json">{"projects":[{"id":1,"title":"ECO ECHO","meta":"W.01 · Weihai Art Gallery — YAC competition, honorable mention","award":"Honorable Mention · Weihai Art Gallery","cover":"图片/arch-1-1.jpg","images":["图片/arch-1-1.jpg","图片/arch-1-3.jpg","图片/arch-1-4.jpg","图片/arch-1-5.jpg","图片/arch-1-6.jpg","图片/arch-1-7.jpg","图片/arch-1-8.jpg"],"description":"Weihai is a place with a long history and unique culture, where people once revered nature, drawing inspiration and strength from it to create any beautiful cultural landscapes, such as the terraced fields in the Rushan area. However, with the acceleration of modernization, people pursued economic benefits regardless of the balance of nature and ecological health, blasting and mining the local mountains and terraces extensively, causing severe environmental damage and pollution. This plundering and harm to nature has not only reduced the quality of life but also weakened the reverence and gratitude for nature, leading to the gradual decline of the original culture and arts rooted in nature.\n\nThe “Eco Echo” Art Museum in Weihai is a tribute to the profound dialogue between our cultural roots and the natural world. Drawing from the historical narrative of environmental degradation, our thematic exhibits – “Roots,” “Rift,” “Renewal,” and “Return” – encapsulate the cycle of dissonance and harmony between human progress and ecological sanctity. “Roots” reflects our origins in nature’s embrace, “Rift” portrays the discord of ecological exploitation, “Renewal” symbolizes the efforts toward environmental healing, and “Return” celebrates the potential for a harmonious coexistence. By invoking a sense of awe and reverence for nature through a phenomenological design approach, the museum not only showcases the region’s artistic and natural beauty but also serves as a catalyst for ecological awareness and cultural revival in Weihai."},{"id":2,"title":"Play with Wheels","meta":"W.02 · concept — 47th Nisshin Kogyo competition, Japan","award":"47th Nisshin Kogyo Competition, Japan","cover":"图片/arch-2-1.jpg","images":["图片/arch-2-1.jpg","图片/arch-2-2.jpg"],"description":""},{"id":3,"title":"Observation Tower","meta":"W.03 · CUICOCHA Lookout — academic design work","award":"CUICOCHA Lookout","cover":"图片/arch-3-1.jpg","images":["图片/arch-3-1.jpg","图片/arch-3-2.jpg","图片/arch-3-3.jpg","图片/arch-3-4.jpg","图片/arch-3-5.jpg"],"description":""},{"id":4,"title":"Community Center","meta":"W.04 · Zhonglian Cup — excellence award · survey-driven programme","award":"Excellence Award · Survey-driven Programme Design","cover":"图片/arch-4-1.jpg","images":["图片/arch-4-1.jpg","图片/arch-4-2.jpg","图片/arch-4-3.jpg","图片/arch-4-4.jpg","图片/arch-4-5.jpg","图片/arch-4-6.jpg","图片/arch-4-7.jpg","图片/arch-4-8.jpg","图片/arch-4-9.jpg","图片/arch-4-10.jpg","图片/arch-4-11.jpg","图片/arch-4-12.jpg","图片/arch-4-13.jpg","图片/arch-4-14.jpg","图片/arch-4-15.jpg"],"description":""},{"id":5,"title":"Museum","meta":"W.05 · Imperial Kiln Museum — academic design work","award":"Imperial Kiln Museum","cover":"图片/arch-5-1.jpg","images":["图片/arch-5-1.jpg","图片/arch-5-2.jpg","图片/arch-5-3.jpg","图片/arch-5-4.jpg","图片/arch-5-5.jpg","图片/arch-5-6.jpg","图片/arch-5-7.jpg","图片/arch-5-8.jpg","图片/arch-5-10.jpg","图片/arch-5-11.jpg","图片/arch-5-12.jpg"],"description":""}],"photoPreviewFiles":["photo-buildings-1.jpg","photo-buildings-2.jpg","photo-buildings-3.jpg","photo-lights-1.jpg","photo-lights-2.jpg","photo-monuments-1.jpg","photo-monuments-2.jpg","photo-monuments-3.jpg","photo-woods-1.jpg","photo-woods-2.jpg","photo-summers-1.jpg","photo-summers-2.jpg","photo-summers-3.jpg","photo-summers-4.jpg","photo-contrasts-1.jpg","photo-contrasts-2.jpg","photo-atmospheres-1.jpg","photo-atmospheres-2.jpg","photo-atmospheres-3.jpg","photo-plants-2.jpg","photo-grass-1.jpg","photo-grass-2.jpg","photo-people-1.jpg","photo-people-2.jpg","photo-people-3.jpg","photo-moods-1.jpg","photo-moods-2.jpg","photo-moods-3.jpg","photo-grand-1.jpg","photo-grand-2.jpg","photo-grand-3.jpg","photo-cat-1.jpg","photo-cat-2.jpg","photo-city-1.jpg","photo-place-1.jpg","photo-place-2.jpg","photo-place-3.jpg","photo-portraits-1.jpg","photo-portraits-2.jpg","photo-portraits-3.jpg","photo-portraits-4.jpg","photo-portraits-6.jpg","photo-portraits-7.jpg","photo-sea-1.jpg"],"typeGeometry":{"box":{"x":0.0,"y":-72.802734375,"width":739.88671875,"height":74.0234375},"anchor":{"x":286.9296875,"y":-35.791015625,"radius":6.4265625}},"imageSizes":{"图片/logo-black.png":[3220,3212],"图片/arch-5-12.jpg":[1622,2303],"图片/photo-cat-2.jpg":[2000,2500],"图片/arch-1-5.jpg":[3219,1552],"图片/photo-contrasts-1.jpg":[1936,2582],"图片/arch-5-1.jpg":[1944,2572],"图片/arch-1-4.jpg":[2498,2000],"图片/arch-5-11.jpg":[1932,2586],"图片/arch-3-4.jpg":[2000,1000],"图片/photo-cat-1.jpg":[2000,2500],"图片/arch-1-6.jpg":[1690,2958],"图片/photo-contrasts-2.jpg":[2000,2500],"图片/arch-5-2.jpg":[1864,1398],"图片/arch-5-3.jpg":[1944,2572],"图片/arch-1-7.jpg":[3243,1541],"图片/arch-3-5.jpg":[1500,1500],"图片/arch-5-10.jpg":[2659,1880],"图片/arch-3-1.jpg":[2000,1000],"图片/arch-1-3.jpg":[2000,2500],"图片/arch-5-7.jpg":[3410,1466],"图片/arch-5-6.jpg":[1430,1526],"图片/arch-1-2.jpg":[2236,2236],"图片/arch-3-2.jpg":[3673,1360],"图片/arch-5-4.jpg":[1428,1518],"图片/arch-5-5.jpg":[1460,1514],"图片/portrait.jpg":[1920,2400],"图片/arch-1-1.jpg":[2236,2236],"图片/arch-3-3.jpg":[1000,1000],"图片/arch-4-2.jpg":[3162,1581],"图片/photo-monuments-2.jpg":[2000,2500],"图片/arch-4-3.jpg":[3028,1651],"图片/arch-4-1.jpg":[3028,1651],"图片/photo-monuments-1.jpg":[1999,2500],"图片/arch-4-4.jpg":[1936,2582],"图片/photo-atmospheres-1.jpg":[2000,2500],"图片/arch-2-2.jpg":[2315,1637],"图片/photo-people-1.jpg":[1826,2738],"图片/photo-moods-1.jpg":[2000,2500],"图片/arch-4-5.jpg":[1786,2381],"图片/arch-4-7.jpg":[3000,1500],"图片/photo-moods-3.jpg":[1936,2581],"图片/photo-atmospheres-2.jpg":[2000,2500],"图片/arch-2-1.jpg":[1952,2208],"图片/photo-people-3.jpg":[1936,2582],"图片/photo-people-2.jpg":[2236,2236],"图片/photo-moods-2.jpg":[2738,1826],"图片/portrait-2.jpg":[1183,1577],"图片/arch-4-6.jpg":[1936,2582],"图片/logo-white.png":[3221,3220],"图片/arch-4-10.jpg":[2362,2115],"图片/photo-summers-2.jpg":[2000,2500],"图片/photo-summers-3.jpg":[2000,2500],"图片/arch-4-11.jpg":[2529,1884],"图片/arch-4-8.jpg":[3162,1581],"图片/arch-4-13.jpg":[2789,1792],"图片/photo-summers-1.jpg":[1825,2738],"图片/arch-4-12.jpg":[2789,1792],"图片/arch-4-9.jpg":[3150,1587],"图片/photo-lights-1.jpg":[2000,2500],"图片/photo-grass-2.jpg":[1826,2738],"图片/photo-buildings-2.jpg":[1826,2738],"图片/band-1.jpg":[4000,2203],"图片/photo-summers-4.jpg":[2000,2500],"图片/photo-grand-3.jpg":[1999,2500],"图片/photo-lights-2.jpg":[2738,1826],"图片/photo-grand-1.jpg":[2738,1826],"图片/arch-4-15.jpg":[2539,1968],"图片/photo-grass-1.jpg":[2000,2500],"图片/photo-buildings-1.jpg":[1889,2645],"图片/band-2.jpg":[2843,1437],"图片/arch-4-14.jpg":[2789,1792],"图片/arch-5-8.jpg":[2678,1867],"图片/photo-plants-1.jpg":[1826,2738],"图片/photo-plants-2.jpg":[2000,2500],"图片/photo-woods-2.jpg":[2581,1936],"图片/arch-1-8.jpg":[2285,2188],"图片/photo-woods-1.jpg":[2500,2000]}}</script>
   <script id="thirdPartyNotices" type="application/json">[{"repository":"mrdoob/three.js","source":"https://github.com/mrdoob/three.js/blob/dev/LICENSE","license":"The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n"},{"repository":"emmelleppi/codrops-r3f-mirrors","source":"https://github.com/emmelleppi/codrops-r3f-mirrors/blob/master/LICENSE","license":"MIT License\n\nCopyright (c) 2009 - 2020 [Codrops](https://tympanus.net/codrops)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"},{"repository":"iondrimba/buildings-wave","source":"https://github.com/iondrimba/buildings-wave","note":"Original reference source; no root license file."},{"repository":"codrops/DiagonalSlideshow","source":"https://github.com/codrops/DiagonalSlideshow","note":"Original reference source; no root license file."},{"repository":"codrops/ColumnScroll","source":"https://github.com/codrops/ColumnScroll/blob/main/LICENSE","license":"MIT License\n\nCopyright (c) 2009 - 2021 [Codrops](https://tympanus.net/codrops)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"},{"font":"archivo","source":"https://github.com/google/fonts/blob/main/ofl/archivo/OFL.txt","license":"Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"},{"font":"ibmplexmono","source":"https://github.com/google/fonts/blob/main/ofl/ibmplexmono/OFL.txt","license":"Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"},{"font":"instrumentserif","source":"https://github.com/google/fonts/blob/main/ofl/instrumentserif/OFL.txt","license":"Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"}]</script>
   <script>// threejs.org/license
 (function(k,qa){"object"===typeof exports&&"undefined"!==typeof module?qa(exports):"function"===typeof define&&define.amd?define(["exports"],qa):(k=k||self,qa(k.THREE={}))})(this,function(k){function qa(){}function u(a,b){void 0===a&&(a=0);void 0===b&&(b=0);this.x=a;this.y=b}function za(){this.elements=[1,0,0,0,1,0,0,0,1];0<arguments.length&&console.error("THREE.Matrix3: the constructor no longer reads arguments. use .set() instead.")}function W(a,b,c,d,e,f,g,h,l,m){Object.defineProperty(this,"id",
@@ -3374,7 +3879,7 @@ THREE.OBJLoader = ( function () {
     wheelDamping=true;wake();return true;
   }
   function modalWheel(delta){
-    const el=state.modal==='projectDialog'?$('projectScroll'):state.modal==='menuDialog'?$('menuDialog'):null;
+    const el=state.modal==='newsDialog'?storyScroll:state.modal==='projectDialog'?$('projectScroll'):state.modal==='menuDialog'?$('menuDialog'):null;
     if(!el)return false;
     const max=Math.max(0,el.scrollHeight-el.clientHeight);
     if(!max)return false;
@@ -3782,6 +4287,8 @@ THREE.OBJLoader = ( function () {
     if(id==='menuDialog'){
       entrance=Promise.all([menuBlur(true),animateElement(dialog,[{transform:'translateX(102%) scale(.97)',clipPath:'inset(0 0 0 8%)'},{transform:'translateX(0) scale(1)',clipPath:'inset(0 0 0 0%)'}],{duration:620,easing:'cubic-bezier(.13,1,.22,1)'})]);
       [...dialog.querySelectorAll('nav a')].forEach((el,i)=>animateElement(el,[{opacity:0,transform:'translate3d(60px,12px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:620,delay:45+i*32,fill:'backwards'}));
+    }else if(id==='newsDialog'){
+      entrance=newsTransition(trigger,false);
     }else if(id==='projectDialog'){
       $('projectScroll').scrollTop=0;
       entrance=animateElement(dialog,[{clipPath:'inset(7% 7% 7% 7%)',opacity:0},{clipPath:'inset(0% 0% 0% 0%)',opacity:1}],{duration:850});
@@ -3798,9 +4305,12 @@ THREE.OBJLoader = ( function () {
   function restoreDialog(dialog){
     const id=dialog.id;if(state.modal!==id)return;
     if(id==='menuDialog'){menuBlurRun++;menuBlurAnimations.forEach(a=>a.cancel());menuBlurAnimations=[];$('menuBlur').hidden=true;setMenuBlur(0);}
-    const y=state.lockedY;
+    let y=state.lockedY;
     state.restoring=true;document.documentElement.classList.add('is-navigating');
     document.body.style.position='';document.body.style.top='';document.body.style.width='';
+    if(id==='newsDialog'&&innerWidth!==state.width){
+      y=Math.max(0,documentTop($('news'))-Math.max(88,innerHeight*.13));
+    }
     dialog.classList.remove('is-open');dialog.dataset.phase='closed';
     state.modal=null;state.modalScroll=null;document.documentElement.classList.remove('has-modal');state.targetScroll=y;writeScroll(y);
     const trigger=lockedDialogs.get(id);lockedDialogs.delete(id);
@@ -3816,6 +4326,8 @@ THREE.OBJLoader = ( function () {
     dialog.getAnimations().filter(animation=>!menuBlurAnimations.includes(animation)).forEach(animation=>animation.cancel());
     if(id==='menuDialog'){
       await Promise.all([menuBlur(false),animateElement(dialog,[{transform:closingTransform},{transform:'translateX(105%)'}],{duration:400,easing:MOTION.exit,fill:'forwards'})]);
+    }else if(id==='newsDialog'){
+      await newsTransition(trigger,true);
     }else if(id==='lightbox'){
       await Promise.all([photoFlight(trigger,true),animateElement(dialog,[{opacity:1},{opacity:0}],{duration:400,easing:MOTION.exit,fill:'forwards'})]);
     }else{
@@ -3828,7 +4340,7 @@ THREE.OBJLoader = ( function () {
     dialog.addEventListener('close',()=>restoreDialog(dialog));
     dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog(dialog.id);});
     dialog.addEventListener('click',event=>{
-      if(event.target!==dialog||dialog.id==='projectDialog')return;
+      if(event.target!==dialog||dialog.id==='projectDialog'||dialog.id==='newsDialog')return;
       const r=dialog.getBoundingClientRect();
       if(dialog.id==='menuDialog'&&event.clientX>=r.left&&event.clientX<=r.right)return;
       closeDialog(dialog.id);
@@ -4671,6 +5183,260 @@ THREE.OBJLoader = ( function () {
     return state.revealing&&!c.waveDone||Math.abs(c.x-targetX)+Math.abs(c.y-targetY)+Math.abs(c.z-targetZ)>.015;
   }
 
+  // News 数据只来自文件开头的配置。文件名相同的图片可直接替换。
+  const newsFile=file=>asset(encodeURIComponent(file))+(/^[0-9]+$/.test(coverVersion)?'?v='+coverVersion:'');
+  const newsDialog=$('newsDialog'),newsStory=$('newsStory'),storyScroll=$('storyScroll');
+  const newsLayout=matchMedia('(min-width:1000px) and (min-height:610px) and (orientation:landscape)');
+  function newsEl(type,cls='',text){
+    const node=document.createElement(type);
+    if(cls)node.className=cls;
+    if(text!=null)node.textContent=text;
+    return node;
+  }
+  function newsMeta(item){
+    const meta=newsEl('span','news-meta');
+    if(item.journal)meta.append(newsEl('b','',item.journal));
+    if(item.date){
+      const d=new Date(item.date+'T00:00:00Z');
+      const time=newsEl('time','',Number.isNaN(+d)?item.date:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}));
+      time.dateTime=item.date;meta.append(time);
+    }
+    return meta;
+  }
+  function newsCover(item){
+    const img=new Image();
+    img.alt=item.coverAlt||'';img.decoding='async';img.draggable=false;
+    img.addEventListener('error',()=>{img.hidden=true;img.style.display='none';},{once:true});
+    img.src=newsFile(item.cover);
+    return img;
+  }
+  function initNews(){
+    const items=(CONFIG.news||[]).filter(n=>n.title&&n.sections?.length);
+    const root=$('news'),rail=$('newsRail'),track=$('newsTrack'),prev=$('newsPrev'),next=$('newsNext');
+    if(!items.length){document.querySelector('a[href="#news"]')?.remove();return;}
+    root.hidden=false;
+    const more=items.length>1;
+    let current=0,drag=null,suppressClick=false,activating=false;
+    const cards=items.map((item,index)=>{
+      const card=newsEl('button','news-card');
+      card.type='button';card.setAttribute('aria-haspopup','dialog');card.setAttribute('aria-controls','newsDialog');
+      const art=newsEl('span','news-art'+(item.coverStyle==='ink'?' is-ink':''));
+      art.setAttribute('aria-hidden','true');
+      if(item.cover){
+        const img=newsCover(item);img.loading='lazy';art.append(img);
+      }
+      const arrow=newsEl('span','news-read');
+      arrow.setAttribute('aria-hidden','true');
+      arrow.innerHTML='<svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'.repeat(2);
+      card.append(art,newsMeta(item),newsEl('span','news-title',item.title),arrow);
+      // 整卡使用一个原生按钮，圆形箭头单独响应悬停，点击后先回弹再展开。
+      card.addEventListener('click',async e=>{
+        if(index!==current||state.modal||activating||suppressClick&&e.detail!==0)return;
+        activating=true;
+        try{
+          if(!state.reduced){
+            card.classList.add('is-pressing');
+            await animateElement(arrow,[
+              {transform:'scale(.84)'},{transform:'scale(1.055)',offset:.68},{transform:'scale(1)'}
+            ],{duration:165,easing:'cubic-bezier(.3,.05,.32,1)'});
+          }
+          if(index===current&&!state.modal)showStory(item,card);
+        }finally{
+          activating=false;card.classList.remove('is-pressing');
+        }
+      });
+      track.append(card);
+      return card;
+    });
+    if(!more)return;
+    root.setAttribute('aria-roledescription','carousel');
+    $('newsControls').hidden=false;rail.classList.add('has-many');
+    function select(index,focus=false){
+      const nextIndex=clamp(index,0,cards.length-1);
+      const focusCard=focus||cards.includes(document.activeElement);
+      current=nextIndex;
+      cards.forEach((card,i)=>{card.inert=i!==current;});
+      track.style.setProperty('--news-step',-current);
+      track.style.removeProperty('--news-pull');
+      prev.disabled=current===0;next.disabled=current===cards.length-1;
+      $('newsCount').textContent=[current+1,cards.length].map(v=>String(v).padStart(2,'0')).join(' / ');
+      if(focusCard)cards[current].focus({preventScroll:true});
+    }
+    select(0);
+    prev.addEventListener('click',()=>select(current-1,document.activeElement===prev&&current===1));
+    next.addEventListener('click',()=>select(current+1,document.activeElement===next&&current===cards.length-2));
+    root.addEventListener('keydown',event=>{
+      if(event.ctrlKey||event.altKey||event.metaKey)return;
+      const step={ArrowLeft:-1,ArrowRight:1,Home:-cards.length,End:cards.length}[event.key];
+      if(!step)return;
+      event.preventDefault();event.stopPropagation();select(current+step,true);
+    });
+    // 横向才接管指针，纵向手势仍由整页处理。拖动结束时避免误开文章。
+    rail.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      suppressClick=false;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:e.timeStamp,active:false,dx:0};
+    });
+    rail.addEventListener('pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.active){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+        if(Math.abs(dx)<=Math.abs(dy)){drag=null;return;}
+        rail.setPointerCapture(e.pointerId);
+        rail.classList.add('is-dragging');drag.active=suppressClick=true;
+      }
+      const edge=current===0&&dx>0||current===cards.length-1&&dx<0;
+      drag.dx=dx;
+      track.style.setProperty('--news-pull',(edge?dx*.14:dx)+'px');
+    });
+    function endDrag(e){
+      // 触屏会把最初的捕获从按钮转给轨道，忽略由子元素冒泡的释放事件。
+      if(e.type==='lostpointercapture'&&e.target!==rail)return;
+      if(!drag||drag.id!==e.pointerId)return;
+      const {dx,start,active}=drag;drag=null;
+      if(!active)return;
+      rail.classList.remove('is-dragging');
+      const commit=e.type==='pointerup'&&(Math.abs(dx)>Math.min(rail.clientWidth*.17,110)||Math.abs(dx)>28&&Math.abs(dx)/(e.timeStamp-start)>.42);
+      select(current-(commit?Math.sign(dx):0));
+    }
+    for(const name of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(name,endDrag);
+    rail.addEventListener('pointerleave',()=>{if(!drag?.active)drag=null;});
+    // 区分触控板的水平惯性和页面已有的纵向滚动阻尼。
+    let last=-Infinity,amount=0,spent=false;
+    rail.addEventListener('wheel',e=>{
+      if(e.ctrlKey||e.metaKey||!e.shiftKey&&Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;
+      if(e.cancelable)e.preventDefault();
+      e.stopPropagation();
+      const dx=(e.deltaX||e.deltaY)*(e.deltaMode===1?16:e.deltaMode===2?rail.clientWidth:1);
+      if(e.timeStamp-last>210){amount=0;spent=false;}
+      last=e.timeStamp;
+      if(spent||drag)return;
+      amount+=dx;
+      if(Math.abs(amount)>32){spent=true;select(current+Math.sign(amount));}
+    },{passive:false});
+  }
+
+  function newsFigure(part){
+    const figure=newsEl('figure','story-figure');
+    const label=part.label||'Figure',caption=newsEl('figcaption');
+    caption.append(newsEl('b','',label),newsEl('span','',part.caption));
+    const isMap=!!part.maps?.length,isSet=isMap||!!part.panels?.length;
+    const container=isSet?newsEl('div',isMap?'map-grid':'figure-panels'):figure;
+    if(isSet){figure.classList.add(isMap?'map-figure':'panel-figure');figure.append(container);}
+    const entries=isMap?part.maps:isSet?part.panels:[[label,part.figure,part.alt]];
+    entries.forEach(([name,file,alt])=>{
+      const visual=newsEl('div','story-visual'),image=new Image();
+      image.alt=isMap?name+' — contribution of sentiment to estimated depression risk by city in China':alt||'';
+      image.decoding='async';image.draggable=false;
+      if(!part.original)image.className='on-paper';
+      image.addEventListener('error',()=>{
+        visual.hidden=true;
+        if(!isSet||!container.querySelector('.story-visual:not([hidden])'))figure.hidden=true;
+      },{once:true});
+      visual.append(image);
+      if(isMap)visual.append(newsEl('span','map-title',name));
+      image.src=newsFile(file);
+      container.append(visual);
+    });
+    figure.append(caption);
+    return figure;
+  }
+  // 纵向排版让每幅图在进入屏幕时渐显，宽屏由 syncStory 控制交叠切换。
+  const revealFigure=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      entry.target.classList.add('is-seen');
+      revealFigure.unobserve(entry.target);
+    }
+  },{root:storyScroll,threshold:.04});
+  let storyPanels=[],currentPanel=-1,storyRaf=0;
+  function showStory(item,trigger){
+    const frag=document.createDocumentFragment();
+    const head=newsEl('header','story-head'),titles=newsEl('div','story-titles');
+    const title=newsEl('h2','news-title',item.title);title.id='storyTitle';
+    titles.append(newsMeta(item),title);head.append(titles);frag.append(head);
+    revealFigure.disconnect();
+    const cover=newsEl('figure','story-figure is-cover is-current');
+    if(item.cover){
+      const art=newsEl('div','story-visual'+(item.coverStyle==='ink'?' is-ink':''));
+      art.append(newsCover(item));cover.append(art);frag.append(cover);
+    }
+    storyPanels=[{start:head,figure:cover}];currentPanel=0;
+    for(const [i,part] of item.sections.entries()){
+      const block=newsEl('section','story-copy'+(i===0?' is-lead':''));
+      if(part.heading)block.append(newsEl('h3','',part.heading));
+      for(const text of part.paragraphs)block.append(newsEl('p','',text));
+      if(i===0)head.append(block);else frag.append(block);
+      if(part.figure||part.maps?.length||part.panels?.length){
+        const figure=newsFigure(part);frag.append(figure);
+        storyPanels.push({start:block,figure});
+      }
+    }
+    const paper=item.paper;
+    if(paper?.title){
+      const credit=newsEl('footer','story-credit');
+      credit.append(newsEl('h3','',paper.title),newsEl('p','',paper.authors));
+      if(/^https?:\/\//.test(paper.link)){
+        const link=newsEl('a','','Read the paper');
+        link.href=paper.link;link.target='_blank';link.rel='noopener noreferrer';
+        link.insertAdjacentHTML('beforeend','<svg class="ui-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5H19V18"/></svg>');
+        credit.append(link);
+      }
+      frag.append(credit);
+    }
+    newsStory.style.setProperty('--story-rows',item.sections.length+(paper?.title?1:0));
+    newsStory.replaceChildren(frag);
+    for(const {figure} of storyPanels.slice(1))revealFigure.observe(figure);
+    $('newsProgress').style.transform='scaleX(0)';
+    openDialog('newsDialog',trigger);
+  }
+  function syncStory(){
+    storyRaf=0;
+    if(!newsDialog.open||!storyPanels.length)return;
+    const h=storyScroll.clientHeight,y=storyScroll.scrollTop,max=Math.max(1,storyScroll.scrollHeight-h);
+    let index=0;
+    if(newsLayout.matches){
+      const at=y+.48*h;
+      storyPanels.forEach(({start,figure},i)=>{if(!figure.hidden&&start.offsetTop<=at)index=i;});
+      if(y>=max-2){
+        const last=storyPanels.findLastIndex(p=>!p.figure.hidden);
+        if(last>=0)index=last;
+      }
+    }
+    if(index!==currentPanel){
+      storyPanels[currentPanel].figure.classList.remove('is-current');
+      storyPanels[index].figure.classList.add('is-current');
+      currentPanel=index;
+    }
+    $('newsProgress').style.transform='scaleX('+clamp(y/max)+')';
+  }
+  function queueStory(){if(!storyRaf&&newsDialog.open)storyRaf=requestAnimationFrame(syncStory);}
+  storyScroll.addEventListener('scroll',queueStory,{passive:true});
+  const articleResize=new ResizeObserver(queueStory);
+  articleResize.observe(storyScroll);articleResize.observe(newsStory);
+
+  // 从卡片的真实边界展开，关闭时返回同一处。视口旋转时重新取卡片的宽度与位置。
+  function newsTransition(trigger,closing){
+    const r=trigger.getBoundingClientRect(),w=innerWidth,h=innerHeight;
+    if(closing&&w!==state.width){
+      return animateElement(newsDialog,[{opacity:1},{opacity:0}],{duration:350,easing:MOTION.exit,fill:'forwards'});
+    }
+    const edges=[clamp(r.top,0,h),clamp(w-r.right,0,w),clamp(h-r.bottom,0,h),clamp(r.left,0,w)];
+    const radius=getComputedStyle(trigger).borderTopLeftRadius;
+    const closed={clipPath:'inset('+edges.map(n=>n+'px').join(' ')+' round '+radius+')',opacity:0};
+    const open={clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1};
+    if(!closing){
+      storyScroll.scrollTop=0;syncStory();
+      animateElement(newsStory.querySelector('.story-titles'),[{opacity:0,transform:'translateY(32px)'},{opacity:1,transform:'none'}],{duration:820,delay:95,fill:'backwards'});
+      const img=newsStory.querySelector('.is-cover .story-visual');
+      if(img)animateElement(img,[{opacity:0,transform:'scale(1.035)'},{opacity:1,transform:'none'}],{duration:950});
+    }
+    return animateElement(newsDialog,closing?[open,closed]:[closed,open],{
+      duration:closing?445:780,easing:closing?MOTION.exit:'cubic-bezier(.16,.86,.23,1)',fill:closing?'forwards':'none'
+    });
+  }
+
   function refreshPublications(){
     const fragment=document.createDocumentFragment();
     for(const p of DATA.publications){
@@ -4886,13 +5652,13 @@ THREE.OBJLoader = ( function () {
     if(webkit&&state.nativeScroll){
       for(const img of [$('archBand'),coverImage,...slides.map(s=>s.img)])if(img)img.decoding='sync';
     }
-    initBoundarySlides();prepareSlideLetters();buildPhotoColumns();refreshPublications();initAccordions();initMusic();
+    initBoundarySlides();prepareSlideLetters();buildPhotoColumns();initNews();refreshPublications();initAccordions();initMusic();
     const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
       if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}
     }),{threshold:.08});
     document.querySelectorAll('[data-reveal]').forEach(el=>observer.observe(el));
     const resizeObserver=new ResizeObserver(scheduleMeasure);
-    resizeObserver.observe($('experience'));resizeObserver.observe($('research'));resizeObserver.observe($('publicationList'));resizeObserver.observe($('contact').querySelector('.contact__inner'));
+    resizeObserver.observe($('news'));resizeObserver.observe($('experience'));resizeObserver.observe($('research'));resizeObserver.observe($('publicationList'));resizeObserver.observe($('contact').querySelector('.contact__inner'));
     let completed=0,shown=0;
     const progressTimer=setInterval(()=>{
       const cap=completed>=4?100:Math.min(94,completed/4*100+12);shown=Math.min(cap,shown+(cap-shown)*.15+.4);
