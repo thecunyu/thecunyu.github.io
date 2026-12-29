@@ -750,21 +750,56 @@ html.native-scroll main { overflow:clip; }
   }
   .native-scroll .hero__statement { text-shadow:0 1px 6px #00142266; }
 }
-/* 在 Safari 的两条工具栏后只保留黑色。城市画布仍用稳定的大视口高度，
-   地址栏展开时只收窄可见部分，不缩放模型。 */
-@media(max-width:1100px) {
-  html.native-scroll {
-    background:#000;
-    --safe-top:env(safe-area-inset-top,0px);
-    --safe-bottom:env(safe-area-inset-bottom,0px);
-  }
-  .native-scroll .city-scene {
-    clip-path:inset(calc(2 * var(--safe-top)) 0 calc(100lvh - 100dvh + 2 * var(--safe-bottom)) 0);
-  }
-  .native-scroll .city-chapter {
-    --crop-top:calc(var(--chrome-top) + var(--mark) + 14px);
-    --crop-bottom:calc(100% - 100dvh + var(--safe-bottom));
-  }
+/* 触屏的正文在固定窗口内原生滚动。窗口和城市都不随正文移动，
+   顶部给导航留出空间，底部直接以可滚动区域的底边为界。 */
+.city-frame,.reading-frame { display:contents; }
+html.reader-active {
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --rail:calc(var(--chrome-top) + var(--mark) + 14px);
+  --reading-source:--reading;
+}
+html.reader-active,html.reader-active body {
+  height:100%; overflow:hidden; overscroll-behavior:none; background:#000;
+}
+.reader-active body { timeline-scope:--reading; }
+.reader-active .city-frame {
+  display:block; position:fixed; inset:var(--safe-top) 0 var(--safe-bottom);
+  overflow:hidden; z-index:0; pointer-events:none;
+}
+.reader-active .city-scene { position:absolute; top:calc(-2 * var(--safe-top)); }
+.reader-active .reading-frame {
+  display:block; position:fixed; inset:var(--rail) 0 var(--safe-bottom);
+  z-index:1; overflow:hidden; overflow:clip;
+}
+.reader-active #main {
+  position:absolute; inset:calc(-1 * var(--rail)) 0 0;
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:none;
+  overflow-anchor:none; scrollbar-width:none; scroll-timeline:--reading block;
+  scroll-padding-top:var(--rail);
+}
+.reader-active #main::-webkit-scrollbar { display:none; }
+.reader-active .is-loading #main,.reader-active.has-modal #main { overflow-y:hidden; }
+.reader-active #home { height:min(100svh,var(--port-h,100svh)); }
+/* 到达纯黑背景后，作品可以覆盖导航下方。正文仍止于导航底边。 */
+.reader-active.work-coming .reading-frame { overflow:visible; }
+.reader-active.work-coming #main::before,
+.reader-active.work-coming .reading-frame::after {
+  content:""; position:fixed; inset:0 0 auto; background:#000;
+}
+.reader-active.work-coming #main::before { height:var(--rail); z-index:1; }
+/* 全屏作品仍止于状态栏下方。 */
+.reader-active.work-coming .reading-frame::after { height:var(--safe-top); z-index:3; pointer-events:none; }
+.reader-active #cityChapter { z-index:0; }
+.reader-active #story {
+  z-index:2; height:var(--port-h,100svh); margin-top:calc(-1 * var(--port-h,100svh));
+}
+.reader-active #story :is(.story-pin,.story-screen,.arch-chapter,.photography,.arch-stage,.photo-stage) {
+  height:var(--port-h,100svh);
+}
+.reader-active #story .contact { min-height:var(--port-h,100svh); }
+@media(max-width:600px) {
+  .reader-active #story .contact__inner { height:var(--port-h,100svh); padding-bottom:16px; }
 }
 .native-scroll .city-scene .city-grain {
   inset:0; mix-blend-mode:normal; opacity:.065;
@@ -776,12 +811,6 @@ html.native-scroll main { overflow:clip; }
 
 /* 用与 smooth() 相同的曲线，把正文渐暗和大图前的退场交给原生滚动。
    时间线只挂在真实文档滚动区间，作品内的手势沿用独立进度。 */
-/* 将首屏至 Experience 整段正文裁在当前可见窗口内。
-   裁边随文档等速移动，上沿避开固定导航，下沿贴合安全区。 */
-@keyframes readingWindow {
-  from { clip-path:inset(var(--crop-top) 0 var(--crop-bottom) 0) }
-  to { clip-path:inset(calc(var(--crop-top) + var(--travel)) 0 calc(var(--crop-bottom) - var(--travel)) 0) }
-}
 @keyframes readingShade { from { opacity:0 } to { opacity:.93 } }
 @keyframes readingBlur { from { filter:blur(0px) } to { filter:blur(3.2px) } }
 @keyframes blackBackdrop { from { opacity:0 } to { opacity:1 } }
@@ -789,12 +818,6 @@ html.native-scroll main { overflow:clip; }
 @keyframes experienceExit {
   from { opacity:1; transform:translate3d(0,0,0) scale(1) }
   to { opacity:.3; transform:translate3d(0,20lvh,0) scale(.98) }
-}
-@media(max-width:1100px) {
-  .scroll-effects .city-chapter {
-    animation:readingWindow auto linear both;
-    animation-timeline:scroll(root block); animation-range:0px var(--travel);
-  }
 }
 .scroll-effects .city-shade { animation-name:readingShade; }
 .scroll-effects .city-scene>canvas,.scroll-effects .city-scene.city-still::before { animation-name:readingBlur; }
@@ -805,7 +828,7 @@ html.native-scroll main { overflow:clip; }
 .scroll-effects .city-scene.city-still::before {
   animation-timing-function:cubic-bezier(.333333,0,.666667,1);
   animation-fill-mode:both; animation-duration:auto;
-  animation-timeline:scroll(root block); animation-range:var(--fade-from) var(--fade-to);
+  animation-timeline:var(--reading-source,scroll(root block)); animation-range:var(--fade-from) var(--fade-to);
 }
 @media (prefers-reduced-motion:no-preference) {
   .native-scroll:not(.scroll-effects,.has-modal) :is(.city-shade,.city-black) { transition:opacity 65ms linear; }
@@ -1532,9 +1555,12 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   </svg>
   <div id="menuBlur" class="menu-blur" hidden aria-hidden="true"></div>
   <a class="site-logo" href="#home" aria-label="Cunyu Yuan — Home"><img src="图片/logo-white.png" width="42" height="42" alt="Cunyu Yuan logo"></a>
-  <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div><div class="city-black" id="cityBlack"></div></div>
+  <div class="city-frame">
+    <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div><div class="city-black" id="cityBlack"></div></div>
+  </div>
   <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menuDialog"><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
 
+  <div class="reading-frame">
   <main id="main">
     <section class="city-chapter" id="cityChapter" aria-label="Research and academic work">
       <section class="hero" id="home" aria-label="Cunyu Yuan">
@@ -1642,6 +1668,7 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
     </section>
     </div></div></div>
   </main>
+  </div>
 
   <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu"><span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#research">Research</a><a href="#news">News</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#architecture">Architecture</a><a href="#photography">Photography</a><a href="#contact">Contact</a></nav></div></dialog>
   <dialog class="news-dialog" id="newsDialog" aria-labelledby="storyTitle">
@@ -3784,7 +3811,21 @@ THREE.OBJLoader = ( function () {
   const maxScroll=()=>state.maxScroll;
   const dom={};
   ['heroIntro','cityScene','cityShade','cityBlack','experience','photography','contact','photoStage','photoGallery','photoCover','photoWindow','photoCoverImage','photoPhrase','photoDimmer'].forEach(id=>{dom[id]=$(id);});
-  dom.cityChapter=$('cityChapter');
+  dom.main=$('main');
+  // 仅这里区分正文滚动容器。作品区的逻辑进度仍由原有手势控制。
+  const physicalY=()=>state.reader?dom.main.scrollTop:window.scrollY;
+  function setPhysicalY(y){
+    if(state.reader)dom.main.scrollTop=y;
+    else window.scrollTo(0,y);
+  }
+  function syncReader(){
+    const previous=state.reader;
+    const active=state.nativeScroll&&innerWidth<=1100;
+    document.documentElement.classList.toggle('reader-active',active);
+    state.reader=active;
+    if(active)style(dom.main,'--port-h',dom.main.clientHeight+'px');
+    return previous!==active;
+  }
   dom.logo=document.querySelector('.site-logo');dom.contactScene=document.querySelector('.contact-scene');
   dom.contactInner=dom.contact.querySelector('.contact__inner');
   dom.storyPin=document.querySelector('.story-pin');
@@ -3826,7 +3867,7 @@ THREE.OBJLoader = ( function () {
     for(let n=el;n&&n!==document.body;n=n.parentElement){
       if(n.style.transform&&n.style.transform!=='none'){saved.push([n,n.style.transform]);n.style.transform='none';}
     }
-    const y=el.getBoundingClientRect().top+scrollY;
+    const y=el.getBoundingClientRect().top+physicalY();
     saved.forEach(([node,transform])=>{node.style.transform=transform;});
     return y;
   };
@@ -3836,8 +3877,8 @@ THREE.OBJLoader = ( function () {
   function writeScroll(y){
     if(state.nativeScroll&&state.layout.archTop){setStoryPosition(y);return;}
     state.currentScroll=clamp(y,0,maxScroll());
-    window.scrollTo(0,state.currentScroll);
-    state.writtenScroll=scrollY;state.sy=scrollY;state.dirty=true;
+    setPhysicalY(state.currentScroll);
+    state.writtenScroll=state.sy=physicalY();state.dirty=true;
   }
   function syncNativeScrollLimit(){
     // 部分应用内浏览器在收起地址栏时会短暂低报可见高度。
@@ -3864,18 +3905,17 @@ THREE.OBJLoader = ( function () {
   }
   const scrollEffectsSupported=CSS.supports('animation-timeline:scroll(root block)')&&
     CSS.supports('animation-range:1px 2px')&&CSS.supports('animation-duration:auto');
+  const namedScrollSupported=CSS.supports('timeline-scope:--reading')&&CSS.supports('scroll-timeline:--reading block');
   function syncScrollEffects(l,h){
-    // 本地文件带有 Jekyll 文件头，加载遮帘解除滚动锁后才能确定根滚动元素。
-    l.scrollEffects=state.ready&&state.nativeScroll&&!state.reduced&&scrollEffectsSupported&&!!document.scrollingElement;
+    l.scrollEffects=state.ready&&state.nativeScroll&&!state.reduced&&scrollEffectsSupported&&
+      (state.reader?namedScrollSupported:!!document.scrollingElement);
     document.documentElement.classList.toggle('scroll-effects',l.scrollEffects);
     if(!l.scrollEffects)return;
-    style(dom.cityChapter,'clip-path','');
     // 和布局一起测量，工具栏伸缩、手指移动时都不用重读元素的位置。
     function range(el,start,end){
       style(el,'--fade-from',start+'px');
       style(el,'--fade-to',end+'px');
     }
-    style(dom.cityChapter,'--travel',l.archTop+'px');
     range(dom.heroIntro,.06*.72*h,.8*.72*h);
     range(dom.cityShade,.18*h,1.02*h);
     range(dom.cityScene,.12*h,l.blurEnd);
@@ -3887,9 +3927,10 @@ THREE.OBJLoader = ( function () {
   }
   function measure(){
     if(state.modal)return;
+    const readerChanged=syncReader();
     const old=state.layout,anchor=state.measureAnchor,anchorY=anchor?.getBoundingClientRect().top;
     const w=innerWidth,h=archStage.clientHeight||innerHeight,sizeChanged=w!==state.width||h!==state.height;
-    const preserveChapter=!sizeChanged&&old.archTop&&scrollY>=old.archTop-h;
+    const preserveChapter=!sizeChanged&&old.archTop&&physicalY()>=old.archTop-h;
     const resizing=state.nativeScroll&&old.archTop&&sizeChanged;
     const previousY=old.beforeResize??state.sy;
     if(resizing){
@@ -3975,11 +4016,11 @@ THREE.OBJLoader = ( function () {
           if(at>=0)next=to[at];
           else if(upper>0)next=lerp(to[upper-1],to[upper],(y-from[upper-1])/(from[upper]-from[upper-1]));
           else next=l.photoEnd+(y-old.photoEnd)*h/(old.contactTop-old.photoEnd);
-        }else next=Math.min(scrollY,l.archTop);
+        }else next=Math.min(readerChanged?y:physicalY(),l.archTop);
         if(resizing||Math.abs(state.sy-next)>.01){
           state.reposition=true;setStoryPosition(next);state.reposition=false;
         }
-      }else if(!state.switchingInput)state.sy=Math.min(l.archTop,Math.max(0,scrollY));
+      }else if(!state.switchingInput)state.sy=Math.min(l.archTop,Math.max(0,physicalY()));
     }
     else state.maxScroll=Math.max(0,contactRawTop+dom.contact.offsetHeight+loss-innerHeight);
     let correction=anchor?anchor.getBoundingClientRect().top-anchorY:preserveChapter?archTop-old.archTop:0;
@@ -4055,7 +4096,10 @@ THREE.OBJLoader = ( function () {
     if(el.id==='photography')target=state.layout.photoTop;
     if(el.id==='contact')target=state.layout.contactTop;
     if(el.id==='experience')target=state.layout.experienceTop;
-    if(el.closest('.academic'))target-=Math.max(88,state.height*.13);
+    if(el.closest('.academic')){
+      const header=state.reader?dom.main.parentElement.getBoundingClientRect().top:0;
+      target-=Math.max(88,state.height*.13,header+20);
+    }
     scrollToY(target,650,()=>{
       if(state.nativeScroll&&el.id==='architecture')state.deckIndex=0;
       el.setAttribute('tabindex','-1');el.focus({preventScroll:true});
@@ -4240,7 +4284,7 @@ THREE.OBJLoader = ( function () {
     y=clamp(y,0,maxScroll());
     if(y>=l.archTop){
       // 在场景内部既不滚动整页，也不对浏览器的惯性逐帧回拉。
-      if(prev<l.archTop||state.restoring||state.reposition)window.scrollTo(0,l.archTop);
+      if(prev<l.archTop||state.restoring||state.reposition)setPhysicalY(l.archTop);
       if(onDeck(y)&&!onDeck(prev)&&!state.reposition){
         state.deckIndex=prev<l.archGallery?0:slides.length-1;
       }
@@ -4249,16 +4293,15 @@ THREE.OBJLoader = ( function () {
         if(Math.abs(port.scrollTop-d)>.5)port.scrollTop=d;
       }
     }else{
-      window.scrollTo(0,y);y=Math.min(l.archTop,Math.max(0,scrollY));
+      setPhysicalY(y);y=Math.min(l.archTop,Math.max(0,physicalY()));
     }
     state.currentScroll=state.sy=y;state.dirty=true;
   }
-  // 点击系统状态栏时，浏览器只会滚动文档。若文档已经离开固定章节，
-  // 交还给原生滚动，不能再用旧卡片或画廊坐标遮住首页，也不能打断系统回顶动画。
+  // 正文已离开固定章节时，交还给原生滚动，避免卡片或画廊遮住正文。
   function resumeDocumentScroll(){
     if(!state.nativeScroll||!state.ready||state.modal||state.restoring||state.reposition||
        state.switchingInput||innerWidth!==state.width)return false;
-    const l=state.layout,y=Math.max(0,scrollY);
+    const l=state.layout,y=Math.max(0,physicalY());
     if(!l.archTop||state.sy<l.archTop||y>=l.archTop-Math.max(48,state.height-l.smallHeight+8))return false;
     touchSequence++;
     input.touch=null;releaseEdge();cancelScroll();stopCardAnimations();
@@ -4314,7 +4357,7 @@ THREE.OBJLoader = ( function () {
       setStoryPosition(state.scrollAnimation.to);
     cancelScroll();
     if(state.sy<l.archTop){
-      const y=clamp(scrollY,0,l.archTop);
+      const y=clamp(physicalY(),0,l.archTop);
       state.sy=y>=l.archTop-TOUCH_SLOP?l.archTop:y;
       state.dirty=true;wake();
     }
@@ -4393,7 +4436,7 @@ THREE.OBJLoader = ( function () {
     const t=input.touch;
     if(!t||t.local||t.gallery||event.touches.length!==1||state.modal)return;
     const y=event.touches[0].clientY,delta=t.y-y;t.y=y;
-    if(scrollY<=0&&delta<0)pullEdge(delta);else edge.pull=0;
+    if(physicalY()<=0&&delta<0)pullEdge(delta);else edge.pull=0;
   },{passive:true});
   function coastTouch(t,event){
     const {low,high}=t.bounds,from=state.sy,drag=t.pendingY??from;
@@ -4548,13 +4591,15 @@ THREE.OBJLoader = ( function () {
     lockedDialogs.set(id,trigger||document.activeElement);
     // 弹窗固定 body 时文档暂时失去滚动范围，先保留打开菜单前的画面。
     // 关闭时 restoreDialog() 会重新测量并恢复时间线。
-    if(state.layout.scrollEffects){
+    if(state.layout.scrollEffects&&!state.reader){
       const {sy,height:h,layout:l}=state;
       renderReading(sy,h,l);
       if(sy<l.archTop)style($('typeCaption'),'opacity',String(smooth(l.archTop-.88*h,l.archTop-.08*h,sy)));
       document.documentElement.classList.remove('scroll-effects');
     }
-    const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
+    if(!state.reader){
+      const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
+    }
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
     document.querySelectorAll('.aurora').forEach(el=>el.classList.add('is-paused'));
@@ -4968,10 +5013,6 @@ THREE.OBJLoader = ( function () {
   }
   function renderReading(sy,h,l){
     // 减少动态效果、打开弹窗或浏览器不支持滚动时间线时，直接使用正文坐标。
-    const offset=Math.min(Math.max(sy,0),l.archTop);
-    const clip=state.nativeScroll&&state.width<=1100?
-      `inset(calc(var(--crop-top) + ${offset}px) 0 calc(var(--crop-bottom) - ${offset}px) 0)`:'';
-    style(dom.cityChapter,'clip-path',clip);
     setHeroPose(sy,h);
     const blurP=smooth(h*.12,l.blurEnd,sy);
     const black=smooth(l.blurEnd,l.blackEnd,sy);
@@ -4987,6 +5028,7 @@ THREE.OBJLoader = ( function () {
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
     // 在原来的模糊结束处接着压黑。Experience 标题到达屏幕中线时，背景已是纯黑。
     state.cityBlackedOut=sy>=l.blackEnd;
+    document.documentElement.classList.toggle('work-coming',!!state.reader&&state.cityBlackedOut);
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
     if(!l.scrollEffects)renderReading(sy,h,l);
@@ -6132,6 +6174,7 @@ THREE.OBJLoader = ( function () {
   async function boot(){
     if('scrollRestoration'in history)history.scrollRestoration='manual';
     document.documentElement.classList.toggle('native-scroll',state.nativeScroll);
+    syncReader();
     writeScroll(0);state.targetScroll=0;
     // 入场前先清空标题：加载完成时 CUNYU YUAN 只能随打字乱码动画逐字出现，
     // 否则帘子揭开的一瞬间会先闪现完整标题、再回到乱码重播。
@@ -6171,16 +6214,16 @@ THREE.OBJLoader = ( function () {
     await Promise.all([fonts,images,city,delay]);
     clearInterval(progressTimer);$('loadPercent').textContent='100';measure();await releaseLoader();window.__siteReady=true;
   }
-  addEventListener('scroll',()=>{
-    if(state.modal||state.restoring)return;
+  function onPageScroll(event){
+    if(event.currentTarget!==(state.reader?dom.main:window)||state.modal||state.restoring)return;
     if(preserveRotation())return;
     if(state.nativeScroll){
       if(resumeDocumentScroll()||state.scrollAnimation||input.touch?.local)return;
-      const top=state.layout.archTop;
+      const top=state.layout.archTop,position=physicalY();
       // 浏览器工具栏和尾部惯性只能改变正文位置，不能改写已经进入的场景。
-      if(state.sy>=top&&scrollY>=top-TOUCH_SLOP)return;
+      if(state.sy>=top&&position>=top-TOUCH_SLOP)return;
       if(state.sy>top)return;
-      const y=scrollY>=top-TOUCH_SLOP?top:Math.max(0,scrollY);
+      const y=position>=top-TOUCH_SLOP?top:Math.max(0,position);
       if(y===state.sy)return;
       state.currentScroll=state.targetScroll=state.sy=y;state.dirty=true;wake();return;
     }
@@ -6190,9 +6233,11 @@ THREE.OBJLoader = ( function () {
     if(state.nativeScroll||Math.abs(scrollY-state.writtenScroll)>1){state.currentScroll=state.sy;state.landing=null;}
     if(!state.scrollAnimation&&!wheelDamping)state.targetScroll=state.sy;
     state.dirty=true;wake();
-  },{passive:true});
-
-  addEventListener('scrollend',resumeDocumentScroll,{passive:true});
+  }
+  for(const scroller of [window,dom.main]){
+    scroller.addEventListener('scroll',onPageScroll,{passive:true});
+    scroller.addEventListener('scrollend',resumeDocumentScroll,{passive:true});
+  }
   addEventListener('pageshow',resumeDocumentScroll,{passive:true});
 
   function preserveRotation(){
@@ -6201,14 +6246,16 @@ THREE.OBJLoader = ( function () {
     state.layout.beforeResize??=state.sy;
     return true;
   }
-  // Browser chrome changes visualViewport during a swipe. Keep animation lengths
-  // stable (lvh); only remeasure actual layout changes, never reset native inertia.
+  // 只在实际布局尺寸变化时重测，滑动中不根据可视视口偏移重设滚动位置。
   addEventListener('resize',()=>{
-    if(innerWidth===state.width&&archStage.clientHeight===state.height)return;
+    if(innerWidth===state.width&&archStage.clientHeight===state.height&&(!state.reader||dom.main.clientHeight===state.height))return;
     // 旋转时浏览器有时会在下一帧测量前自行移动 scrollY，先保留上一帧的位置。
     if(state.nativeScroll&&!state.modal&&state.layout.beforeResize==null)state.layout.beforeResize=state.sy;
     scheduleMeasure();
   },{passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(()=>{
+    if(state.reader&&!state.modal&&dom.main.clientHeight!==state.height)scheduleMeasure();
+  }).observe(dom.main);
   window.visualViewport?.addEventListener('resize',()=>{
     if(!state.nativeScroll||state.modal||state.restoring||!state.layout.archTop)return;
     if(preserveRotation())return;
