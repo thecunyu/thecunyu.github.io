@@ -41,7 +41,8 @@ layout: null
     },
     transitionResistance: 100, // 交接处阻力区间，单位像素，建议 80～120
     // 复制下面整个对象即可新增一篇。两篇起自动启用横向切换。
-    // cover 同时用于卡片和正文。黑底点云用 "ink"，普通照片用 "photo"。
+    // cover 同时用于卡片和正文。黑底点云用 "ink"，宽幅流程图用 "diagram"，普通照片用 "photo"。
+    // date 可填 YYYY-MM 或 YYYY-MM-DD，按填写的精度显示。
     // 第一节是导语，后续每节可配一张 figure、一组 panels 或一组 maps。原色图设 original: true。
     news: [
       {
@@ -130,6 +131,95 @@ layout: null
           title: "Depression risk associated with idealized sentiment toward urban places on social media",
           authors: "Cunyu Yuan, Xia Zhang, Luliang Tang, Danning Xu & Hong Yang",
           link: "https://doi.org/10.1038/s44284-026-00516-x"
+        }
+      },
+      {
+        journal: "Sustainable Cities and Society",
+        date: "2025-01",
+        title: "How people perceive commercial space",
+        cover: "news-2-cover.jpg",
+        coverStyle: "diagram",
+        coverAlt: "The CBEES framework links descriptions of individual features of the built environment to public sentiment across sites and over time.",
+        sections: [
+          {
+            paragraphs: [
+              "A single point on a map can represent an entire commercial complex. How do people perceive the individual spaces within it, from the passageways they move through to the atriums where they gather?",
+              "We compared three forms of commercial space at 12 sites in Wuhan. Four sites consisted of a single building, four had public spaces spread across a group of buildings, and four were street blocks with outdoor pedestrian areas."
+            ]
+          },
+          {
+            heading: "Tracking 48 features over time",
+            paragraphs: [
+              "We developed a method called CBEES for a fine-grained analysis of commercial space. It distinguished 48 features of the built environment, from stairs, signs and vegetation to light, sound and temperature.",
+              "We drew on 12,732 descriptions of the built environment from a collection of 31,093 comments on Dianping. For each description, we measured how closely the text related to each feature and used these weights to track sentiment month by month.",
+              "Gardens attracted more positive sentiment in spring and summer. During the pandemic, negative sentiment about crowds subsided, while concerns about cleanliness became more pronounced. In late 2022, negative sentiment rose across most features."
+            ],
+            figure: "news-2-fig3.jpg", stackHeatmaps: true,
+            label: "Fig. 3",
+            alt: "Two heat maps trace monthly sentiment for 48 features from 2018 to 2024. Positive sentiment about gardens recurs in warmer months, while negative sentiment rises across many features in late 2022.",
+            caption: "Monthly patterns of positive (a) and negative (b) sentiment. Each row represents one feature. The order of features differs between panels."
+          },
+          {
+            heading: "Movement and comfort in commercial space",
+            paragraphs: [
+              "Which features were most closely associated with how people felt about a place? We used the 48 feature weights in a random forest model to distinguish positive from negative descriptions.",
+              "Across all 12 sites, food streets and commercial complexes ranked highest in importance. Crowds (7.9%) and temperature (5.9%) came next.",
+              "Among the features that connect different parts of a building, stairs and lifts accounted for 5.6% of the model’s total feature importance, more than twice the share for passageways (2.3%)."
+            ],
+            figure: "news-2-fig7.jpg",
+            label: "Fig. 7",
+            alt: "Food streets, commercial complexes, crowds, temperature, and stairs and lifts rank highest. The bars distinguish six categories of the built environment.",
+            caption: "The 25 features shown accounted for 81.4% of total feature importance. Colours distinguish functions, transport, public space, landscape, signage and spatial design."
+          },
+          {
+            heading: "Stairs, lifts and atriums",
+            paragraphs: [
+              "We then examined how the probability of positive sentiment changed as a particular feature became more prominent in a description.",
+              "For stairs and lifts, the probability declined gradually across most of the range. For lobbies and atriums, it fell sharply over a narrow range and then levelled off.",
+              "Food streets and crowds showed opposite patterns. The probability rose sharply as descriptions focused more on food streets and fell as they focused more on crowds."
+            ],
+            panels: [
+              ["Fig. 8a", "news-2-fig8a.jpg", "The predicted probability of positive sentiment rises sharply near an attention score of 158 for food streets."],
+              ["Fig. 8b", "news-2-fig8b.jpg", "The curve for crowds falls steeply between attention scores of about 106 and 109."],
+              ["Fig. 8d", "news-2-fig8d.jpg", "The probability of positive sentiment falls gradually as the attention score for stairs and lifts increases."],
+              ["Fig. 8h", "news-2-fig8h.jpg", "The curve for lobbies and atriums falls sharply near an attention score of 95, then flattens."]
+            ],
+            label: "Fig. 8",
+            caption: "The horizontal axis shows how closely a description relates to each feature. The vertical axis shows the predicted probability of positive sentiment."
+          },
+          {
+            heading: "Four sites in the same district",
+            paragraphs: [
+              "We fitted a separate model for each site and compared four sites in Wuhan’s Hongshan District.",
+              "Crowds ranked first at both Guang Gu Pedestrian Street and K11 Select. Along the pedestrian street, lobbies and atriums ranked second (8.5%), followed by vegetation (6.2%). At K11 Select, four of the ten leading features related to circulation and access. These included stairs and lifts, parking, passageways and wayfinding.",
+              "Temperature and public transport stations were among the four most important features at both Baigang City and Midtown Commercial City."
+            ],
+            panels: [
+              ["Fig. 9c", "news-2-fig9c.jpg", "At Guang Gu Pedestrian Street, crowds account for 10.3% of total importance, lobbies and atriums for 8.5% and vegetation for 6.2%."],
+              ["Fig. 9g", "news-2-fig9g.jpg", "At K11 Select, the ten leading features include stairs and lifts, parking, passageways and wayfinding."],
+              ["Fig. 9h", "news-2-fig9h.jpg", "At Baigang City, temperature accounts for 7.2% of feature importance and stations for 6.8%."],
+              ["Fig. 9i", "news-2-fig9i.jpg", "At Midtown Commercial City, temperature accounts for 8.4% of feature importance and stations for 7.4%."]
+            ],
+            label: "Fig. 9",
+            caption: "The ten most important features at each site, grouped by category. Bar lengths show each feature’s share of total importance within that site."
+          },
+          {
+            heading: "Similarities across different layouts",
+            paragraphs: [
+              "How much did the four sites have in common when we compared all 48 features? Although crowds ranked first at both Guang Gu Pedestrian Street (c) and the single building at K11 Select (g), the correlation between their full rankings was only 0.11.",
+              "Baigang City (h), a group of buildings, and Midtown Commercial City (i), a street block, had very similar rankings (0.92).",
+              "Across all 12 sites, the weakest correlation (0.06) was between Guang Gu Pedestrian Street and a single building in Hanyang District (j). The pedestrian street has direct metro access. At the Hanyang site, where the nearest metro station is a kilometre away, public transport stations ranked first."
+            ],
+            figure: "news-2-fig10.jpg",
+            label: "Fig. 10",
+            alt: "The correlation between the feature rankings is 0.11 for sites c and g, 0.92 for h and i, and 0.06 for c and j.",
+            caption: "Spearman correlations between the rankings of all 48 features. Each letter denotes one of the 12 sites."
+          }
+        ],
+        paper: {
+          title: "CBEES: A fine-grained commercial built environment perception and evaluation based on social media",
+          authors: "Cunyu Yuan, Xia Zhang, Luliang Tang & Yan Xiong",
+          link: "https://doi.org/10.1016/j.scs.2024.106120"
         }
       }
     ],
@@ -958,7 +1048,9 @@ html.native-scroll main { overflow:clip; }
   -webkit-mask-image:var(--fade); mask-image:var(--fade);
 }
 .news-art.is-ink {
-  --fade:linear-gradient(90deg,transparent 22%,rgb(0 0 0 / .045) 32%,rgb(0 0 0 / .18) 39%,rgb(0 0 0 / .74) 53%,#000 68%);
+  --fade:linear-gradient(90deg,
+    transparent 21%,#0001 26%,#0003 33%,#0005 39%,#0008 46%,
+    #000b 54%,#000d 61%,#000e 68%,#000 78%);
 }
 .news-art img,.story-figure.is-cover .story-visual img {
   position:absolute; inset:0; width:100%; height:100%; max-width:none;
@@ -1038,6 +1130,10 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   }
   .news-card .news-art { --fade:linear-gradient(0deg,transparent 28%,rgb(0 0 0 / .1) 40%,rgb(0 0 0 / .72) 54%,#000 65%); }
   .news-art.is-ink img { left:0; width:100%; top:-12%; height:88%; object-position:50% 40%; }
+  .news-card .news-art.is-ink {
+    --fade:linear-gradient(180deg,#000 10%,#000000f8 22%,#000e 31%,#000c 38%,
+      #000a 45%,#0007 54%,#0004 61%,#0001 70%,transparent 76%);
+  }
   .news-card .news-meta time { margin-bottom:17px; }
   .news-card .news-meta b,.news-card .news-title { max-width:100%; }
   .news-card .news-title { margin-top:8px; line-height:1.12; }
@@ -1049,6 +1145,24 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 @media (max-width:549px),(max-width:699px) and (min-height:610px),(max-width:699px) and (orientation:portrait) {
   .news-card .news-meta time { order:2; margin:24px 0 0; min-height:44px; }
   .news-card .news-read { position:absolute; margin:0; right:var(--inset); bottom:var(--inset); }
+}
+/* 宽幅研究框架图在卡片和阅读页使用同一张封面。 */
+.news-rail .news-card .news-art.is-diagram {
+  --fade:linear-gradient(90deg,
+    rgb(0 0 0 / .065),rgb(0 0 0 / .09) 22%,rgb(0 0 0 / .15) 37%,
+    rgb(0 0 0 / .23) 47%,rgb(0 0 0 / .36) 55%,rgb(0 0 0 / .58) 64%,
+    rgb(0 0 0 / .82) 74%,rgb(0 0 0 / .96) 84%,#000 94%);
+}
+.news-art.is-diagram img { left:9%; width:91%; object-fit:contain; object-position:right center; }
+.news-card .news-art.is-diagram + .news-meta b { text-wrap:balance; }
+.news-card .news-art.is-diagram ~ :is(.news-title,.news-meta),
+.story-head:has(+ .is-cover .is-diagram) { text-shadow:0 1px 5px #000,0 0 18px #000c; }
+.story-titles .news-meta time { flex:none; }
+@media(max-width:699px) and (orientation:portrait),(max-width:549px),(max-width:699px) and (min-height:610px) {
+  .news-rail .news-card .news-art.is-diagram { --fade:linear-gradient(180deg,
+    #000 6%,rgb(0 0 0 / .93) 19%,rgb(0 0 0 / .74) 30%,rgb(0 0 0 / .44) 42%,
+    rgb(0 0 0 / .22) 53%,rgb(0 0 0 / .08) 65%,transparent 77%); }
+  .news-art.is-diagram img { width:100%; height:77%; left:0; object-fit:cover; object-position:33% top; }
 }
 /* 阅读视图与原论文插图 */
 .news-dialog {
@@ -1114,6 +1228,17 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 .story-figure.is-cover { overflow:hidden; }
 .story-figure.is-cover .story-visual { height:100%; background:var(--news-paper); }
 .story-figure.is-cover .story-visual.is-ink img { left:24%; width:76%; object-position:50% 58%; }
+.story-figure.is-cover .story-visual.is-ink::after {
+  background:linear-gradient(90deg,#000 24%,#000e 29%,#000d 35%,#000b 42%,
+    #0008 49%,#0005 56%,#0002 65%,#00000008 74%,transparent 82%);
+}
+.story-figure.is-cover .story-visual.is-diagram img { width:94%; left:6%; object-fit:contain; object-position:right center; }
+.story-figure.is-cover .story-visual.is-diagram::after {
+  background:linear-gradient(90deg,
+    rgb(0 0 0 / .95),rgb(0 0 0 / .92) 23%,rgb(0 0 0 / .88) 34%,rgb(0 0 0 / .80) 41%,
+    rgb(0 0 0 / .61) 49%,rgb(0 0 0 / .35) 58%,rgb(0 0 0 / .13) 68%,
+    rgb(0 0 0 / .035) 77%,transparent 87%);
+}
 .story-figure.is-cover .story-visual::after {
   background:linear-gradient(90deg,var(--news-paper) 0% 24%,#000000fc 32%,#000000e6 39%,#00000094 46%,#00000000 64%);
 }
@@ -1128,12 +1253,18 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   gap:clamp(12px,1.7vw,30px); align-items:center; width:100%;
 }
 .figure-panels .story-visual { min-width:0; }
+/* 四幅同尺度的论文子图，窄屏按阅读顺序逐张排。 */
+@media(min-width:621px) {
+  .four-panels .figure-panels { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media(min-width:1000px) and (min-height:610px) and (orientation:landscape) {
   .panel-figure .figure-panels,.panel-figure figcaption { max-width:calc((var(--panel) - 139px)*1.67); }
+  .four-panels .figure-panels,.four-panels figcaption { max-width:calc((var(--panel) - 158px)*1.4); }
 }
 @media(max-width:620px) {
   .figure-panels { grid-template-columns:100%; justify-items:center; gap:26px; }
-  .figure-panels .story-visual:first-child { width:78%; }
+  .panel-figure:not(.four-panels) .figure-panels .story-visual:first-child { width:78%; }
+  .four-panels .figure-panels { width:92%; margin-inline:auto; gap:32px; }
 }
 /* 图 4a 按原论文的顺序展示，预览用网页文字保持地名类别清晰。 */
 .map-grid {
@@ -1200,6 +1331,14 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   .story-figure.is-cover,.story-titles { grid-column:1; grid-row:1; }
   .story-figure.is-cover { align-self:stretch; min-height:clamp(355px,78vw,890px); }
   .story-figure.is-cover .story-visual.is-ink img { width:100%; left:0; object-position:50% 61%; }
+  .story-figure.is-cover .story-visual.is-ink::after {
+    background:linear-gradient(180deg,transparent 10%,#00000008 24%,#0001 33%,#0003 45%,
+      #0005 54%,#0008 63%,#000b 72%,#000d 81%,#000000f8 93%,#000);
+  }
+  .story-figure.is-cover .story-visual.is-diagram img { width:100%; left:0; height:88%; object-fit:cover; object-position:33% top; }
+  .story-figure.is-cover .story-visual.is-diagram::after { background:linear-gradient(180deg,
+    transparent 8%,rgb(0 0 0 / .06) 23%,rgb(0 0 0 / .23) 35%,rgb(0 0 0 / .5) 46%,
+    rgb(0 0 0 / .76) 57%,rgb(0 0 0 / .89) 68%,rgb(0 0 0 / .96) 78%,#000 88%); }
   .story-figure.is-cover .story-visual::after {
     background:linear-gradient(0deg,var(--news-paper),#000000a6 28%,transparent 70%);
   }
@@ -1215,6 +1354,14 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   .story-credit { margin-top:clamp(50px,9vw,72px); }
 }
 @media (max-width:699px) {
+  /* 一张 JPG 含两张热图。窄屏沿原图的留白分开，上下排列。 */
+  .story-figure .story-visual.paired-heatmaps img {
+    aspect-ratio:966/1276; max-height:none; object-fit:cover; object-position:left center;
+  }
+  .story-visual.paired-heatmaps::after {
+    display:block; content:""; aspect-ratio:939/1276; margin-top:28px;
+    background:var(--heatmap-file) right center / cover no-repeat; filter:url(#nightPaper);
+  }
   .map-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .map-title { font-size:clamp(12px,3.1vw,15px); }
   .story-figure.is-cover { min-height:clamp(330px,104vw,590px); }
@@ -1249,11 +1396,21 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   .news-card .news-meta time { margin-bottom:clamp(15px,2vw,26px); }
   .news-card .news-read { margin-top:25px; width:42px; }
   .news-card .news-art.is-ink img { top:0; left:26%; height:100%; width:74%; object-position:50% 58%; }
+  .news-card .news-art.is-ink {
+    --fade:linear-gradient(90deg,transparent 26%,#0001 32%,#0003 39%,#0006 48%,
+      #000a 58%,#000d 67%,#000000fa 78%,#000 85%);
+  }
   .news-card .news-art { --fade:linear-gradient(90deg,transparent 26%,rgb(0 0 0 / .12) 40%,#000 71%); }
   .story-titles { padding:30px 5vw; align-self:center; max-width:62%; }
   .story-titles .news-title { font-size:clamp(29px,4.48vw,57px); }
   .story-figure.is-cover { min-height:var(--panel); }
   .story-figure.is-cover .story-visual.is-ink img { left:27%; width:73%; object-position:50% 57%; }
+  .story-figure.is-cover .story-visual.is-ink::after {
+    background:linear-gradient(90deg,#000 27%,#000e 33%,#000c 40%,#0009 48%,
+      #0005 58%,#0002 67%,transparent 79%),linear-gradient(0deg,#000,transparent 21%);
+  }
+  .story-figure.is-cover .story-visual.is-diagram img { height:100%; object-fit:contain; object-position:right center; }
+  .story-figure.is-cover .story-visual.is-diagram::after { background:linear-gradient(90deg,#000e 15%,#000d 38%,#000b 52%,#0006 66%,#0002 78%,transparent 92%); }
   .story-figure.is-cover .story-visual::after {
     background:linear-gradient(90deg,var(--news-paper) 25%,#000000dd 36%,transparent 64%),linear-gradient(0deg,var(--news-paper),transparent 21%);
   }
@@ -5197,12 +5354,16 @@ THREE.OBJLoader = ( function () {
     const meta=newsEl('span','news-meta');
     if(item.journal)meta.append(newsEl('b','',item.journal));
     if(item.date){
-      const d=new Date(item.date+'T00:00:00Z');
-      const time=newsEl('time','',Number.isNaN(+d)?item.date:d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}));
+      const monthOnly=/^\d{4}-\d{2}$/.test(item.date);
+      const d=new Date(item.date+(monthOnly?'-01':'')+'T00:00:00Z');
+      const format={month:'long',year:'numeric',timeZone:'UTC'};
+      if(!monthOnly)format.day='numeric';
+      const time=newsEl('time','',Number.isNaN(+d)?item.date:d.toLocaleDateString('en-GB',format));
       time.dateTime=item.date;meta.append(time);
     }
     return meta;
   }
+  const newsArtClass=item=>item.coverStyle==='ink'?' is-ink':item.coverStyle==='diagram'?' is-diagram':'';
   function newsCover(item){
     const img=new Image();
     img.alt=item.coverAlt||'';img.decoding='async';img.draggable=false;
@@ -5220,7 +5381,7 @@ THREE.OBJLoader = ( function () {
     const cards=items.map((item,index)=>{
       const card=newsEl('button','news-card');
       card.type='button';card.setAttribute('aria-haspopup','dialog');card.setAttribute('aria-controls','newsDialog');
-      const art=newsEl('span','news-art'+(item.coverStyle==='ink'?' is-ink':''));
+      const art=newsEl('span','news-art'+newsArtClass(item));
       art.setAttribute('aria-hidden','true');
       if(item.cover){
         const img=newsCover(item);img.loading='lazy';art.append(img);
@@ -5324,6 +5485,7 @@ THREE.OBJLoader = ( function () {
     const isMap=!!part.maps?.length,isSet=isMap||!!part.panels?.length;
     const container=isSet?newsEl('div',isMap?'map-grid':'figure-panels'):figure;
     if(isSet){figure.classList.add(isMap?'map-figure':'panel-figure');figure.append(container);}
+    if(part.panels?.length===4)figure.classList.add('four-panels');
     const entries=isMap?part.maps:isSet?part.panels:[[label,part.figure,part.alt]];
     entries.forEach(([name,file,alt])=>{
       const visual=newsEl('div','story-visual'),image=new Image();
@@ -5337,6 +5499,10 @@ THREE.OBJLoader = ( function () {
       visual.append(image);
       if(isMap)visual.append(newsEl('span','map-title',name));
       image.src=newsFile(file);
+      if(part.stackHeatmaps){
+        visual.classList.add('paired-heatmaps');
+        visual.style.setProperty('--heatmap-file','url('+JSON.stringify(image.src)+')');
+      }
       container.append(visual);
     });
     figure.append(caption);
@@ -5359,7 +5525,7 @@ THREE.OBJLoader = ( function () {
     revealFigure.disconnect();
     const cover=newsEl('figure','story-figure is-cover is-current');
     if(item.cover){
-      const art=newsEl('div','story-visual'+(item.coverStyle==='ink'?' is-ink':''));
+      const art=newsEl('div','story-visual'+newsArtClass(item));
       art.append(newsCover(item));cover.append(art);frag.append(cover);
     }
     storyPanels=[{start:head,figure:cover}];currentPanel=0;
