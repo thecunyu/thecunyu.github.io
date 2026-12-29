@@ -751,7 +751,7 @@ html.native-scroll main { overflow:clip; }
   .native-scroll .hero__statement { text-shadow:0 1px 6px #00142266; }
 }
 /* 触屏的正文在固定窗口内原生滚动。窗口和城市都不随正文移动，
-   顶部给导航留出空间，底部直接以可滚动区域的底边为界。 */
+   正文与城市共用安全区边界，滚动时从固定导航下方经过。 */
 .city-frame,.reading-frame { display:contents; }
 html.reader-active {
   --safe-top:env(safe-area-inset-top,0px);
@@ -769,11 +769,11 @@ html.reader-active,html.reader-active body {
 }
 .reader-active .city-scene { position:absolute; top:calc(-2 * var(--safe-top)); }
 .reader-active .reading-frame {
-  display:block; position:fixed; inset:var(--rail) 0 var(--safe-bottom);
+  display:block; position:fixed; inset:var(--safe-top) 0 var(--safe-bottom);
   z-index:1; overflow:hidden; overflow:clip;
 }
 .reader-active #main {
-  position:absolute; inset:calc(-1 * var(--rail)) 0 0;
+  position:absolute; inset:calc(-1 * var(--safe-top)) 0 0;
   overflow-x:hidden; overflow-y:auto; overscroll-behavior:none;
   overflow-anchor:none; scrollbar-width:none; scroll-timeline:--reading block;
   scroll-padding-top:var(--rail);
@@ -781,15 +781,6 @@ html.reader-active,html.reader-active body {
 .reader-active #main::-webkit-scrollbar { display:none; }
 .reader-active .is-loading #main,.reader-active.has-modal #main { overflow-y:hidden; }
 .reader-active #home { height:min(100svh,var(--port-h,100svh)); }
-/* 到达纯黑背景后，作品可以覆盖导航下方。正文仍止于导航底边。 */
-.reader-active.work-coming .reading-frame { overflow:visible; }
-.reader-active.work-coming #main::before,
-.reader-active.work-coming .reading-frame::after {
-  content:""; position:fixed; inset:0 0 auto; background:#000;
-}
-.reader-active.work-coming #main::before { height:var(--rail); z-index:1; }
-/* 全屏作品仍止于状态栏下方。 */
-.reader-active.work-coming .reading-frame::after { height:var(--safe-top); z-index:3; pointer-events:none; }
 .reader-active #cityChapter { z-index:0; }
 .reader-active #story {
   z-index:2; height:var(--port-h,100svh); margin-top:calc(-1 * var(--port-h,100svh));
@@ -4097,7 +4088,7 @@ THREE.OBJLoader = ( function () {
     if(el.id==='contact')target=state.layout.contactTop;
     if(el.id==='experience')target=state.layout.experienceTop;
     if(el.closest('.academic')){
-      const header=state.reader?dom.main.parentElement.getBoundingClientRect().top:0;
+      const header=state.reader?parseFloat(getComputedStyle(dom.main).scrollPaddingTop):0;
       target-=Math.max(88,state.height*.13,header+20);
     }
     scrollToY(target,650,()=>{
@@ -5028,7 +5019,6 @@ THREE.OBJLoader = ( function () {
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
     // 在原来的模糊结束处接着压黑。Experience 标题到达屏幕中线时，背景已是纯黑。
     state.cityBlackedOut=sy>=l.blackEnd;
-    document.documentElement.classList.toggle('work-coming',!!state.reader&&state.cityBlackedOut);
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
     if(!l.scrollEffects)renderReading(sy,h,l);
