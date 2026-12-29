@@ -287,7 +287,8 @@ layout: null
   <!-- ==================== 配置区结束 ==================== -->
 
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#090d16">
+  <meta name="theme-color" content="#000000" media="(pointer:coarse)">
+  <meta name="theme-color" content="#090d16" media="(pointer:fine)">
   <title>Cunyu Yuan</title>
   <meta name="description" content="Cunyu Yuan — research on urban environments and mental health. An archive of publications, architectural work and photographs.">
   <meta property="og:title" content="Cunyu Yuan">
@@ -428,7 +429,7 @@ body { overscroll-behavior-y:auto; }
 .city-scene { top:calc(-1 * env(safe-area-inset-top,0px)); bottom:auto; height:calc(100lvh + env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px)); background:var(--city-background,#29b9cb); }
 /* Match the phone viewport's fallback color to the shaded page while retaining the WebGL sky. */
 @media (pointer:coarse) {
-  html,.city-scene { background:#090d16; }
+  html,.city-scene { background:#000; }
 }
 .city-scene>canvas { will-change:auto; }
 .site-logo { top:max(28px,env(safe-area-inset-top,0px)); left:max(32px,env(safe-area-inset-left,0px)); }
@@ -639,20 +640,10 @@ html.native-scroll .slide__copy { will-change:auto; }
 .menu-dialog[data-phase="opening"],.menu-dialog[data-phase="closing"] { will-change:transform,clip-path,backdrop-filter; }
 
 /* Safari 可能把视口上方的内容显示在状态栏下。 */
-.status-guard { display:none; }
 @media (pointer:coarse) {
   /* 跳转链接只在聚焦时绘制，键盘仍可访问。 */
   .skip-link { transform:none; top:calc(20px + env(safe-area-inset-top,0px)); }
   .skip-link:not(:focus) { clip-path:inset(50%); pointer-events:none; }
-  /* 让遮挡层和正文处在同一个原生滚动区域。地址栏收起时，上沿仍覆盖视口外的文字。 */
-  .native-scroll .status-guard {
-    display:block; position:sticky; top:0; height:1px; margin-bottom:-1px;
-    z-index:81; pointer-events:none;
-  }
-  .status-guard::before {
-    content:""; position:absolute; inset:-100px 0 auto;
-    height:calc(100px + env(safe-area-inset-top,0px)); background:#090d16;
-  }
   /* 全屏作品接管后隐藏上一节，保留它的高度和返回时的滚动位置。 */
   .native-scroll.is-presenting .experience-wrap { visibility:hidden; }
 }
@@ -759,7 +750,22 @@ html.native-scroll main { overflow:clip; }
   }
   .native-scroll .hero__statement { text-shadow:0 1px 6px #00142266; }
 }
-.native-scroll.has-modal .status-guard { position:fixed; inset:0 0 auto; }
+/* 在 Safari 的两条工具栏后只保留黑色。城市画布仍用稳定的大视口高度，
+   地址栏展开时只收窄可见部分，不缩放模型。 */
+@media(max-width:1100px) {
+  html.native-scroll {
+    background:#000;
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .native-scroll .city-scene {
+    clip-path:inset(calc(2 * var(--safe-top)) 0 calc(100lvh - 100dvh + 2 * var(--safe-bottom)) 0);
+  }
+  .native-scroll .city-chapter {
+    --crop-top:calc(var(--chrome-top) + var(--mark) + 14px);
+    --crop-bottom:calc(100% - 100dvh + var(--safe-bottom));
+  }
+}
 .native-scroll .city-scene .city-grain {
   inset:0; mix-blend-mode:normal; opacity:.065;
 }
@@ -770,10 +776,11 @@ html.native-scroll main { overflow:clip; }
 
 /* 用与 smooth() 相同的曲线，把正文渐暗和大图前的退场交给原生滚动。
    时间线只挂在真实文档滚动区间，作品内的手势沿用独立进度。 */
-/* 标题进入顶部导航后，在字形本身裁掉已滚出视口的部分。 */
-@keyframes clipLead {
-  from { clip-path:inset(0 -6px 0 -6px) }
-  to { clip-path:inset(100% -6px 0 -6px) }
+/* 将首屏至 Experience 整段正文裁在当前可见窗口内。
+   裁边随文档等速移动，上沿避开固定导航，下沿贴合安全区。 */
+@keyframes readingWindow {
+  from { clip-path:inset(var(--crop-top) 0 var(--crop-bottom) 0) }
+  to { clip-path:inset(calc(var(--crop-top) + var(--travel)) 0 calc(var(--crop-bottom) - var(--travel)) 0) }
 }
 @keyframes readingShade { from { opacity:0 } to { opacity:.93 } }
 @keyframes readingBlur { from { filter:blur(0px) } to { filter:blur(3.2px) } }
@@ -784,13 +791,9 @@ html.native-scroll main { overflow:clip; }
   to { opacity:.3; transform:translate3d(0,20lvh,0) scale(.98) }
 }
 @media(max-width:1100px) {
-  .scroll-effects body::before {
-    animation:blackBackdrop auto cubic-bezier(.333333,0,.666667,1) backwards;
-    animation-timeline:scroll(root block); animation-range:54lvh 94lvh;
-  }
-  .scroll-effects .research__lead {
-    animation:clipLead auto linear both;
-    animation-timeline:scroll(root block); animation-range:var(--fade-from) var(--fade-to);
+  .scroll-effects .city-chapter {
+    animation:readingWindow auto linear both;
+    animation-timeline:scroll(root block); animation-range:0px var(--travel);
   }
 }
 .scroll-effects .city-shade { animation-name:readingShade; }
@@ -1014,18 +1017,6 @@ html.native-scroll main { overflow:clip; }
     --mark:34px; --chrome-side:22px; --chrome-top:calc(22px + env(safe-area-inset-top));
   }
   .menu-toggle__icon { width:28px; }
-  body::before {
-    content:""; position:fixed; inset:0 0 auto; z-index:80; height:calc(var(--chrome-top) + 72px);
-    background:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.96) 36%,rgba(0,0,0,.68) 62%,transparent 100%);
-    pointer-events:none; opacity:0; transition:opacity .3s;
-  }
-  body.is-reading::before { opacity:1; }
-  /* 导航阴影也覆盖安全区。其下缘保持原有高度，避免压低正文。 */
-  .native-scroll body::before {
-    top:-100px; height:calc(100px + var(--chrome-top) + 72px);
-    background:linear-gradient(to top,transparent,rgba(0,0,0,.68) 36px,rgba(0,0,0,.96) 60px,#000 94px);
-    z-index:82;
-  }
   .slide__copy { left:19%; width:64%; }
   .slide__subtitle { max-width:36ch; }
 }
@@ -1544,7 +1535,6 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div><div class="city-black" id="cityBlack"></div></div>
   <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menuDialog"><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
 
-  <div class="status-guard" aria-hidden="true"></div>
   <main id="main">
     <section class="city-chapter" id="cityChapter" aria-label="Research and academic work">
       <section class="hero" id="home" aria-label="Cunyu Yuan">
@@ -3794,6 +3784,7 @@ THREE.OBJLoader = ( function () {
   const maxScroll=()=>state.maxScroll;
   const dom={};
   ['heroIntro','cityScene','cityShade','cityBlack','experience','photography','contact','photoStage','photoGallery','photoCover','photoWindow','photoCoverImage','photoPhrase','photoDimmer'].forEach(id=>{dom[id]=$(id);});
+  dom.cityChapter=$('cityChapter');
   dom.logo=document.querySelector('.site-logo');dom.contactScene=document.querySelector('.contact-scene');
   dom.contactInner=dom.contact.querySelector('.contact__inner');
   dom.storyPin=document.querySelector('.story-pin');
@@ -3878,14 +3869,13 @@ THREE.OBJLoader = ( function () {
     l.scrollEffects=state.ready&&state.nativeScroll&&!state.reduced&&scrollEffectsSupported&&!!document.scrollingElement;
     document.documentElement.classList.toggle('scroll-effects',l.scrollEffects);
     if(!l.scrollEffects)return;
+    style(dom.cityChapter,'clip-path','');
     // 和布局一起测量，工具栏伸缩、手指移动时都不用重读元素的位置。
     function range(el,start,end){
       style(el,'--fade-from',start+'px');
       style(el,'--fade-to',end+'px');
     }
-    const lead=document.querySelector('.research__lead');
-    const leadTop=documentTop(lead)-14;
-    range(lead,leadTop,leadTop+lead.offsetHeight);
+    style(dom.cityChapter,'--travel',l.archTop+'px');
     range(dom.heroIntro,.06*.72*h,.8*.72*h);
     range(dom.cityShade,.18*h,1.02*h);
     range(dom.cityScene,.12*h,l.blurEnd);
@@ -4977,6 +4967,11 @@ THREE.OBJLoader = ( function () {
     style(dom.heroIntro,'transform',state.reduced?'none':touch?'':'translate3d(0,'+offset+'px,0)');
   }
   function renderReading(sy,h,l){
+    // 减少动态效果、打开弹窗或浏览器不支持滚动时间线时，直接使用正文坐标。
+    const offset=Math.min(Math.max(sy,0),l.archTop);
+    const clip=state.nativeScroll&&state.width<=1100?
+      `inset(calc(var(--crop-top) + ${offset}px) 0 calc(var(--crop-bottom) - ${offset}px) 0)`:'';
+    style(dom.cityChapter,'clip-path',clip);
     setHeroPose(sy,h);
     const blurP=smooth(h*.12,l.blurEnd,sy);
     const black=smooth(l.blurEnd,l.blackEnd,sy);
@@ -4995,12 +4990,6 @@ THREE.OBJLoader = ( function () {
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
     if(!l.scrollEffects)renderReading(sy,h,l);
-    // 窄屏正文经过固定导航时，在顶部逐渐淡出。
-    const reading=sy>h*.68&&sy<l.archTop-h*.14;
-    if(reading!==state.reading){
-      document.body.classList.toggle('is-reading',reading);
-      state.reading=reading;
-    }
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
     style($('menuToggle'),'mix-blend-mode',sy<l.archGallery||sy>l.contactTop-h*.1?'normal':'');
     renderArchitecture();renderPhotography();
