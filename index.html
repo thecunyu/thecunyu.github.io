@@ -639,15 +639,19 @@ html.native-scroll .slide__copy { will-change:auto; }
 .menu-dialog[data-phase="opening"],.menu-dialog[data-phase="closing"] { will-change:transform,clip-path,backdrop-filter; }
 
 /* Safari 可能把视口上方的内容显示在状态栏下。 */
+.status-guard { display:none; }
 @media (pointer:coarse) {
   /* 跳转链接只在聚焦时绘制，键盘仍可访问。 */
   .skip-link { transform:none; top:calc(20px + env(safe-area-inset-top,0px)); }
   .skip-link:not(:focus) { clip-path:inset(50%); pointer-events:none; }
-  /* 把页面底色向上延伸，盖住已滚出视口的正文，不占用可见区域。 */
-  html.native-scroll::before {
-    content:""; position:fixed; inset:0 0 auto; z-index:80; pointer-events:none;
-    height:max(6rem,env(safe-area-inset-top,0px)); transform:translateY(-100%);
-    background-color:inherit;
+  /* 让遮挡层和正文处在同一个原生滚动区域。地址栏收起时，上沿仍覆盖视口外的文字。 */
+  .native-scroll .status-guard {
+    display:block; position:sticky; top:0; height:1px; margin-bottom:-1px;
+    z-index:81; pointer-events:none;
+  }
+  .status-guard::before {
+    content:""; position:absolute; inset:-100px 0 auto;
+    height:calc(100px + env(safe-area-inset-top,0px)); background:#090d16;
   }
   /* 全屏作品接管后隐藏上一节，保留它的高度和返回时的滚动位置。 */
   .native-scroll.is-presenting .experience-wrap { visibility:hidden; }
@@ -743,7 +747,65 @@ html.native-scroll main { overflow:clip; }
 .city-black { position:absolute; inset:0; z-index:1; background:#000; opacity:0; pointer-events:none; }
 .contact-shade {
   position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(105deg,rgba(0,0,0,.90),rgba(0,0,0,.75));
+  /* 用照片下部的蓝黑色收住暗部，保留远处的青雾和暖窗。 */
+  background:linear-gradient(105deg,rgba(1,3,11,.91),rgba(1,3,17,.775));
+}
+/* 竖屏的文字跨过大半幅画面，暗部沿整条底边展开。 */
+@media (max-width:600px) and (orientation:portrait) {
+  .native-scroll .city-scene::after {
+    background:
+      linear-gradient(to bottom,transparent 47%,rgba(3,22,36,.12) 61%,rgba(3,20,34,.36) 79%,rgba(2,15,27,.54)),
+      radial-gradient(ellipse 88% 88% at 50% 36%,transparent 28%,rgba(0,37,61,.18));
+  }
+  .native-scroll .hero__statement { text-shadow:0 1px 6px #00142266; }
+}
+.native-scroll.has-modal .status-guard { position:fixed; inset:0 0 auto; }
+.native-scroll .city-scene .city-grain {
+  inset:0; mix-blend-mode:normal; opacity:.065;
+}
+.native-scroll :is(.city-shade,.city-black) { will-change:opacity; }
+.native-scroll .city-scene>canvas { will-change:filter; }
+.native-scroll #archBand { backface-visibility:hidden; }
+.native-scroll .story-screen { contain:paint; }
+
+/* 用与 smooth() 相同的曲线，把正文渐暗和大图前的退场交给原生滚动。
+   时间线只挂在真实文档滚动区间，作品内的手势沿用独立进度。 */
+/* 标题进入顶部导航后，在字形本身裁掉已滚出视口的部分。 */
+@keyframes clipLead {
+  from { clip-path:inset(0 -6px 0 -6px) }
+  to { clip-path:inset(100% -6px 0 -6px) }
+}
+@keyframes readingShade { from { opacity:0 } to { opacity:.93 } }
+@keyframes readingBlur { from { filter:blur(0px) } to { filter:blur(3.2px) } }
+@keyframes blackBackdrop { from { opacity:0 } to { opacity:1 } }
+@keyframes heroExit { from { opacity:1 } to { opacity:0 } }
+@keyframes experienceExit {
+  from { opacity:1; transform:translate3d(0,0,0) scale(1) }
+  to { opacity:.3; transform:translate3d(0,20lvh,0) scale(.98) }
+}
+@media(max-width:1100px) {
+  .scroll-effects body::before {
+    animation:blackBackdrop auto cubic-bezier(.333333,0,.666667,1) backwards;
+    animation-timeline:scroll(root block); animation-range:54lvh 94lvh;
+  }
+  .scroll-effects .research__lead {
+    animation:clipLead auto linear both;
+    animation-timeline:scroll(root block); animation-range:var(--fade-from) var(--fade-to);
+  }
+}
+.scroll-effects .city-shade { animation-name:readingShade; }
+.scroll-effects .city-scene>canvas,.scroll-effects .city-scene.city-still::before { animation-name:readingBlur; }
+.scroll-effects .city-black,.scroll-effects #typeCaption>span { animation-name:blackBackdrop; }
+.scroll-effects .hero__intro { animation-name:heroExit; }
+.scroll-effects .experience { animation-name:experienceExit; }
+.scroll-effects :is(.city-shade,.city-black,.hero__intro,.experience,#typeCaption>span,.city-scene>canvas),
+.scroll-effects .city-scene.city-still::before {
+  animation-timing-function:cubic-bezier(.333333,0,.666667,1);
+  animation-fill-mode:both; animation-duration:auto;
+  animation-timeline:scroll(root block); animation-range:var(--fade-from) var(--fade-to);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .native-scroll:not(.scroll-effects,.has-modal) :is(.city-shade,.city-black) { transition:opacity 65ms linear; }
 }
 /* WebGL 不可用时，显示这套模型渲染出的静帧。 */
 .city-still>canvas { visibility:hidden; }
@@ -958,6 +1020,12 @@ html.native-scroll main { overflow:clip; }
     pointer-events:none; opacity:0; transition:opacity .3s;
   }
   body.is-reading::before { opacity:1; }
+  /* 导航阴影也覆盖安全区。其下缘保持原有高度，避免压低正文。 */
+  .native-scroll body::before {
+    top:-100px; height:calc(100px + var(--chrome-top) + 72px);
+    background:linear-gradient(to top,transparent,rgba(0,0,0,.68) 36px,rgba(0,0,0,.96) 60px,#000 94px);
+    z-index:82;
+  }
   .slide__copy { left:19%; width:64%; }
   .slide__subtitle { max-width:36ch; }
 }
@@ -1476,6 +1544,7 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div><div class="city-black" id="cityBlack"></div></div>
   <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menuDialog"><span class="menu-toggle__icon" aria-hidden="true"><i></i><i></i></span></button>
 
+  <div class="status-guard" aria-hidden="true"></div>
   <main id="main">
     <section class="city-chapter" id="cityChapter" aria-label="Research and academic work">
       <section class="hero" id="home" aria-label="Cunyu Yuan">
@@ -3802,6 +3871,30 @@ THREE.OBJLoader = ( function () {
       for(const key of ['transform','visibility','height'])style(dom.contactScene,key,'');
     }
   }
+  const scrollEffectsSupported=CSS.supports('animation-timeline:scroll(root block)')&&
+    CSS.supports('animation-range:1px 2px')&&CSS.supports('animation-duration:auto');
+  function syncScrollEffects(l,h){
+    // 本地文件带有 Jekyll 文件头，加载遮帘解除滚动锁后才能确定根滚动元素。
+    l.scrollEffects=state.ready&&state.nativeScroll&&!state.reduced&&scrollEffectsSupported&&!!document.scrollingElement;
+    document.documentElement.classList.toggle('scroll-effects',l.scrollEffects);
+    if(!l.scrollEffects)return;
+    // 和布局一起测量，工具栏伸缩、手指移动时都不用重读元素的位置。
+    function range(el,start,end){
+      style(el,'--fade-from',start+'px');
+      style(el,'--fade-to',end+'px');
+    }
+    const lead=document.querySelector('.research__lead');
+    const leadTop=documentTop(lead)-14;
+    range(lead,leadTop,leadTop+lead.offsetHeight);
+    range(dom.heroIntro,.06*.72*h,.8*.72*h);
+    range(dom.cityShade,.18*h,1.02*h);
+    range(dom.cityScene,.12*h,l.blurEnd);
+    range(dom.cityBlack,l.blurEnd,l.blackEnd);
+    range(dom.experience,l.archTop-h,l.archTop);
+    range($('typeCaption').firstElementChild,l.archTop-.88*h,l.archTop-.08*h);
+    // 切换触屏、鼠标或减少动态效果时清掉上一种模式写入的位移。
+    style(dom.heroIntro,'transform','');
+  }
   function measure(){
     if(state.modal)return;
     const old=state.layout,anchor=state.measureAnchor,anchorY=anchor?.getBoundingClientRect().top;
@@ -3865,6 +3958,9 @@ THREE.OBJLoader = ( function () {
       photoRawTop,photoTop,photoHold,photoReveal,photoStart:photoTop+photoHold+photoReveal,photoLength,photoTravel,photoRamp,photoEnd:photoTop+photoHold+photoReveal+photoLength,photoMetrics,
       contactRawTop,contactTop,contactHeight:dom.contact.offsetHeight,resistance,loss,slideW,slideH,slideX:(w-slideW)/2,slideY:(h-slideH)/2,mobile,coverRatio,coverWidth,photoFocus:photoMetrics.find(m=>m.focus===heroPhotoIndex)};
     const l=state.layout;l.touchLayout=state.nativeScroll;
+    l.blurEnd=l.researchBottom-h*.55;
+    l.blackEnd=Math.max(l.blurEnd+1,l.experienceTop-h*.5);
+    syncScrollEffects(l,h);
     // photoStart：封面缩到最小矩形、画廊将开始滚动；photoEnd：画廊播完、contact 将登场。
     // 两处都作为惯性停靠点，让滚轮/触控板的一划只会停在边界，越过边界需要新的一次发力。
     l.stops=[archTop,l.archGallery,l.archLast,photoTop,l.photoStart,l.photoEnd];
@@ -4460,6 +4556,14 @@ THREE.OBJLoader = ( function () {
     cancelScroll();state.scrollDone=null;state.modalScroll=null;state.modal=id;
     state.lockedY=state.sy=pageY();
     lockedDialogs.set(id,trigger||document.activeElement);
+    // 弹窗固定 body 时文档暂时失去滚动范围，先保留打开菜单前的画面。
+    // 关闭时 restoreDialog() 会重新测量并恢复时间线。
+    if(state.layout.scrollEffects){
+      const {sy,height:h,layout:l}=state;
+      renderReading(sy,h,l);
+      if(sy<l.archTop)style($('typeCaption'),'opacity',String(smooth(l.archTop-.88*h,l.archTop-.08*h,sy)));
+      document.documentElement.classList.remove('scroll-effects');
+    }
     const lockTop=scrollY;document.body.style.position='fixed';document.body.style.top=-lockTop+'px';document.body.style.width='100%';
     document.documentElement.classList.add('has-modal');
     dialog.showModal();dialog.dataset.phase='opening';syncHeroGlitch();
@@ -4872,31 +4976,33 @@ THREE.OBJLoader = ( function () {
     const offset=Math.min(sy,h)*.28;
     style(dom.heroIntro,'transform',state.reduced?'none':touch?'':'translate3d(0,'+offset+'px,0)');
   }
+  function renderReading(sy,h,l){
+    setHeroPose(sy,h);
+    const blurP=smooth(h*.12,l.blurEnd,sy);
+    const black=smooth(l.blurEnd,l.blackEnd,sy);
+    const archCover=smooth(l.archTop-h,l.archTop,sy);
+    style(dom.cityBlack,'opacity',black.toFixed(4));
+    style(dom.cityScene,'--city-blur',(blurP*(state.reduced?2:3.2)).toFixed(2)+'px');
+    style(dom.cityShade,'opacity',String(Math.max(smooth(.18*h,1.02*h,sy)*.93,archCover)));
+    style(dom.experience,'opacity',String(1-archCover*.7));
+    style(dom.experience,'transform',state.reduced||state.nativeScroll?'none':`translate3d(0,${archCover*h*.20}px,0) scale(${1-archCover*.02})`);
+  }
   function renderScroll(){
     if(!state.layout.archTop)return;
     const {sy,height:h,layout:l}=state;syncHeroGlitch();
     // 在原来的模糊结束处接着压黑。Experience 标题到达屏幕中线时，背景已是纯黑。
-    const blurEnd=l.researchBottom-h*.55;
-    const blurP=smooth(h*.12,blurEnd,sy);
-    const black=smooth(blurEnd,Math.max(blurEnd+1,l.experienceTop-h*.5),sy);
-    state.cityBlackedOut=black===1;
-    style(dom.cityBlack,'opacity',black.toFixed(4));
+    state.cityBlackedOut=sy>=l.blackEnd;
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
-    setHeroPose(sy,h);
+    if(!l.scrollEffects)renderReading(sy,h,l);
     // 窄屏正文经过固定导航时，在顶部逐渐淡出。
     const reading=sy>h*.68&&sy<l.archTop-h*.14;
     if(reading!==state.reading){
       document.body.classList.toggle('is-reading',reading);
       state.reading=reading;
     }
-    const archCover=smooth(l.archTop-h,l.archTop,sy);
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
-    style(dom.cityScene,'--city-blur',(blurP*(state.reduced?2:3.2)).toFixed(2)+'px');
-    style(dom.cityShade,'opacity',String(Math.max(smooth(.18*h,1.02*h,sy)*.93,archCover)));
     style($('menuToggle'),'mix-blend-mode',sy<l.archGallery||sy>l.contactTop-h*.1?'normal':'');
-    style(dom.experience,'opacity',String(1-archCover*.7));
-    style(dom.experience,'transform',state.reduced?'none':`translate3d(0,${archCover*h*.20}px,0) scale(${1-archCover*.02})`);
     renderArchitecture();renderPhotography();
     const photoLag=boundaryLag(sy-l.photoRawTop+h),contactLag=boundaryLag(sy-l.contactRawTop+h);
     if(state.nativeScroll){
@@ -5074,7 +5180,9 @@ THREE.OBJLoader = ( function () {
     const scale=lerp(g.base*zoom,g.dockScale,dock);
     const x=lerp(g.pivotX-g.anchorX*g.base*zoom,g.dockX,dock),y=lerp(g.pivotY-g.anchorY*g.base*zoom,g.dockY,dock);
     const transform=`matrix(${scale} 0 0 ${scale} ${x} ${y})`;
-    const solidOpacity=smooth(.7,.87,intro),curtainOpacity=(state.reduced?smooth(.12,.47,intro):1)*(1-smooth(.84,1,intro));
+    // 大图尚在随文档上滑时，字形开孔完全位于屏外，无需让合成器绘制巨幅遮罩。
+    const solidOpacity=smooth(.7,.87,intro),curtainOpacity=state.nativeScroll&&intro===0?0:
+      (state.reduced?smooth(.12,.47,intro):1)*(1-smooth(.84,1,intro));
     if(touchType){
       if(touchType.bounded)drawTouchCurtain(x,y,scale,curtainOpacity);
       else{
@@ -5094,11 +5202,13 @@ THREE.OBJLoader = ( function () {
       style($('typeCurtain'),'opacity',String(curtainOpacity));
     }
     style($('archBand'),'opacity',String(1-smooth(.74,.89,intro)));
-    style($('archBand'),'transform',state.reduced?'none':'translateY('+((1-arrival)*h*-.14)+'px) scale('+lerp(1.07,1,smooth(0,.6,intro))+')');
+    // 手机大图和上缘同速，铺满以后才开始缩放。
+    const offset=state.nativeScroll?0:(1-arrival)*h*-.14;
+    style($('archBand'),'transform',state.reduced?'none':'translateY('+offset+'px) scale('+lerp(1.07,1,smooth(0,.6,intro))+')');
     style(typeTransition,'background',intro>.84?'transparent':'#000');
     const phraseOut=smooth(.14,.42,intro);
     style($('typeCaption'),'opacity',String(smooth(.12,.92,arrival)*(1-phraseOut)));
-    style($('typeCaption'),'transform','translateY('+((1-arrival)*45-phraseOut*70)+'px)');
+    style($('typeCaption'),'transform','translateY('+((state.nativeScroll?0:(1-arrival)*45)-phraseOut*70)+'px)');
   }
   function prepareSlideLetters(){
     slides.forEach(slide=>{
@@ -5210,10 +5320,17 @@ THREE.OBJLoader = ( function () {
     style(archStage,'visibility',onScreen?'visible':'hidden');
     if(!onScreen){state.archMotion=null;state.archTiltActive=false;return;}
     const intro=state.nativeScroll&&onDeck(sy)?1:clamp((sy-l.archTop)/l.archIntro),arrival=clamp((sy-l.archTop+h)/h);
+    // 进场阶段卡片尚不可见，首帧布置好以后只让整页自然上滑。
+    const arriving=state.nativeScroll&&intro===0;
+    if(arriving&&state.arrivalLayout===l&&state.typeFrame?.intro===0){
+      if(!l.scrollEffects)style($('typeCaption'),'opacity',String(smooth(.12,.92,arrival)));
+      return;
+    }
+    state.arrivalLayout=arriving?l:null;
     const reveal=easeOut(clamp((intro-.78)/.22));
     const index=archCardIndex(sy);
     const leaving=smooth(l.photoTop-h,l.photoTop,sy);
-    renderTypeTransition(intro,arrival,h);
+    renderTypeTransition(intro,l.scrollEffects?1:arrival,h);
     syncActiveCopy(index);
     const previous=state.archRenderedIndex;
     if(previous!==undefined&&previous!==index&&reveal>.99&&!state.reduced){
@@ -5456,6 +5573,23 @@ THREE.OBJLoader = ( function () {
     groups.forEach((buildings,i)=>{
       if(!buildings.length)return;
       const mesh=new THREE.InstancedMesh(models[i],material,buildings.length);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;scene.add(mesh);
+      // 竖屏中大量楼体始终在视锥两侧。按进入画面所需的最小宽高比排序，
+      // 旋转时只改每组绘制数量，入场动画、楼高和每扇窗的随机种子保持原样。
+      if(grid===26){
+        const geometry=models[i];
+        geometry.computeBoundingBox();
+        const {min,max}=geometry.boundingBox;
+        const slope=Math.tan(camera.fov*Math.PI/360);
+        for(const b of buildings){
+          const left=b.x+.01*min.x,right=b.x+.01*max.x;
+          const back=b.z+.01*min.z,front=b.z+.01*max.z;
+          // 覆盖从首屏到 Contact 的整条相机路径，给鼠标偏转和下拉回弹留出余量。
+          const lateral=Math.max(left,-right)-.1*Math.max(Math.abs(back),Math.abs(front))-1;
+          const depth=145-Math.min(back,back*.88);
+          b.minAspect=lateral/(slope*depth);
+        }
+        buildings.sort((a,b)=>a.minAspect-b.minAspect);
+      }
       instances.push({mesh,buildings});
       buildings.forEach((b,j)=>{dummy.position.set(b.x,-14,b.z);dummy.scale.set(.01,b.scaleY,.01);dummy.updateMatrix();mesh.setMatrixAt(j,dummy.matrix);});
       mesh.instanceMatrix.needsUpdate=true;
@@ -5474,6 +5608,12 @@ THREE.OBJLoader = ( function () {
     c.width=w;c.height=h;
     c.renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<=600?1.25:1.5));
     c.renderer.setSize(w,h,false);c.camera.aspect=w/h;c.camera.updateProjectionMatrix();c.forceRender=true;
+    if(c.rowHeights.length===26){
+      for(const {mesh,buildings} of c.instances){
+        const cut=c.camera.aspect<1?buildings.findIndex(b=>b.minAspect>c.camera.aspect):-1;
+        mesh.count=cut<0?buildings.length:cut;
+      }
+    }
   }
   // 静止时只低频唤醒原有渲染循环。在屏外、切换标签或开启减少动态效果时暂停。
   function updateWindowLights(c,now){
