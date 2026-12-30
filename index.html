@@ -389,7 +389,7 @@ dialog[open]{animation:none}dialog::backdrop{background:rgba(0,0,0,0);backdrop-f
 *{user-select:none;-webkit-user-select:none}html,body{scroll-behavior:auto!important;overflow-anchor:none}html{overflow-x:clip}body{background:transparent}em,i{font-family:inherit;font-style:normal}main{position:relative;z-index:1}
 
 .loader{background:#090b0f}.loader__mark{width:64px;height:64px;margin:0}.loader__corners{stroke:#fff;stroke-width:1.1}.opening{display:block;z-index:199}.opening[hidden]{display:none}.site-logo{position:fixed;left:max(32px,env(safe-area-inset-left));top:max(28px,env(safe-area-inset-top));width:40px;height:40px;z-index:90;opacity:0;transition:opacity .6s var(--ease)}.site-logo img{width:100%;height:100%;object-fit:contain}.is-ready .site-logo{opacity:1}
-.city-scene{position:fixed;inset:0;height:100vh;height:100lvh;margin:0;z-index:0;background:#29b9cb}.city-scene>canvas{width:100%;height:100%;transform:scale(1.035);filter:blur(var(--city-blur,0px));will-change:filter}.city-shade{background:linear-gradient(90deg,rgba(3,8,17,.88),rgba(3,8,17,.69) 66%,rgba(3,8,17,.73))}.city-grain,.portrait-film:after{position:absolute;content:'';inset:-20%;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");background-size:145px 145px;mix-blend-mode:soft-light;opacity:.09}.city-grain{animation:grainDrift .65s steps(2) infinite}@keyframes grainDrift{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(-2%,-1%)}}
+.city-scene{position:fixed;inset:0;height:100vh;height:100lvh;margin:0;z-index:0;background:#29b9cb}.city-scene>canvas{width:100%;height:100%;filter:blur(var(--city-blur,0px));will-change:filter}.city-shade{background:linear-gradient(90deg,rgba(3,8,17,.88),rgba(3,8,17,.69) 66%,rgba(3,8,17,.73))}.city-grain,.portrait-film:after{position:absolute;content:'';inset:-20%;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");background-size:145px 145px;mix-blend-mode:soft-light;opacity:.09}.city-grain{animation:grainDrift .65s steps(2) infinite}@keyframes grainDrift{0%{transform:translate(0,0)}25%{transform:translate(2%,-1%)}50%{transform:translate(-1%,2%)}75%{transform:translate(1%,1%)}100%{transform:translate(-2%,-1%)}}
 .city-chapter{background:transparent;isolation:auto}.hero{min-height:470px;isolation:auto}
 .academic{padding:10vh 0 0}
 
@@ -538,7 +538,12 @@ dialog { touch-action:pan-y pinch-zoom; }
 .menu-dialog { box-shadow:none; }
 .menu-dialog::backdrop,.menu-dialog.is-open::backdrop { background:transparent; transition:none; backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px); }
 .city-scene>canvas,.contact-scene>canvas { backface-visibility:hidden; will-change:transform; }
-.city-scene>canvas { transform:translateZ(0) scale(1.035); }
+/* 画布额外绘制一圈像素供下滑模糊采样，首屏无需放大。 */
+.city-scene>canvas {
+  position:absolute; top:calc(-1 * var(--bleed,0px)); left:calc(-1 * var(--bleed,0px));
+  width:calc(100% + 2 * var(--bleed,0px)); height:calc(100% + 2 * var(--bleed,0px));
+  transform:translateZ(0);
+}
 .contact-scene>canvas { transform:translateZ(0) scale(1.06); }
 .photo-cover { inset:0; width:100%; height:100%; contain:layout paint; will-change:clip-path,opacity; opacity:1; visibility:visible; transition:none; }
 .photo-cover img { position:absolute; left:0; top:0; max-width:none; object-fit:fill; transform-origin:0 0; will-change:transform; backface-visibility:hidden; }
@@ -719,16 +724,15 @@ html.native-scroll main { overflow:clip; }
 .menu-dialog { box-shadow:none; }
 </style>
   <style id="city-light">
-/* 照片中心偏亮，边缘和姓名下方保留一层深青色。 */
+/* 整幅底部渐暗，保留照片四周的轻微暗角。 */
 .city-scene {
   background:radial-gradient(ellipse at 54% 5%,var(--city-background,#29b9cb),#1685a1 48%,#0b3447 86%,#081b29);
 }
 .city-scene::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:
-    radial-gradient(ellipse 59% 58% at 12% 97%,rgba(3,15,24,.79),rgba(4,22,32,.56) 53%,transparent 100%),
-    linear-gradient(to top,rgba(4,20,31,.36),transparent 36%),
-    radial-gradient(ellipse 72% 85% at 54% 38%,transparent 24%,rgba(1,40,62,.26) 100%);
+  background:linear-gradient(to bottom,transparent 55%,rgba(3,22,36,.15) 64%,
+    rgba(3,19,32,.46) 76%,rgba(2,15,27,.62) 88%,rgba(2,13,24,.72)),
+    radial-gradient(ellipse 72% 85% at 50% 38%,transparent 24%,rgba(1,40,62,.26) 100%);
 }
 .city-scene .city-grain { mix-blend-mode:overlay; opacity:.38; }
 .city-shade {
@@ -741,11 +745,13 @@ html.native-scroll main { overflow:clip; }
   /* 用照片下部的蓝黑色收住暗部，保留远处的青雾和暖窗。 */
   background:linear-gradient(105deg,rgba(1,3,11,.91),rgba(1,3,17,.775));
 }
-/* 竖屏的文字跨过大半幅画面，暗部沿整条底边展开。 */
+/* 竖屏画布延伸到安全区外，渐变只覆盖实际可见的城市。 */
 @media (max-width:600px) and (orientation:portrait) {
   .native-scroll .city-scene::after {
-    background:
-      linear-gradient(to bottom,transparent 47%,rgba(3,22,36,.12) 61%,rgba(3,20,34,.36) 79%,rgba(2,15,27,.54)),
+    top:calc(2 * var(--safe-top)); bottom:auto;
+    height:calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    background:linear-gradient(to bottom,transparent 55%,rgba(3,22,36,.14) 66%,
+      rgba(3,20,34,.34) 81%,rgba(2,15,27,.52)),
       radial-gradient(ellipse 88% 88% at 50% 36%,transparent 28%,rgba(0,37,61,.18));
   }
   .native-scroll .hero__statement { text-shadow:0 1px 6px #00142266; }
@@ -5622,13 +5628,27 @@ THREE.OBJLoader = ( function () {
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(state.city)state.city.lost=true;showCityStill(true);});
     canvas.addEventListener('webglcontextrestored',()=>{if(state.city){state.city.lost=false;state.city.forceRender=true;showCityStill(false);wake();}});
   }
+  function applyCityResolution(c){
+    const ratio=c.economy?c.baseRatio:c.detailRatio;
+    c.renderer.setDrawingBufferSize(c.drawWidth,c.drawHeight,ratio);
+    c.forceRender=true;
+  }
   function resizeCity(){
     const c=state.city;if(!c||c.lost)return;
-    const w=state.width,h=c.host==='contact'?state.layout.contactHeight:dom.cityScene.clientHeight;
-    if(w===c.width&&h===c.height)return;
-    c.width=w;c.height=h;
-    c.renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<=600?1.25:1.5));
-    c.renderer.setSize(w,h,false);c.camera.aspect=w/h;c.camera.updateProjectionMatrix();c.forceRender=true;
+    const contact=c.host==='contact',w=state.width,h=contact?state.layout.contactHeight:dom.cityScene.clientHeight;
+    const dpr=devicePixelRatio||1,bleed=contact?0:12;
+    if(w===c.width&&h===c.height&&bleed===c.bleed&&dpr===c.dpr)return;
+    c.width=w;c.height=h;c.dpr=dpr;c.bleed=bleed;
+    c.drawWidth=w+2*bleed;c.drawHeight=h+2*bleed;
+    style(c.renderer.domElement,'--bleed',bleed+'px');
+    c.camera.setViewOffset(w,h,-bleed,-bleed,c.drawWidth,c.drawHeight);
+    // 只提高首页分辨率。宽屏控制总像素数，Contact 仍按原倍率渲染。
+    const phone=w<=600,budget=phone?2400000:6000000;
+    c.baseRatio=Math.min(dpr,phone?1.25:1.5);
+    c.detailRatio=contact?c.baseRatio:Math.max(c.baseRatio,Math.min(dpr,phone?2.25:2,
+      Math.sqrt(budget/(c.drawWidth*c.drawHeight))));
+    c.economy=false;c.slowFrames=0;c.lastMotion=0;c.quietSince=0;
+    applyCityResolution(c);
     if(c.rowHeights.length===26){
       for(const {mesh,buildings} of c.instances){
         const cut=c.camera.aspect<1?buildings.findIndex(b=>b.minAspect>c.camera.aspect):-1;
@@ -5652,6 +5672,29 @@ THREE.OBJLoader = ( function () {
       c.lightTimer=0;
       if(!document.hidden&&!state.modal&&!c.lost)wake();
     },140);
+  }
+  // 只统计镜头和楼群连续运动的帧，忽略窗灯间隔、切换标签和偶发长帧。
+  function tuneCityResolution(c,now,moving){
+    if(c.detailRatio<=c.baseRatio)return;
+    if(moving){
+      const gap=now-c.lastMotion;
+      c.lastMotion=now;c.quietSince=0;
+      if(c.economy)return;
+      if(gap>100)c.slowFrames=0;
+      else c.slowFrames=Math.max(0,c.slowFrames+(gap>24?2:-1));
+      if(c.slowFrames<9)return;
+      c.economy=true;
+    }else{
+      // 只在清晰可见的首屏停稳后恢复高清。忽略镜头缓动末尾的微小位移。
+      if(!c.economy||state.sy>state.height*.3||input.touch)return;
+      if(!c.quietSince){
+        c.quietSince=now;
+        setTimeout(wake,720);
+      }
+      if(now-c.quietSince<680)return;
+      c.economy=false;c.slowFrames=0;c.lastMotion=0;
+    }
+    applyCityResolution(c);
   }
   function updateCity(now,dt){
     const c=state.city;if(!c||c.lost)return false;
@@ -5693,7 +5736,9 @@ THREE.OBJLoader = ( function () {
     const pull=edge.value*900/Math.max(500,state.height)*(1-smooth(0,state.height*.25,state.sy));
     const y=c.y+pull*.035,z=c.z+pull*.15;
     c.camera.position.set(c.x,y,z);c.camera.lookAt(0,0,0);
-    if(!c.waveDone||c.forceRender||Math.abs(c.x-(c.renderX??-999))+Math.abs(y-(c.renderY??-999))+Math.abs(z-(c.renderZ??-999))>.0005){
+    const movement=Math.abs(c.x-(c.renderX??-999))+Math.abs(y-(c.renderY??-999))+Math.abs(z-(c.renderZ??-999));
+    tuneCityResolution(c,now,!c.waveDone||movement>.02);
+    if(!c.waveDone||movement>.0005||c.forceRender){
       c.renderer.render(c.scene,c.camera);c.lastRender=now;c.renderX=c.x;c.renderY=y;c.renderZ=z;c.forceRender=false;
     }
     return state.revealing&&!c.waveDone||Math.abs(c.x-targetX)+Math.abs(c.y-targetY)+Math.abs(c.z-targetZ)>.015;
