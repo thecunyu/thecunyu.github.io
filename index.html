@@ -622,6 +622,10 @@ html.native-scroll .slide__copy { will-change:auto; }
 .slide__copy { will-change:transform; }
 .slide__title .letter { opacity:1; will-change:auto; backface-visibility:visible; -webkit-backface-visibility:visible; }
 #archBand { z-index:0; }
+@media (max-width:600px) and (orientation:portrait) {
+  /* 竖屏保留照片全高，取景偏左，让人物轮廓和右侧亮窗同时入画。 */
+  #archBand { inset:0; width:100%; height:100%; object-position:17% 50%; }
+}
 #typeCaption { z-index:1; }
 #typeArt { z-index:2; contain:paint; transform:translateZ(0); }
 .type-transition.is-type-composited :is(#typeCurtain,#typeSolid) { display:none; }
