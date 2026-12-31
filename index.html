@@ -464,7 +464,8 @@ body { overscroll-behavior-y:auto; }
 .lightbox__image-wrap {
   flex:1;
   min-height:0;
-  padding-block:var(--bar) max(16px,env(safe-area-inset-bottom,0px));
+  --photo-block-gap:max(16px,env(safe-area-inset-bottom,0px));
+  padding-block:calc(var(--bar) + var(--photo-block-gap)) var(--photo-block-gap);
   /* 仅限制照片边界。24px 叉号的笔画距图标外沿约 4.5px。 */
   padding-inline:calc(var(--viewer-left) + 4.5px) calc(var(--viewer-right) + 4.5px);
 }
@@ -1297,7 +1298,7 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 /* 照片从工具栏下方开始，栏内空白仍可点按退出。 */
 .lightbox .viewer-bar {
   position:absolute; inset:0 0 auto; height:var(--bar); justify-content:flex-end;
-  border-color:transparent; pointer-events:none;
+  pointer-events:none;
 }
 .lightbox .viewer-close { pointer-events:auto; text-shadow:0 1px 3px #000; }
 .lightbox .viewer-close svg { filter:drop-shadow(0 1px 2px #000); }
