@@ -461,39 +461,12 @@ body { overscroll-behavior-y:auto; }
 .dialog-bar { height:auto; min-height:82px; padding-top:var(--page-top); padding-inline:max(4vw,env(safe-area-inset-left,0px)) max(4vw,env(safe-area-inset-right,0px)); }
 .project-dialog[open],.lightbox[open] { display:flex; flex-direction:column; }
 .project-scroll { flex:1; height:auto; min-height:0; -webkit-overflow-scrolling:touch; padding-bottom:env(safe-area-inset-bottom,0px); }
-.lightbox {
-  --lightbox-gutter:clamp(16px,4vw,72px);
-  --lightbox-vertical-gutter:max(16px,var(--page-top),env(safe-area-inset-bottom,0px));
-}
-.lightbox__actions {
-  position:absolute;
-  z-index:1;
-  top:var(--page-top);
-  right:max(var(--lightbox-gutter),env(safe-area-inset-right,0px));
-}
-.lightbox__close {
-  min-height:44px;
-  padding:0;
-  gap:14px;
-  line-height:1;
-  text-shadow:0 1px 3px #000;
-}
-.lightbox__close .lightbox__close-text { font:inherit; }
-.lightbox__close-icon {
-  flex:none;
-  width:14px;
-  height:14px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  filter:drop-shadow(0 1px 2px #000);
-}
 .lightbox__image-wrap {
   flex:1;
   min-height:0;
-  padding-block:var(--lightbox-vertical-gutter);
-  padding-inline:max(var(--lightbox-gutter),env(safe-area-inset-left,0px)) max(var(--lightbox-gutter),env(safe-area-inset-right,0px));
+  padding-block:var(--bar) max(16px,env(safe-area-inset-bottom,0px));
+  /* 仅限制照片边界。24px 叉号的笔画距图标外沿约 4.5px。 */
+  padding-inline:calc(var(--viewer-left) + 4.5px) calc(var(--viewer-right) + 4.5px);
 }
 .close-button { white-space:nowrap; }
 html[data-input="touch"] :focus,html[data-input="pointer"] :focus { outline:none; }
@@ -1124,7 +1097,7 @@ html.reader-active,html.reader-active body {
 </style>
   <style id="news-style">
 /* News 复用整站的 Archivo、文字色阶、边线与缓动。 */
-:where(.news,.news-dialog) {
+:where(.news,.news-dialog,.project-dialog,.lightbox) {
   --news-paper:#000000;
   --news-curve:cubic-bezier(.19,1,.22,1);
   --news-tint:#c5daf7;
@@ -1144,7 +1117,7 @@ html.reader-active,html.reader-active body {
   transition:background-color .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease),transform .72s var(--ease);
 }
 .news-controls button:disabled { opacity:.38; cursor:default; }
-.news-controls svg,.news-read svg,.news-bar svg {
+.news-controls svg,.news-read svg,.viewer-bar svg {
   fill:none; stroke:currentColor; stroke-width:1.45; width:21px; height:21px; flex:none;
 }
 .news-rail {
@@ -1298,9 +1271,17 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
     rgb(0 0 0 / .22) 53%,rgb(0 0 0 / .08) 65%,transparent 77%); }
   .news-art.is-diagram img { width:100%; height:77%; left:0; object-fit:cover; object-position:33% top; }
 }
-/* 阅读视图与原论文插图 */
-.news-dialog {
+/* 三种全屏视图共用 News 的字号、边距和关闭按钮。 */
+:is(.news-dialog,.project-dialog,.lightbox) {
   --bar:calc(68px + var(--page-top));
+  --viewer-left:max(var(--chrome-side),env(safe-area-inset-left,0px));
+  --viewer-right:max(var(--chrome-side),env(safe-area-inset-right,0px));
+}
+/* 中等宽度的三种全屏视图统一使用介于窄屏和桌面之间的固定边距。 */
+@media (min-width:601px) and (max-width:1100px) {
+  :is(.news-dialog,.project-dialog,.lightbox) { --chrome-side:27px; }
+}
+.news-dialog {
   inset:0; width:100%; height:100vh; height:100dvh; max-width:none; max-height:none;
   background:var(--news-paper); overflow:hidden; isolation:isolate;
 }
@@ -1308,15 +1289,24 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 .news-dialog::backdrop,.news-dialog.is-open::backdrop {
   background:#000000b3; backdrop-filter:none; -webkit-backdrop-filter:none;
 }
-.news-bar {
+.viewer-bar {
   display:flex; position:relative; z-index:2; align-items:center; justify-content:space-between;
-  flex:0 0 var(--bar); padding:var(--page-top) max(var(--chrome-side),env(safe-area-inset-right)) 0 max(var(--chrome-side),env(safe-area-inset-left));
+  flex:0 0 var(--bar); padding:var(--page-top) var(--viewer-right) 0 var(--viewer-left);
   border-bottom:1px solid #bbd7e52b; font:500 15px/1.3 var(--sans); letter-spacing:-.015em;
 }
-.news-bar__brand,.news-close { display:flex; align-items:center; gap:13px; }
-.news-dialog .news-close:focus-visible { outline-offset:2px; }
-.news-close { margin-right:-5px; padding:0 5px; height:44px; transition:color .4s var(--ease); }
-.news-close svg { width:24px; height:24px; transition:transform .65s var(--news-curve); }
+/* 照片从工具栏下方开始，栏内空白仍可点按退出。 */
+.lightbox .viewer-bar {
+  position:absolute; inset:0 0 auto; height:var(--bar); justify-content:flex-end;
+  border-color:transparent; pointer-events:none;
+}
+.lightbox .viewer-close { pointer-events:auto; text-shadow:0 1px 3px #000; }
+.lightbox .viewer-close svg { filter:drop-shadow(0 1px 2px #000); }
+.viewer-close {
+  display:flex; align-items:center; gap:13px; white-space:nowrap;
+  margin-right:-5px; padding:0 5px; height:44px; transition:color .4s var(--ease);
+}
+.viewer-bar .viewer-close:focus-visible { outline-offset:2px; }
+.viewer-close svg { width:24px; height:24px; transition:transform .65s var(--news-curve); }
 .news-progress {
   position:absolute; bottom:-1px; left:0; height:2px; width:100%; background:var(--news-tint);
   transform:scaleX(0); transform-origin:left; pointer-events:none;
@@ -1503,11 +1493,9 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
   .story-figure figcaption { font-size:13px; gap:10px; }
 }
 @media (max-width:600px),(max-height:540px) {
-  .news-dialog { --bar:calc(60px + var(--page-top)); }
-  .news-bar { font-size:14px; }
-  .news-bar__brand { gap:11px; }
-  .news-bar__brand img { width:26px; height:26px; }
-  .news-close { gap:6px; }
+  :is(.news-dialog,.project-dialog,.lightbox) { --bar:calc(60px + var(--page-top)); }
+  .viewer-bar { font-size:14px; }
+  .viewer-close { gap:6px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   @media (max-width:999px),(max-height:609px),(orientation:portrait) {
@@ -1545,13 +1533,13 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 }
 
 @media(any-hover:hover) and (any-pointer:fine) {
-  .news-close:hover { color:var(--news-tint); }
-  .news-close:hover svg { transform:rotate(90deg); }
+  .viewer-close:hover { color:var(--news-tint); }
+  .viewer-close:hover svg { transform:rotate(90deg); }
   .story-credit a:hover svg { transform:translate(3px,-3px); }
 }
 @media(prefers-reduced-motion:reduce) {
   .news-card .news-read,.news-card .news-art img { transform:none!important; }
-  .news *,.news-dialog *,.news-dialog::backdrop { transition:none!important; }
+  .news *,.news-dialog *,.news-dialog::backdrop,.viewer-bar * { transition:none!important; }
 }
   </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="aeea6a30-b595-4553-82f2-1dd1c0629580"></script>
@@ -1691,9 +1679,9 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 
   <dialog class="menu-dialog" id="menuDialog" aria-label="Site navigation"><div class="menu-dialog__inner"><div class="dialog-bar"><span>Cunyu Yuan</span><button class="close-button" data-close="menuDialog" aria-label="Close menu"><span aria-hidden="true">×</span></button></div><nav aria-label="Main navigation"><a href="#home">Home</a><a href="#research">Research</a><a href="#news">News</a><a href="#publications">Publications</a><a href="#experience">Experience</a><a href="#architecture">Architecture</a><a href="#photography">Photography</a><a href="#contact">Contact</a></nav></div></dialog>
   <dialog class="news-dialog" id="newsDialog" aria-labelledby="storyTitle">
-    <div class="news-bar">
-      <div class="news-bar__brand"><img src="图片/logo-white.png" width="30" height="30" alt="Cunyu Yuan">News</div>
-      <button type="button" class="news-close" data-close="newsDialog" aria-label="Close story and return to News" autofocus>Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <div class="viewer-bar">
+      <span>News</span>
+      <button type="button" class="viewer-close" data-close="newsDialog" aria-label="Close story and return to News" autofocus>Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <div class="news-progress" id="newsProgress" aria-hidden="true"></div>
     </div>
     <div class="story-scroll" id="storyScroll" tabindex="0" role="region" aria-labelledby="storyTitle">
@@ -1714,13 +1702,15 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
       </filter>
     </defs>
   </svg>
-  <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectTitle"><div class="dialog-bar"><span id="projectLabel">Architecture / 01</span><button class="close-button" data-close="projectDialog" aria-label="Close project">Back to works <span aria-hidden="true">×</span></button></div><div class="project-scroll" id="projectScroll"><div class="project-content"><div class="project-intro"><div class="project-intro__text"><p class="eyebrow" id="projectMeta"></p><h2 id="projectTitle"></h2><div class="project-description" id="projectDescription"></div></div></div><div class="project-images" id="projectImages"></div></div></div></dialog>
+  <dialog class="project-dialog" id="projectDialog" aria-labelledby="projectTitle">
+    <div class="viewer-bar">
+      <span id="projectLabel">Architecture / 01</span>
+      <button type="button" class="viewer-close" data-close="projectDialog" aria-label="Close project" autofocus>Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+    <div class="project-scroll" id="projectScroll"><div class="project-content"><div class="project-intro"><div class="project-intro__text"><p class="eyebrow" id="projectMeta"></p><h2 id="projectTitle"></h2><div class="project-description" id="projectDescription"></div></div></div><div class="project-images" id="projectImages"></div></div></div></dialog>
   <dialog class="lightbox" id="lightbox" aria-label="Enlarged photograph">
-    <div class="lightbox__actions">
-      <button type="button" class="close-button lightbox__close" data-close="lightbox" aria-label="Close enlarged photograph">
-        <span class="lightbox__close-text">Close</span>
-        <svg class="lightbox__close-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8m0-8-8 8"/></svg>
-      </button>
+    <div class="viewer-bar">
+      <button type="button" class="viewer-close" data-close="lightbox" aria-label="Close enlarged photograph" autofocus>Close<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     </div>
     <div class="lightbox__image-wrap"><img id="lightboxImage" alt=""></div>
   </dialog>
@@ -4112,6 +4102,12 @@ THREE.OBJLoader = ( function () {
     if(state.city)resizeCity();state.dirty=true;wake();
   }
 
+  function prepareContact(){
+    // 原生惯性滚动不经过整站渲染循环，避开仍在滚动的帧。
+    const wait=(state.galleryIdleAt||0)-performance.now();
+    if(wait>0){state.prepareTimer=setTimeout(prepareContact,wait);return;}
+    state.prepareTimer=0;state.prepareNow=true;wake();
+  }
   function frame(now){
     state.raf=0;
     const dt=state.lastTime?Math.min((now-state.lastTime)/1000,.05):1/60;state.lastTime=now;
@@ -4147,12 +4143,12 @@ THREE.OBJLoader = ( function () {
       const scrollRendered=state.dirty;
       if(scrollRendered){state.dirty=false;renderScroll();}
       if(state.archMotion||state.archTiltActive){if(!scrollRendered)renderArchitecture(now);keep=!!state.archMotion||state.archTiltActive||keep;}
-      // 等摄影封面落稳再预备屏外的画布。直接跳到联系页时仍立即绘制。
+      // 触屏停稳后才预备联系页。接近联系页或从菜单跳转时仍立即绘制。
       const nearContact=state.sy>state.layout.contactRawTop-state.height-120;
       const canPrepare=state.nativeScroll&&state.city&&state.city.host!=='contact'&&!nearContact&&
-        state.sy>=state.layout.photoTop&&!input.touch&&!state.scrollAnimation;
+        !input.touch&&!state.scrollAnimation&&(state.sy===state.layout.photoTop||state.sy>=state.layout.photoStart);
       if(canPrepare&&!state.prepareTimer&&!state.prepareNow){
-        state.prepareTimer=setTimeout(()=>{state.prepareTimer=0;state.prepareNow=true;wake();},180);
+        state.prepareTimer=setTimeout(prepareContact,360);
       }else if(!canPrepare&&state.prepareTimer){
         clearTimeout(state.prepareTimer);state.prepareTimer=0;
       }
@@ -4432,7 +4428,10 @@ THREE.OBJLoader = ( function () {
     if(state.sy===y)return;
     if(input.touch?.gallery)input.touch.scrolled=true;
     state.targetScroll=state.currentScroll=state.sy=y;
-    // 同一滚动事件内只更新当前列，不唤醒整站和三维场景。
+    if(state.prepareTimer)state.galleryIdleAt=performance.now()+240;
+    // 连续快速划到底也给联系页留出手势间隙准备首帧。
+    if(distance===l.photoLength&&state.city&&state.city.host!=='contact')wake();
+    // 中段的原生滚动只更新当前列。
     drawStrips(distance);
     updateTouchZone(y);
   }
@@ -4715,9 +4714,8 @@ THREE.OBJLoader = ( function () {
       animateElement($('projectImages'),[{opacity:0,transform:'translateY(90px)'},{opacity:1,transform:'translateY(0)'}],{duration:1100,delay:260,fill:'backwards'});
     }else{
       entrance=animateElement(dialog,[{opacity:0},{opacity:1}],{duration:450});
-      const img=$('lightboxImage');
-      const ready=img.decode().catch(()=>{});
-      ready.then(()=>{if(dialog.open&&dialog.dataset.phase!=='closing')photoFlight(trigger,false);});
+      // 放大节点在 openDialog 前已完成解码。
+      photoFlight(trigger,false);
     }
     entrance.then(()=>{if(dialog.dataset.phase==='opening')dialog.dataset.phase='open';});
   }
@@ -4730,6 +4728,11 @@ THREE.OBJLoader = ( function () {
     if(id==='newsDialog'&&innerWidth!==state.width){
       y=Math.max(0,documentTop($('news'))-Math.max(88,innerHeight*.13));
     }
+    // 退出动画结束后释放隐藏的大图和观察器，保留下一次打开所需的文字与数据。
+    if(id==='newsDialog'){
+      revealFigure.disconnect();storyPanels=[];newsStory.replaceChildren();
+    }else if(id==='projectDialog')$('projectImages').replaceChildren();
+    else if(id==='lightbox')$('lightboxImage').removeAttribute('src');
     dialog.classList.remove('is-open');dialog.dataset.phase='closed';
     state.modal=null;state.modalScroll=null;document.documentElement.classList.remove('has-modal');state.targetScroll=y;writeScroll(y);
     const trigger=lockedDialogs.get(id);lockedDialogs.delete(id);
@@ -4741,7 +4744,7 @@ THREE.OBJLoader = ( function () {
     const dialog=$(id);if(!dialog.open||dialog.dataset.phase==='closing')return;
     dialog.dataset.phase='closing';dialog.classList.remove('is-open');
     const trigger=lockedDialogs.get(id);
-    const closingTransform=getComputedStyle(dialog).transform;
+    const closingTransform=id==='menuDialog'?getComputedStyle(dialog).transform:'';
     dialog.getAnimations().filter(animation=>!menuBlurAnimations.includes(animation)).forEach(animation=>animation.cancel());
     if(id==='menuDialog'){
       await Promise.all([menuBlur(false),animateElement(dialog,[{transform:closingTransform},{transform:'translateX(105%)'}],{duration:400,easing:MOTION.exit,fill:'forwards'})]);
@@ -4770,11 +4773,14 @@ THREE.OBJLoader = ( function () {
 
   // 后台只并行两张。给可见照片和用户点开的原图留出额外名额，避免排在预读图纸后面。
   const imageCache=new Map(),imageQueue=[];
-  let imageJobs=0;
+  let imageJobs=0,photoSlot=0;
   function drainImages(){
     while(imageQueue.length){
+      // 触屏三列每帧至多发起一张新的画廊图，慢网仍可并行，其他图片沿用原来的队列。
+      const tile=state.nativeScroll&&photoCount===3&&imageQueue[0].record;
       const limit=imageQueue[0].priority?(mobilePhotos?3:4):2;
-      if(imageJobs>=limit)break;
+      if(imageJobs>=limit||(tile&&photoSlot))break;
+      if(tile)photoSlot=requestAnimationFrame(()=>{photoSlot=0;drainImages();});
       const job=imageQueue.shift();imageJobs++;
       const img=job.image;
       const finish=ok=>{
@@ -4788,6 +4794,9 @@ THREE.OBJLoader = ( function () {
       };
       img.fetchPriority=job.priority?'high':'low';
       img.src=job.src;
+      // 两端可能已在等同一项排队任务。在网络请求刚开始时一起绑定，复用同一份响应。
+      const other=tile&&photoPeer(tile);
+      if(other&&!other.ready)other.img.src=job.src;
       img.decode().then(()=>finish(true),()=>finish(img.complete&&img.naturalWidth>0));
     }
   }
@@ -4797,15 +4806,15 @@ THREE.OBJLoader = ( function () {
     const i=imageQueue.indexOf(job);
     if(i>=0){imageQueue.splice(i,1);imageQueue.unshift(job);drainImages();}
   }
-  function loadImage(src,priority=false,target=null){
+  function loadImage(src,priority=false,record=null){
     let job=imageCache.get(src);
     if(job){
       imageCache.delete(src);imageCache.set(src,job);
       if(priority)promoteImage(job);
       return job.promise;
     }
-    const image=target||new Image();image.decoding='async';
-    job={src,image,priority,ready:false};job.promise=new Promise(resolve=>{job.resolve=resolve;});
+    const image=record?.img||new Image();image.decoding='async';
+    job={src,image,priority,record,ready:false};job.promise=new Promise(resolve=>{job.resolve=resolve;});
     imageCache.set(src,job);priority?imageQueue.unshift(job):imageQueue.push(job);drainImages();return job.promise;
   }
   function sizeImage(img,src){
@@ -4869,7 +4878,9 @@ THREE.OBJLoader = ( function () {
     const photo=DATA.photos[Number(button.dataset.photo)];
     if(!photo)return;
     const request=++photoRequest,epoch=state.mediaEpoch;
-    const image=await loadImage(photo.src,true);
+    // 直接复用已经显示的原片，避免缓存淘汰后点击又重新发起一次预读。
+    const tile=button.closest('.photo-item')?.record;
+    const image=tile?.ready?tile.img:await loadImage(photo.src,true);
     if(!image||request!==photoRequest)return;
     const enlarged=image.cloneNode();
     enlarged.removeAttribute('width');enlarged.removeAttribute('height');
@@ -4937,12 +4948,16 @@ THREE.OBJLoader = ( function () {
     columns.replaceChildren(...photoColumns);state.heroTile=photoRecords[heroPhotoIndex];
     preparePhoto(state.heroTile,true);
   }
+  function photoPeer(record){
+    const original=photoRecords[record.index];
+    return record===original?edgeCopies.find(r=>r.index===record.index):original;
+  }
   async function preparePhoto(record,priority){
     if(record.ready||record.retryPending)return;
     const src=DATA.photos[record.index].src;
     if(record.loading){if(priority)promoteImage(imageCache.get(src));return;}
     record.loading=true;
-    const image=await loadImage(src,priority,record.img);
+    const image=await loadImage(src,priority,record);
     if(!image){
       record.loading=false;
       // 短暂断线后自动重试一次，保留预览，下一次进入视口仍可重新请求。
@@ -4956,12 +4971,19 @@ THREE.OBJLoader = ( function () {
       return;
     }
     // 补边节点复用原图，原片解码完成后才淡入。
-    if(image!==record.img){
-      record.img.src=src;
+    if(image!==record.img&&!(record.img.complete&&record.img.naturalWidth)){
+      if(!record.img.hasAttribute('src')||record.img.complete)record.img.src=src;
       await record.img.decode().catch(()=>{});
     }
     record.ready=record.img.complete&&record.img.naturalWidth>0;record.loading=false;
     record.item.classList.toggle('is-ready',record.ready);photoTileFrame=null;
+    // 同一张照片出现在首尾两端时，在解码结果可用时一并填好补边，避免滑到底再解码。
+    if(record.ready&&state.nativeScroll&&photoCount===3&&record.item.isConnected){
+      const other=photoPeer(record);
+      if(other&&!other.ready&&other.img.complete&&other.img.naturalWidth){
+        other.ready=true;other.item.classList.add('is-ready');
+      }
+    }
     if(!state.nativeScroll||record===state.heroTile){state.dirty=true;wake();}
   }
   // 依据实际的列、反向运动和边缘补图决定顺序。只加载手机这次抽中的照片。
@@ -4974,11 +4996,13 @@ THREE.OBJLoader = ( function () {
       if(jump.to>=l.contactTop-1||(jump.from>=l.photoTop&&jump.to<l.photoTop))return;
       if(jump.to===l.photoTop){phase=3;motion=0;}
     }
+    const three=state.nativeScroll&&photoCount===3,save=navigator.connection?.saveData;
+    // 三列触屏在建筑卡片阶段补齐缓冲区，减少摄影进场时集中解码。
+    if(three&&!save&&phase===2&&state.sy>=l.archGallery)phase=3;
     const band=Math.floor(motion*l.photoTravel/(h*.24));
     if(l.warmPhase===phase&&l.warmBand===band)return;
     const reverse=band<l.warmBand;
     l.warmPhase=phase;l.warmBand=band;
-    const save=navigator.connection?.saveData;
     if(save&&phase<3)return;
     const next=[];
     function consider(r,m,y){
@@ -4986,8 +5010,9 @@ THREE.OBJLoader = ( function () {
       const offset=(y-m.y)*(m.down?-1:1),distance=Math.abs(offset);
       const edge=distance-(h+m.height)/2;
       const ahead=reverse?offset<0:offset>0;
-      // 首页只预读中央一排（单列取上下邻图），研究段补齐首屏，进入作品区再向前读。
+      // 首页预读中央一排，研究段先补相邻行，进入作品区再向前读。
       if(phase===0&&distance>(photoCount===1?1.01:.01)*m.stride)return;
+      if(three&&phase===1&&distance>m.stride*1.01)return;
       let extra=0;
       if(phase>=2){
         if(save)extra=h*.35;
@@ -5195,7 +5220,12 @@ THREE.OBJLoader = ( function () {
     state.cityBlackedOut=sy>=l.blackEnd;
     const past=state.nativeScroll&&sy>=h;
     if(past!==state.heroPast){dom.heroIntro.classList.toggle('is-past',past);state.heroPast=past;}
-    if(!l.scrollEffects)renderReading(sy,h,l);
+    // 旧版触屏浏览器没有滚动时间线，进入固定章节后正文已退场，无需逐帧重复计算。
+    if(!l.scrollEffects){
+      const pastReading=state.nativeScroll&&sy>=l.archTop;
+      if(!pastReading||!l.readingDone)renderReading(sy,h,l);
+      l.readingDone=pastReading;
+    }
     style(dom.cityScene,'visibility',sy<l.archTop+h*.1?'visible':'hidden');
     style($('menuToggle'),'mix-blend-mode',sy<l.archGallery||sy>l.contactTop-h*.1?'normal':'');
     if(sy<l.photoStart){
@@ -5242,7 +5272,8 @@ THREE.OBJLoader = ( function () {
     const coveredByContact=state.nativeScroll&&sy>=l.contactRawTop;
     // Contact 完全覆盖时保留下层画廊，反向拖动的第一帧即可露出末张照片。
     if(dom.photoStage.inert!==coveredByContact)dom.photoStage.inert=coveredByContact;
-    const preparing=state.nativeScroll&&sy>l.photoTop&&sy<l.photoStart;
+    // 三列的滤镜层在不透明封面下提前就位，第一下拖动只更新原有的参数。
+    const preparing=state.nativeScroll&&sy>l.photoTop-(photoCount===3?h*.24:0)&&sy<l.photoStart;
     if(state.photoPreparing!==preparing){
       dom.photoStage.classList.toggle('is-revealing',preparing);state.photoPreparing=preparing;
     }
