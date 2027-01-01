@@ -584,7 +584,7 @@ html.native-scroll .slide__copy { will-change:auto; }
 .site-logo__art canvas { display:none; }
 .is-loading:not(.is-ready) .site-logo__art {
   --size:clamp(94px,min(11vw,14.5vh),134px);
-  position:fixed; inset:0; margin:auto; width:var(--size); height:var(--size);
+  position:fixed; inset:0; margin:auto; width:var(--size); height:var(--size); will-change:transform;
 }
 .is-loading:not(.is-ready) .site-logo__art canvas {
   display:block; position:absolute; inset:0; width:100%; height:100%;
@@ -1585,7 +1585,13 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
           }
         }
         for(const p of points)p.at=start+(end-start)*p.length/length;
-        return points;
+        // 已经写实的笔画可以整条复用，保留原来的轮廓采样精度。
+        const solid=new Path2D();
+        for(const p of points)solid.lineTo(p.x-p.hx,p.y-p.hy);
+        for(let i=points.length-1;i>=0;i--){
+          const p=points[i];solid.lineTo(p.x+p.hx,p.y+p.hy);
+        }
+        return {points,solid,start,end};
       }
       const strokes=[
         stroke(0,.373,
@@ -1609,7 +1615,11 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
         ctx.clearRect(0,0,1500,1500);
         ctx.fillStyle='#fff';ctx.fill(tile);
         ctx.fillStyle='#020202';
-        for(const points of strokes){
+        for(const {points,solid,start,end} of strokes){
+          if(time<start)continue;
+          if(time>=lastLap+end+.095 && time>=readyAt+.105*end+.15){
+            ctx.fill(solid);continue;
+          }
           ctx.beginPath();
           let count=0;
           for(const p of points){
@@ -1647,9 +1657,9 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
     let worker,finish,requested=false,resolve;
     const written=new Promise(r=>{resolve=r;});
     const inline=()=>{
-      if(worker){worker.terminate();worker=null;}
       const local=canvas.cloneNode();
       canvas.replaceWith(local);canvas=local;
+      if(worker){worker.onerror=null;worker.terminate();worker=null;}
       try{finish=writeLogo(canvas,resolve);}
       catch(_){art.classList.add('signed');canvas.remove();finish=resolve;}
       if(requested)finish();
@@ -1667,7 +1677,8 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
         url=URL.createObjectURL(new Blob(['(',background.toString(),')(',writeLogo.toString(),')'],{type:'text/javascript'}));
         worker=new Worker(url);
         worker.onerror=event=>{event.preventDefault();inline();};
-        worker.onmessage=()=>{worker.terminate();worker=null;resolve();};
+        // 最后一帧仍由离屏画布持有。此时停止绘制，等归位后再回收线程。
+        worker.onmessage=()=>{worker.onerror=null;resolve();};
         const surface=canvas.transferControlToOffscreen();
         worker.postMessage(surface,[surface]);
         finish=()=>worker.postMessage('finish');
@@ -1675,8 +1686,12 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
       finally{if(url)URL.revokeObjectURL(url);}
     }else inline();
     loader.stopMark=()=>{
-      worker?.terminate();worker=null;finish=resolve;
-      canvas.remove();resolve();
+      canvas.remove();finish=resolve;resolve();
+      const retired=worker;worker=null;
+      if(!retired)return;
+      retired.onerror=retired.onmessage=null;
+      // 等页眉已经显示一帧再释放画布，避免移动端合成器读取刚销毁的纹理。
+      requestAnimationFrame(()=>requestAnimationFrame(()=>retired.terminate()));
     };
     art.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'});
     loader.finishMark=()=>{
@@ -6578,14 +6593,9 @@ THREE.OBJLoader = ( function () {
     const loader=$('loader'),opening=$('opening'),art=dom.logo.firstElementChild;
     if(state.city?.forceRender)updateCity(performance.now(),16);
     if(!state.reduced)await loader.finishMark?.();
-    else loader.stopMark?.();
-    const ink=art.querySelector('canvas');
 
-    // 白底黑字保持不变。笔迹落定后，始终使用页眉本身的图片和落点。
-    art.classList.add('signed');
+    // 整段位移只变换同一张已停笔的画布，不切换图片或叠加透明度动画。
     if(!state.reduced){
-      loader.dataset.phase='flight';
-      if(ink)ink.animate([{opacity:1},{opacity:0}],{duration:78,fill:'forwards'});
       // 在一条短弧线上收向页眉，速度只由这一条缓动曲线控制。
       function route(){
         const box=dom.logo.getBoundingClientRect(),size=parseFloat(getComputedStyle(art).width);
@@ -6597,7 +6607,9 @@ THREE.OBJLoader = ( function () {
           return {transform:`translate3d(${x}px,${y}px,0) scale(${scale})`};
         });
       }
-      const flight=art.animate(route(),{duration:540,easing:'cubic-bezier(.42,0,.33,1)',fill:'both'});
+      const path=route();
+      loader.dataset.phase='flight';
+      const flight=art.animate(path,{duration:540,easing:'cubic-bezier(.42,0,.33,1)',fill:'both'});
       const locate=()=>flight.effect.setKeyframes(route());
       window.addEventListener('resize',locate);
       await flight.finished;
@@ -6605,7 +6617,7 @@ THREE.OBJLoader = ( function () {
       document.body.classList.add('is-ready');
       flight.cancel();
     }else document.body.classList.add('is-ready');
-    ink?.remove();
+    loader.stopMark?.();
 
     if(!state.reduced){
       // 归位的同一帧启动揭幕。起步就有速度，曲线在中段展开，向上收尽时减速。
