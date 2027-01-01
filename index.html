@@ -407,7 +407,7 @@ dialog{overscroll-behavior:contain}dialog::backdrop{background:transparent;backd
 
 html{background:#000}main [tabindex="-1"]:focus{outline:none}.slide__title .word{display:inline-block;white-space:nowrap}
 
-.is-loading #heroLetters{visibility:hidden}.is-ready #heroLetters{visibility:visible}.is-loading .site-logo,.is-loading .menu-toggle,.is-loading #heroStatement{opacity:0!important}.type-transition__caption,.cover-phrase{position:absolute;left:6vw;bottom:12vh;right:auto;display:block;font:550 clamp(34px,4.1vw,64px)/1.08 var(--sans);letter-spacing:-.045em;text-transform:none;color:#f3f4f5;text-shadow:0 2px 24px #0006;will-change:transform,opacity}.type-transition__caption>span{font:inherit;letter-spacing:inherit}.cover-phrase{z-index:1}.portrait-film img{filter:none}.portrait-film:before,.portrait-film:after{display:none}.contact__main{grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:5vw}.contact__portrait{width:100%}.contact h2{font-size:clamp(48px,6.1vw,100px)}
+.is-loading #heroLetters{visibility:hidden}.is-ready #heroLetters{visibility:visible}.is-loading .menu-toggle,.is-loading #heroStatement{opacity:0!important}.type-transition__caption,.cover-phrase{position:absolute;left:6vw;bottom:12vh;right:auto;display:block;font:550 clamp(34px,4.1vw,64px)/1.08 var(--sans);letter-spacing:-.045em;text-transform:none;color:#f3f4f5;text-shadow:0 2px 24px #0006;will-change:transform,opacity}.type-transition__caption>span{font:inherit;letter-spacing:inherit}.cover-phrase{z-index:1}.portrait-film img{filter:none}.portrait-film:before,.portrait-film:after{display:none}.contact__main{grid-template-columns:minmax(0,1fr) minmax(260px,29%);gap:5vw}.contact__portrait{width:100%}.contact h2{font-size:clamp(48px,6.1vw,100px)}
 @media(max-width:600px){.type-transition__caption,.cover-phrase{left:22px;bottom:13vh;font-size:34px;line-height:1.1}.contact__main{grid-template-columns:1fr;gap:34px}.contact__portrait{width:clamp(200px,61vw,270px);justify-self:start}.contact h2{font-size:12.2vw}}
 
 
@@ -570,17 +570,26 @@ html.native-scroll .slide__image-wrap {
 html.native-scroll .slide__image { backface-visibility:visible; -webkit-backface-visibility:visible; transition:none; }
 html.native-scroll .slide__copy { will-change:auto; }
 
-/* CY 签名与展开幕布。幕布接过底色后，签名继续移动到页眉。 */
-.loader { position:fixed; inset:0; display:grid; place-items:center; z-index:200; background:#090b0f; }
-.loader__mark {
-  position:relative; width:clamp(112px,min(14vw,18vh),164px); aspect-ratio:1;
-  will-change:transform;
+/* 整张黑幕用一个实色层和底部一条固定的二次曲线构成。 */
+.loader { position:fixed; inset:0; z-index:200; overflow:hidden; contain:strict; }
+.opening { display:block; position:absolute; inset:0; background:#090b0f; }
+.opening svg {
+  position:absolute; top:calc(100% - 1px); left:0; display:block; width:100%; height:calc(25% + 1px);
+  transform-origin:top; transform:scaleY(0);
 }
-.loader__mark :is(canvas,img) { position:absolute; inset:0; display:block; width:100%; height:100%; }
-.loader__mark img { clip-path:inset(100% 0 0); }
-.opening { position:fixed; inset:0; width:100%; height:100%; display:block; z-index:199; pointer-events:none; contain:paint; }
-.opening[hidden] { display:none; }
+.is-loading .site-logo { opacity:1; z-index:201; pointer-events:none; transition:none; }
 .is-ready .site-logo { transition:none; }
+.site-logo__art { display:block; width:100%; height:100%; }
+.site-logo__art img { display:block; }
+.site-logo__art canvas { display:none; }
+.is-loading:not(.is-ready) .site-logo__art {
+  --size:clamp(94px,min(11vw,14.5vh),134px);
+  position:fixed; inset:0; margin:auto; width:var(--size); height:var(--size);
+}
+.is-loading:not(.is-ready) .site-logo__art canvas {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+}
+.is-loading:not(.is-ready) .site-logo__art:not(.signed) img { opacity:0; }
 
 .arch-copy-layer { position:absolute; inset:0; z-index:6; pointer-events:none; transform:translateZ(0); }
 .slide__copy { will-change:transform; }
@@ -1535,111 +1544,148 @@ html[data-input="keyboard"] .news-card:focus-visible .news-read::before,
 </head>
 <body class="is-loading">
   <a class="skip-link" href="#research">Skip to research</a>
-  <div class="loader" id="loader" aria-label="Loading website" role="status">
-    <div class="loader__mark" aria-hidden="true"><canvas></canvas></div>
+  <div class="loader" id="loader" role="status" aria-label="Loading website">
+    <div class="opening" id="opening" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="#090b0f" d="M0 0H100V100Q50 -100 0 100Z"/></svg>
+    </div>
   </div>
+  <a class="site-logo" href="#home" aria-label="Cunyu Yuan — Home">
+    <span class="site-logo__art"><img src="图片/logo-white.png" width="42" height="42" alt="Cunyu Yuan logo" fetchpriority="high"><canvas aria-hidden="true"></canvas></span>
+  </a>
   <script>
-  // 在解析图库和三维场景之前起笔，不必先下载标志图片。
-  (function(loader){
-    const canvas=loader.querySelector('canvas'),ctx=canvas.getContext('2d');
-    if(!ctx)return;
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    const period=1820;
-    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-
-    // 按原标志的 1500 单位画板记录每笔两侧的三次贝塞尔曲线。
-    // 每对曲线以相同的方向行笔，交叠处保留原图的空隙。
-    function stroke(start,end,left,right){
-      const points=[];
-      let length=0;
-      function coord(edge,k,t){
-        const u=1-t;
-        return u*u*u*edge[k]+3*t*u*u*edge[k+2]+3*t*t*u*edge[k+4]+t*t*t*edge[k+6];
+  // 动画只依赖画布和两侧轮廓。先起笔，网页其余资源可以继续下载、解析。
+  (function(loader,art){
+    const still=matchMedia('(prefers-reduced-motion: reduce)');
+    let canvas=art.querySelector('canvas');
+    if(still.matches){art.classList.add('signed');canvas.remove();return;}
+    function writeLogo(canvas,done){
+      const ctx=canvas.getContext('2d');
+      if(!ctx)throw Error('Canvas unavailable');
+      const period=1660;
+      const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+      // 白底轮廓取自 logo-white.png。四个角完全对称。
+      const tile=new Path2D('M750 0 C461 0 244 -6 119 119 S0 461 0 750 S-6 1256 119 1381 S461 1500 750 1500 S1256 1506 1381 1381 S1500 1039 1500 750 S1506 244 1381 119 S1039 0 750 0Z');
+      ctx.scale(canvas.width/1500,canvas.height/1500);
+      // 笔尖按弧长前进。中线和两侧轮廓始终固定，只在笔尖附近逐渐铺开墨迹。
+      function stroke(start,end,left,right){
+        const points=[];
+        let length=0;
+        function coord(edge,k,t){
+          const u=1-t;
+          return u*u*u*edge[k]+3*t*u*u*edge[k+2]+3*t*t*u*edge[k+4]+t*t*t*edge[k+6];
+        }
+        for(let i=0;i<left.length-2;i+=6){
+          for(let j=i?1:0;j<=24;j++){
+            const t=j/24;
+            const ax=coord(left,i,t),ay=coord(left,i+1,t),bx=coord(right,i,t),by=coord(right,i+1,t);
+            const x=(ax+bx)/2,y=(ay+by)/2,hx=(bx-ax)/2,hy=(by-ay)/2;
+            const prev=points[points.length-1];
+            if(prev)length+=Math.hypot(x-prev.x,y-prev.y,hx-prev.hx,hy-prev.hy);
+            points.push({x,y,hx,hy,length});
+          }
+        }
+        for(const p of points)p.at=start+(end-start)*p.length/length;
+        return points;
       }
-      for(let i=0;i<left.length-2;i+=6){
-        for(let j=i?1:0;j<=24;j++){
-          const t=j/24;
-          const x=coord(left,i,t),y=coord(left,i+1,t),bx=coord(right,i,t),by=coord(right,i+1,t);
-          const prev=points[points.length-1];
-          if(prev)length+=(Math.hypot(x-prev.x,y-prev.y)+Math.hypot(bx-prev.bx,by-prev.by))/2;
-          points.push({x,y,bx,by,length});
+      const strokes=[
+        stroke(0,.373,
+          [1070,381,1112,379,1153,347,1146,302,1137,242,1064,204,1014,191,946,172,871,171,802,176,695,187,580,228,490,287,400,347,310,439,276,543,244,632,242,739,302,812,370,910,526,910,608,893],
+          [1070,381,1037,385,997,367,979,339,960,312,960,275,938,249,915,215,857,205,820,212,761,222,703,258,658,295,589,355,526,451,500,539,476,612,467,706,496,775,514,826,558,876,608,893]),
+        stroke(.311,.444,
+          [402,910,463,929,535,931,598,920,664,910,732,887,790,855],
+          [402,910,453,959,533,994,604,1002,685,1014,777,1003,854,980]),
+        stroke(.455,.574,
+          [1016,746,1065,711,1117,681,1169,651,1220,624,1271,597,1322,570],
+          [1077,904,1134,874,1191,832,1232,782,1279,726,1315,643,1322,570]),
+        stroke(.448,.706,
+          [563,598,658,593,771,618,856,660,940,701,1006,775,1030,861,1048,915,1048,975,1041,1031,1027,1115,967,1198,898,1246],
+          [563,598,631,623,692,672,739,725,782,775,821,829,851,886,880,936,902,992,914,1049,930,1110,927,1191,898,1246]),
+        stroke(.643,.905,
+          [862,1000,846,1056,816,1110,778,1157,743,1203,695,1244,644,1270,609,1290,548,1310,539,1289,531,1260,592,1260,588,1210,581,1168,532,1151,500,1151],
+          [862,1000,881,1054,890,1116,882,1173,876,1209,862,1248,841,1279,769,1326,668,1352,582,1349,524,1348,414,1331,404,1245,398,1184,449,1151,500,1151])
+      ];
+      let time=.026,previous,readyAt=Infinity,lastLap=Infinity;
+      function draw(){
+        ctx.clearRect(0,0,1500,1500);
+        ctx.fillStyle='#fff';ctx.fill(tile);
+        ctx.fillStyle='#020202';
+        for(const points of strokes){
+          ctx.beginPath();
+          let count=0;
+          for(const p of points){
+            const passed=time-p.at;
+            if(passed<0)break;
+            const lap=Math.min(lastLap,Math.floor(passed)),age=passed-lap;
+            // 快速加载时，落下的笔画全部保留。等待时只让笔尾顺着书写方向收细。
+            const lock=lap===lastLap?smooth((time-readyAt-.105*p.at)/.15):0;
+            const trail=smooth((age-.52)/.395)*(1-lock);
+            const tip=Math.min(1,age/.095);
+            const press=tip*(1+tip*(1-tip));
+            const weight=(lap ? .08+.92*press : press)*(1-trail)+.08*trail;
+            const dx=p.hx*weight,dy=p.hy*weight;
+            ctx.lineTo(p.x-dx,p.y-dy);
+            p.rx=p.x+dx;p.ry=p.y+dy;count++;
+          }
+          while(count){const p=points[--count];ctx.lineTo(p.rx,p.ry);}
+          ctx.fill();
         }
       }
-      // 按弧长分配时间，曲线接头不会忽快忽慢。
-      for(const p of points)p.at=start+(end-start)*p.length/length;
-      return points;
-    }
-    const strokes=[
-      stroke(0,.385,
-        [1070,381,1112,379,1153,347,1146,302,1137,242,1064,204,1014,191,946,172,871,171,802,176,695,187,580,228,490,287,400,347,310,439,276,543,244,632,242,739,302,812,370,910,526,910,608,893],
-        [1070,381,1037,385,997,367,979,339,960,312,960,275,938,249,915,215,857,205,820,212,761,222,703,258,658,295,589,355,526,451,500,539,476,612,467,706,496,775,514,826,558,876,608,893]),
-      stroke(.289,.438,
-        [402,910,463,929,535,931,598,920,664,910,732,887,790,855],
-        [402,910,453,959,533,994,604,1002,685,1014,777,1003,854,980]),
-      stroke(.475,.620,
-        [1016,746,1065,711,1117,681,1169,651,1220,624,1271,597,1322,570],
-        [1077,904,1134,874,1191,832,1232,782,1279,726,1315,643,1322,570]),
-      stroke(.402,.693,
-        [563,598,658,593,771,618,856,660,940,701,1006,775,1030,861,1048,915,1048,975,1041,1031,1027,1115,967,1198,898,1246],
-        [563,598,631,623,692,672,739,725,782,775,821,829,851,886,880,936,902,992,914,1049,930,1110,927,1191,898,1246]),
-      stroke(.601,.846,
-        [862,1000,846,1056,816,1110,778,1157,743,1203,695,1244,644,1270,609,1290,548,1310,539,1289,531,1260,592,1260,588,1210,581,1168,532,1151,500,1151],
-        [862,1000,881,1054,890,1116,882,1173,876,1209,862,1248,841,1279,769,1326,668,1352,582,1349,524,1348,414,1331,404,1245,398,1184,449,1151,500,1151])
-    ];
-
-    const pixels=Math.round(canvas.getBoundingClientRect().width*Math.min(devicePixelRatio||1,3));
-    canvas.width=canvas.height=pixels;
-    ctx.scale(pixels/1500,pixels/1500);
-    const ink=ctx.createLinearGradient(570,165,945,1350);
-    ink.addColorStop(0,'#ffffff');ink.addColorStop(.53,'#d2f6fc');ink.addColorStop(1,'#f7fbff');
-    ctx.fillStyle=ink;
-    let time=0,previous,readyAt=Infinity,lastLap=Infinity;
-    function paint(){
-      ctx.clearRect(0,0,1500,1500);
-      const settle=smooth((time-readyAt)/.22);
-      for(const points of strokes){
-        ctx.beginPath();
-        let count=0;
-        for(const p of points){
-          const passed=time-p.at;
-          if(passed<0)break;
-          const lap=Math.min(lastLap,Math.floor(passed)),age=passed-lap;
-          // 笔尖先走，笔腹随后铺开。等待时沿原路收细，下一圈从余线接笔。
-          const head=smooth(age/.154),tail=smooth((age-.43)/.47);
-          const lift=tail*(lap===lastLap?1-settle:1);
-          const width=(lap ? .085+.915*head : head)*(1-lift)+.085*lift;
-          const dx=(p.bx-p.x)*(1-width)/2,dy=(p.by-p.y)*(1-width)/2;
-          ctx.lineTo(p.x+dx,p.y+dy);
-          p.rx=p.bx-dx;p.ry=p.by-dy;count++;
-        }
-        while(count){const p=points[--count];ctx.lineTo(p.rx,p.ry);}
-        ctx.fill();
+      function frame(now){
+        if(canvas.isConnected===false)return;
+        if(previous!==undefined)time+=Math.min(45,now-previous)/period;
+        previous=now;
+        draw();
+        if(time>=Math.max(lastLap+1,readyAt+.25))done();
+        else requestAnimationFrame(frame);
       }
+      requestAnimationFrame(frame);
+      return ()=>{readyAt=time;lastLap=Math.floor(time);};
     }
-    let complete;
-    const written=new Promise(resolve=>{complete=resolve;});
+    // 支持离屏画布时，三维场景初始化不会占用行笔的线程。
+    const size=Math.round(art.getBoundingClientRect().width*Math.min(devicePixelRatio||1,3));
+    canvas.width=canvas.height=Math.max(1,size);
+    let worker,finish,requested=false,resolve;
+    const written=new Promise(r=>{resolve=r;});
+    const inline=()=>{
+      if(worker){worker.terminate();worker=null;}
+      const local=canvas.cloneNode();
+      canvas.replaceWith(local);canvas=local;
+      try{finish=writeLogo(canvas,resolve);}
+      catch(_){art.classList.add('signed');canvas.remove();finish=resolve;}
+      if(requested)finish();
+    };
+    function background(write){
+      let end;
+      self.onmessage=({data})=>{
+        if(data==='finish')end();
+        else end=write(data,()=>postMessage('written'));
+      };
+    }
+    if(canvas.transferControlToOffscreen&&window.Worker){
+      let url;
+      try{
+        url=URL.createObjectURL(new Blob(['(',background.toString(),')(',writeLogo.toString(),')'],{type:'text/javascript'}));
+        worker=new Worker(url);
+        worker.onerror=event=>{event.preventDefault();inline();};
+        worker.onmessage=()=>{worker.terminate();worker=null;resolve();};
+        const surface=canvas.transferControlToOffscreen();
+        worker.postMessage(surface,[surface]);
+        finish=()=>worker.postMessage('finish');
+      }catch(_){inline();}
+      finally{if(url)URL.revokeObjectURL(url);}
+    }else inline();
+    loader.stopMark=()=>{
+      worker?.terminate();worker=null;finish=resolve;
+      canvas.remove();resolve();
+    };
+    art.animate([{opacity:0},{opacity:1}],{duration:140,easing:'ease-out'});
     loader.finishMark=()=>{
-      readyAt=time;lastLap=Math.floor(time);
+      if(!requested){requested=true;finish();}
       return written;
     };
-    function frame(now){
-      if(!loader.isConnected)return;
-      // 解码或切回前台时不跳过整笔。
-      if(previous!==undefined)time+=Math.min(48,now-previous)/period;
-      previous=now;
-      if(reduced.matches){lastLap=0;time=1;readyAt=0;}
-      paint();
-      if(time>=Math.max(lastLap+1,readyAt+.22))complete();
-      else requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })(document.getElementById('loader'));
+  })(document.getElementById('loader'),document.querySelector('.site-logo__art'));
   </script>
-  <svg class="opening" id="opening" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" hidden>
-    <path id="openingPath" fill="#090b0f" d="M0 0H100V100Q50 100 0 100Z"/>
-  </svg>
   <div id="menuBlur" class="menu-blur" hidden aria-hidden="true"></div>
-  <a class="site-logo" href="#home" aria-label="Cunyu Yuan — Home"><img src="图片/logo-white.png" width="42" height="42" alt="Cunyu Yuan logo"></a>
   <div class="city-frame">
     <div class="city-scene" id="cityScene" aria-hidden="true"><canvas id="cityCanvas"></canvas><div class="city-shade" id="cityShade"></div><div class="city-grain"></div><div class="city-black" id="cityBlack"></div></div>
   </div>
@@ -5888,7 +5934,9 @@ THREE.OBJLoader = ( function () {
     dom.cityScene.classList.toggle('city-still',show);
     dom.contactScene.classList.toggle('city-still',show);
   }
-  function createCity(){
+  // 解析模型、编译着色器和首帧上传分开完成，保留城市的完整几何与分辨率。
+  const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  async function createCity(){
     if(!window.THREE){showCityStill(true);return;}
     const canvas=$('cityCanvas');
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
@@ -5899,8 +5947,10 @@ THREE.OBJLoader = ( function () {
     const shaders=cityShaders(),material=new THREE.ShaderMaterial({...shaders,defines:{CITY_BLOCKS:1}});
     const floor=new THREE.Mesh(new THREE.PlaneBufferGeometry(240,240),new THREE.ShaderMaterial(shaders));
     floor.rotation.x=-Math.PI/2;scene.add(floor);
+    await nextPaint();
     const objectText=JSON.parse($('buildingGeometryData').textContent).obj;
     const modelGroup=new THREE.OBJLoader().parse(objectText);
+    await nextPaint();
     const models=[];modelGroup.traverse(obj=>{if(obj.isMesh){
       if(!obj.geometry.attributes.normal)obj.geometry.computeVertexNormals();
       mapFacades(obj);
@@ -5939,7 +5989,12 @@ THREE.OBJLoader = ( function () {
     c.radius=radius;c.lastView=new THREE.Frustum();
     c.rowHeights.fill(-14);
     c.frustum=new THREE.Frustum();c.viewProjection=new THREE.Matrix4();c.box=new THREE.Box3();
-    resizeCity();syncCityInstances(c);renderer.compile(scene,camera);renderer.render(scene,camera);
+    await nextPaint();
+    resizeCity();syncCityInstances(c);
+    await nextPaint();
+    renderer.compile(scene,camera);
+    await nextPaint();
+    renderer.render(scene,camera);
     // 遮帘完全盖住城市时保持首帧，等楼群开始上升再逐帧绘制。
     state.city.forceRender=false;state.dirty=true;wake();
     canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();if(state.city)state.city.lost=true;showCityStill(true);});
@@ -6520,66 +6575,64 @@ THREE.OBJLoader = ( function () {
 
 
   async function releaseLoader(){
-    const loader=$('loader'),opening=$('opening'),path=$('openingPath');
-    const mark=loader.querySelector('.loader__mark');
-    const badge=dom.logo.querySelector('img').cloneNode();
-    badge.alt='';mark.append(badge);
+    const loader=$('loader'),opening=$('opening'),art=dom.logo.firstElementChild;
     if(state.city?.forceRender)updateCity(performance.now(),16);
-    opening.removeAttribute('hidden');
-    await loader.finishMark?.();
-    document.body.classList.add('is-ready');
+    if(!state.reduced)await loader.finishMark?.();
+    else loader.stopMark?.();
+    const ink=art.querySelector('canvas');
+
+    // 白底黑字保持不变。笔迹落定后，始终使用页眉本身的图片和落点。
+    art.classList.add('signed');
     if(!state.reduced){
-      loader.style.background='transparent';
-      const duration=1500;
-      // 原来的展开曲线：两端同高，中央控制点先抬起。
-      function curtain(ms){
-        const bend=Math.pow(Math.min(ms/650,1),3);
-        return {edge:ms<650?100-50*bend:50*Math.pow(1-(ms-650)/850,3),control:100*(1-bend)};
+      loader.dataset.phase='flight';
+      if(ink)ink.animate([{opacity:1},{opacity:0}],{duration:78,fill:'forwards'});
+      // 在一条短弧线上收向页眉，速度只由这一条缓动曲线控制。
+      function route(){
+        const box=dom.logo.getBoundingClientRect(),size=parseFloat(getComputedStyle(art).width);
+        const dx=box.left+box.width/2-loader.clientWidth/2,dy=box.top+box.height/2-loader.clientHeight/2;
+        return Array.from({length:17},(_,i)=>{
+          const t=i/16,bow=t*(1-t);
+          const x=dx*(t-.10*bow),y=dy*(t+.26*bow);
+          const scale=lerp(1,box.width/size,t+.32*bow);
+          return {transform:`translate3d(${x}px,${y}px,0) scale(${scale})`};
+        });
       }
-      // 标志先抬起，再滑向页眉。白底随幕布边缘扫过字形，自下而上显现。
-      function keyframes(){
-        const target=dom.logo.getBoundingClientRect(),w=loader.clientWidth,h=loader.clientHeight;
-        const dx=target.left+target.width/2-w/2,dy=target.top+target.height/2-h/2;
-        const size=mark.offsetWidth,travel=[],uncover=[];
-        for(let i=0;i<=60;i++){
-          const ms=duration*i/60;
-          const x=dx*smooth(155,1170,ms),y=dy*smooth(80,1030,ms);
-          const side=lerp(size,target.width,smooth(115,1120,ms));
-          travel.push({transform:`translate3d(${x}px,${y}px,0) scale(${side/size})`});
-          const {edge,control}=curtain(ms);
-          const cut=offset=>{
-            const u=.5+(x+offset*side)/w;
-            const line=h*(edge+2*u*(1-u)*(control-edge))/100;
-            return 100*clamp(.5+(line-h/2-y)/side);
-          };
-          uncover.push({clipPath:`polygon(0 ${cut(-.5)}%,50% ${cut(0)}%,100% ${cut(.5)}%,100% 100%,0 100%)`});
-        }
-        return {travel,uncover};
-      }
-      // 合成器接管位移，楼群绘制时标志也能独立移动。旋转屏幕后只更新落点。
-      const frames=keyframes(),timing={duration,fill:'both'};
-      const flight=mark.animate(frames.travel,timing),wipe=badge.animate(frames.uncover,timing);
-      function locate(){
-        const next=keyframes();
-        flight.effect.setKeyframes(next.travel);wipe.effect.setKeyframes(next.uncover);
-      }
+      const flight=art.animate(route(),{duration:540,easing:'cubic-bezier(.42,0,.33,1)',fill:'both'});
+      const locate=()=>flight.effect.setKeyframes(route());
       window.addEventListener('resize',locate);
-      // 用位移动画自己的播放时间驱动幕布，避免两条时间线出现一帧偏差。
-      await new Promise(resolve=>{
-        let entered=false;
-        function tick(){
-          const ms=flight.currentTime||0,{edge,control}=curtain(ms);
-          path.setAttribute('d',`M0 0H100V${edge}Q50 ${control} 0 ${edge}Z`);
-          if(!entered&&ms>=650){entered=true;startHeroEntrance();}
-          if(!state.revealing&&ms>=700){state.revealing=true;wake();}
-          if(ms>=duration||flight.playState==='finished')resolve();
-          else requestAnimationFrame(tick);
-        }
-        requestAnimationFrame(tick);
-      });
+      await flight.finished;
       window.removeEventListener('resize',locate);
+      document.body.classList.add('is-ready');
+      flight.cancel();
+    }else document.body.classList.add('is-ready');
+    ink?.remove();
+
+    if(!state.reduced){
+      // 归位的同一帧启动揭幕。起步就有速度，曲线在中段展开，向上收尽时减速。
+      loader.dataset.phase='opening';
+      const bend=450,duration=1150;
+      const timing={duration,fill:'both'};
+      const curtain=opening.animate([
+        {transform:'translateY(0%)',easing:'cubic-bezier(.333,.14,.667,.48)'},
+        {transform:'translateY(-75%)',offset:bend/duration,easing:'cubic-bezier(.13,.93,.45,1)'},
+        {transform:'translateY(-100%)'}
+      ],timing);
+      opening.firstElementChild.animate([
+        {transform:'scaleY(0)',easing:'cubic-bezier(.333,0,.667,1)'},
+        {transform:'scaleY(1)',offset:bend/duration,easing:'cubic-bezier(.18,0,.28,1)'},
+        {transform:'scaleY(0)'}
+      ],timing);
+      let entered=false;
+      const reveal=()=>{
+        const ms=curtain.currentTime||0;
+        if(!entered&&ms>=bend){entered=true;startHeroEntrance();}
+        if(ms>=bend+20){state.revealing=true;wake();}
+        else requestAnimationFrame(reveal);
+      };
+      requestAnimationFrame(reveal);
+      await curtain.finished;
     }else{state.revealing=true;startHeroEntrance();}
-    loader.remove();opening.remove();document.body.classList.remove('is-loading');state.ready=true;measure();
+    loader.remove();document.body.classList.remove('is-loading');state.ready=true;measure();
     if(location.hash)navigateTo(location.hash);
   }
 
@@ -6609,8 +6662,8 @@ THREE.OBJLoader = ( function () {
     if(heroSource)initialImages.push(coverImage);
     const images=Promise.all(initialImages.filter(Boolean).map(img=>img.decode().catch(()=>{})));
     measure();
-    const city=new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))).then(()=>{
-      try{createCity();}catch(error){state.city=null;showCityStill(true);console.warn('City scene unavailable:',error.message);}
+    const city=nextPaint().then(createCity).catch(error=>{
+      state.city=null;showCityStill(true);console.warn('City scene unavailable:',error.message);
     });
     await Promise.all([fonts,images,city]);
     measure();await releaseLoader();window.__siteReady=true;
@@ -6690,7 +6743,7 @@ THREE.OBJLoader = ( function () {
   });
   boot().catch(error=>{
     console.error('Portfolio initialization:',error);
-    $('loader')?.remove();$('opening')?.remove();document.body.classList.remove('is-loading');document.body.classList.add('is-ready');state.ready=true;
+    $('loader')?.stopMark?.();$('loader')?.remove();document.body.classList.remove('is-loading');document.body.classList.add('is-ready');state.ready=true;
     const heroLetters=$('heroLetters');if(heroLetters&&!heroLetters.textContent.trim())heroLetters.textContent='CUNYU YUAN';
     document.querySelectorAll('[data-reveal]').forEach(el=>el.classList.add('is-visible'));
   });
